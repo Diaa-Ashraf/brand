@@ -8,524 +8,384 @@ function prefersReducedMotion() {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
-export function initHeroGarment3D() {
-    const stage = document.querySelector('[data-hero-garment-stage]');
-    const container = stage?.querySelector('[data-hero-garment-canvas]');
-    if (!stage || !container || container.dataset.canvasBound === '1') {
+export function initBoutiquePortal3D() {
+    const stage = document.querySelector('[data-boutique-portal-stage]');
+    if (!stage || stage.dataset.portalBound === '1') {
         return;
     }
+    stage.dataset.portalBound = '1';
 
-    let renderer;
-    let frameId = null;
-
-    try {
-        renderer = new THREE.WebGLRenderer({
-            alpha: true,
-            antialias: true,
-            powerPreference: 'high-performance',
-        });
-    } catch {
-        return;
-    }
-
-    container.dataset.canvasBound = '1';
     const reduced = prefersReducedMotion();
     const isCoarse = window.matchMedia('(pointer: coarse)').matches;
 
-    const scene = new THREE.Scene();
-    const initialWidth = Math.max(container.clientWidth, 280);
-    const initialHeight = Math.max(container.clientHeight, 320);
-    const camera = new THREE.PerspectiveCamera(36, initialWidth / initialHeight, 0.1, 100);
-    camera.position.set(0, 0.12, 4.95);
+    // 1. Feather-Light Three.js Boutique Halo & Floating Golden Dust
+    const canvasHost = stage.querySelector('[data-boutique-canvas]');
+    if (canvasHost && !reduced && canvasHost.dataset.canvasBound !== '1' && getComputedStyle(canvasHost).display !== 'none') {
+        let renderer;
+        let frameId = null;
 
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-    renderer.setSize(initialWidth, initialHeight);
-    renderer.domElement.className = 'w-full h-full block pointer-events-none';
-    renderer.domElement.setAttribute('aria-hidden', 'true');
-    container.innerHTML = '';
-    container.appendChild(renderer.domElement);
+        try {
+            renderer = new THREE.WebGLRenderer({
+                alpha: true,
+                antialias: true,
+                powerPreference: 'high-performance',
+            });
+        } catch {
+            renderer = null;
+        }
 
-    // Warm studio directional & rim lights
-    scene.add(new THREE.AmbientLight(0xf6f0e6, 1.35));
+        if (renderer) {
+            canvasHost.dataset.canvasBound = '1';
+            const scene = new THREE.Scene();
+            const w0 = Math.max(canvasHost.clientWidth, 320);
+            const h0 = Math.max(canvasHost.clientHeight, 320);
+            const camera = new THREE.PerspectiveCamera(42, w0 / h0, 0.1, 80);
+            camera.position.set(0, 0.2, 6.6);
 
-    const keyLight = new THREE.DirectionalLight(0xfff4e4, 2.0);
-    keyLight.position.set(3.5, 4.5, 4.5);
-    scene.add(keyLight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+            renderer.setSize(w0, h0);
+            renderer.domElement.className = 'w-full h-full block pointer-events-none';
+            renderer.domElement.setAttribute('aria-hidden', 'true');
+            canvasHost.innerHTML = '';
+            canvasHost.appendChild(renderer.domElement);
 
-    const warmRim = new THREE.PointLight(0xd9b98c, 2.0, 14);
-    warmRim.position.set(-3.2, 2.2, -3.0);
-    scene.add(warmRim);
+            scene.add(new THREE.AmbientLight(0xf6f0e6, 1.25));
+            const warmSpot = new THREE.DirectionalLight(0xd9b98c, 1.8);
+            warmSpot.position.set(2, 5, 4);
+            scene.add(warmSpot);
 
-    const terracottaFill = new THREE.PointLight(0xb5502f, 1.5, 14);
-    terracottaFill.position.set(-3.0, -1.8, 2.8);
-    scene.add(terracottaFill);
+            const haloGroup = new THREE.Group();
+            scene.add(haloGroup);
 
-    // Sculptural Headless Mannequin + Tailored Jacket Group
-    const garmentGroup = new THREE.Group();
-    garmentGroup.position.set(0, 0.08, 0);
-    scene.add(garmentGroup);
+            const outerArchGeo = new THREE.TorusGeometry(2.9, 0.016, 12, 84);
+            const outerArchMat = new THREE.MeshStandardMaterial({
+                color: 0xd9b98c,
+                roughness: 0.3,
+                metalness: 0.5,
+                transparent: true,
+                opacity: 0.55,
+            });
+            const outerArch = new THREE.Mesh(outerArchGeo, outerArchMat);
+            outerArch.rotation.x = Math.PI * 0.14;
+            haloGroup.add(outerArch);
 
-    const targetColor = new THREE.Color(0xb5502f);
-    const garmentMaterial = new THREE.MeshStandardMaterial({
-        color: targetColor.clone(),
-        roughness: 0.52,
-        metalness: 0.08,
-    });
+            const innerArchGeo = new THREE.TorusGeometry(2.35, 0.012, 10, 72);
+            const innerArchMat = new THREE.MeshStandardMaterial({
+                color: 0xb5502f,
+                roughness: 0.35,
+                metalness: 0.35,
+                transparent: true,
+                opacity: 0.45,
+            });
+            const innerArch = new THREE.Mesh(innerArchGeo, innerArchMat);
+            innerArch.rotation.y = Math.PI * 0.16;
+            haloGroup.add(innerArch);
 
-    const hemMaterial = new THREE.MeshStandardMaterial({
-        color: targetColor.clone(),
-        roughness: 0.56,
-        metalness: 0.06,
-        side: THREE.DoubleSide,
-    });
+            const dustCount = 40;
+            const dustPositions = new Float32Array(dustCount * 3);
+            for (let i = 0; i < dustCount; i += 1) {
+                const angle = (i / dustCount) * Math.PI * 2;
+                const radius = 2.0 + (i % 5) * 0.55;
+                dustPositions[i * 3] = Math.cos(angle) * radius;
+                dustPositions[i * 3 + 1] = ((i % 9) - 4) * 0.52;
+                dustPositions[i * 3 + 2] = ((i % 4) - 1.5) * 0.7;
+            }
+            const dustGeo = new THREE.BufferGeometry();
+            dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+            const dustMat = new THREE.PointsMaterial({
+                color: 0xd9b98c,
+                size: 0.055,
+                transparent: true,
+                opacity: 0.68,
+            });
+            const dustPoints = new THREE.Points(dustGeo, dustMat);
+            haloGroup.add(dustPoints);
 
-    const shirtMaterial = new THREE.MeshStandardMaterial({
-        color: 0xf6f0e6,
-        roughness: 0.62,
-        metalness: 0.04,
-    });
+            let pointerX = 0;
+            let pointerY = 0;
+            let smoothX = 0;
+            let smoothY = 0;
+            let visible = true;
+            const t0 = performance.now();
 
-    const trimMaterial = new THREE.MeshStandardMaterial({
-        color: 0xd9b98c,
-        roughness: 0.3,
-        metalness: 0.55,
-    });
+            const onPointer = (e) => {
+                if (!visible || isCoarse) {
+                    return;
+                }
+                pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
+                pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
+            };
+            window.addEventListener('pointermove', onPointer, { passive: true });
 
-    const standMaterial = new THREE.MeshStandardMaterial({
-        color: 0x3b3532,
-        roughness: 0.45,
-        metalness: 0.4,
-    });
+            const onResize = () => {
+                if (getComputedStyle(canvasHost).display === 'none') {
+                    return;
+                }
+                const w = Math.max(canvasHost.clientWidth, 320);
+                const h = Math.max(canvasHost.clientHeight, 320);
+                camera.aspect = w / h;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            };
+            window.addEventListener('resize', onResize, { passive: true });
 
-    // 1. Headless Atelier Tailor Bust (Neck stem, brass cap, stand rod, inner ivory tee)
-    const neckCap = new THREE.Mesh(new THREE.CylinderGeometry(0.155, 0.155, 0.055, 20), trimMaterial);
-    neckCap.position.set(0, 1.13, -0.02);
-    garmentGroup.add(neckCap);
+            const observer = new IntersectionObserver(
+                (entries) => {
+                    visible = Boolean(entries[0]?.isIntersecting);
+                    if (visible && frameId === null) {
+                        animateAtmosphere();
+                    }
+                },
+                { threshold: 0.05 }
+            );
+            observer.observe(stage);
 
-    const neckStem = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.19, 0.28, 20), shirtMaterial);
-    neckStem.position.set(0, 0.98, -0.02);
-    garmentGroup.add(neckStem);
+            const disposeAtmosphere = () => {
+                if (frameId !== null) {
+                    cancelAnimationFrame(frameId);
+                    frameId = null;
+                }
+                observer.disconnect();
+                window.removeEventListener('pointermove', onPointer);
+                window.removeEventListener('resize', onResize);
+                outerArchGeo.dispose();
+                outerArchMat.dispose();
+                innerArchGeo.dispose();
+                innerArchMat.dispose();
+                dustGeo.dispose();
+                dustMat.dispose();
+                renderer.dispose();
+            };
+            window.addEventListener('pagehide', disposeAtmosphere, { once: true });
 
-    const innerShirt = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.34, 1.46, 22), shirtMaterial);
-    innerShirt.scale.set(1.02, 1, 0.64);
-    innerShirt.position.set(0, 0.08, 0.04);
-    garmentGroup.add(innerShirt);
+            function animateAtmosphere() {
+                if (!visible) {
+                    frameId = null;
+                    return;
+                }
+                const t = (performance.now() - t0) * 0.001;
+                smoothX += (pointerX - smoothX) * 0.05;
+                smoothY += (pointerY - smoothY) * 0.05;
 
-    const standRod = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.85, 14), standMaterial);
-    standRod.position.set(0, -1.28, 0);
-    garmentGroup.add(standRod);
+                haloGroup.rotation.y = smoothX * 0.16 + Math.sin(t * 0.3) * 0.08;
+                haloGroup.rotation.x = -smoothY * 0.1 + 0.04;
+                outerArch.rotation.z = t * 0.08;
+                innerArch.rotation.z = -t * 0.1;
+                dustPoints.rotation.y = t * 0.05;
 
-    const standBase = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.42, 0.05, 24), standMaterial);
-    standBase.position.set(0, -1.68, 0);
-    garmentGroup.add(standBase);
+                renderer.render(scene, camera);
+                frameId = requestAnimationFrame(animateAtmosphere);
+            }
 
-    // 2. Tailored Jacket Front & Back Panels (open collar exposing shirt underneath)
-    const jacketBack = new THREE.Mesh(new THREE.CylinderGeometry(0.49, 0.46, 1.48, 28, 8, false, Math.PI * 0.22, Math.PI * 1.56), garmentMaterial);
-    jacketBack.scale.set(1.14, 1, 0.72);
-    jacketBack.rotation.y = Math.PI * 0.22;
-    jacketBack.position.set(0, 0.04, 0);
-    garmentGroup.add(jacketBack);
-
-    const frontPanelGeo = new THREE.BoxGeometry(0.38, 1.46, 0.14);
-    const leftFront = new THREE.Mesh(frontPanelGeo, garmentMaterial);
-    leftFront.position.set(0.24, 0.04, 0.24);
-    leftFront.rotation.y = 0.2;
-    garmentGroup.add(leftFront);
-
-    const rightFront = new THREE.Mesh(frontPanelGeo, garmentMaterial);
-    rightFront.position.set(-0.24, 0.04, 0.24);
-    rightFront.rotation.y = -0.2;
-    garmentGroup.add(rightFront);
-
-    // Center placket & 5 Brass Atelier Buttons
-    const placket = new THREE.Mesh(new THREE.BoxGeometry(0.09, 1.24, 0.05), garmentMaterial);
-    placket.position.set(0.02, -0.06, 0.31);
-    garmentGroup.add(placket);
-
-    const buttonGeo = new THREE.CylinderGeometry(0.028, 0.028, 0.026, 14);
-    for (let i = 0; i < 5; i += 1) {
-        const btn = new THREE.Mesh(buttonGeo, trimMaterial);
-        btn.rotation.x = Math.PI * 0.5;
-        btn.position.set(0.02, 0.42 - i * 0.24, 0.34);
-        garmentGroup.add(btn);
+            animateAtmosphere();
+        }
     }
 
-    // Collar Band & Notched Lapels
-    const collarBand = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.055, 10, 28, Math.PI * 1.45), garmentMaterial);
-    collarBand.position.set(0, 0.84, -0.02);
-    collarBand.rotation.x = Math.PI * 0.48;
-    collarBand.rotation.z = -Math.PI * 0.72;
-    garmentGroup.add(collarBand);
-
-    const lapelGeo = new THREE.BoxGeometry(0.14, 0.5, 0.045);
-    const leftLapel = new THREE.Mesh(lapelGeo, garmentMaterial);
-    leftLapel.position.set(0.16, 0.58, 0.3);
-    leftLapel.rotation.set(-0.1, -0.18, 0.22);
-    garmentGroup.add(leftLapel);
-
-    const rightLapel = new THREE.Mesh(lapelGeo, garmentMaterial);
-    rightLapel.position.set(-0.16, 0.58, 0.3);
-    rightLapel.rotation.set(-0.1, 0.18, -0.22);
-    garmentGroup.add(rightLapel);
-
-    // Two Structured Chest Pockets
-    const pocketGeo = new THREE.BoxGeometry(0.2, 0.22, 0.04);
-    const leftPocket = new THREE.Mesh(pocketGeo, garmentMaterial);
-    leftPocket.position.set(0.29, 0.18, 0.31);
-    leftPocket.rotation.y = 0.24;
-    garmentGroup.add(leftPocket);
-
-    const rightPocket = new THREE.Mesh(pocketGeo, garmentMaterial);
-    rightPocket.position.set(-0.29, 0.18, 0.31);
-    rightPocket.rotation.y = -0.24;
-    garmentGroup.add(rightPocket);
-
-    // Shoulders, Tailored Sleeves & Folded Cuffs
-    const shoulderGeo = new THREE.SphereGeometry(0.2, 14, 12);
-    const sleeveGeo = new THREE.CylinderGeometry(0.17, 0.13, 1.24, 16);
-    const cuffGeo = new THREE.CylinderGeometry(0.142, 0.138, 0.11, 16);
-
-    const leftShoulder = new THREE.Mesh(shoulderGeo, garmentMaterial);
-    leftShoulder.position.set(0.56, 0.62, -0.02);
-    garmentGroup.add(leftShoulder);
-
-    const leftSleeve = new THREE.Mesh(sleeveGeo, garmentMaterial);
-    leftSleeve.position.set(0.71, 0.04, 0.02);
-    leftSleeve.rotation.set(-0.08, 0, 0.23);
-    garmentGroup.add(leftSleeve);
-
-    const leftCuff = new THREE.Mesh(cuffGeo, trimMaterial);
-    leftCuff.position.set(0.84, -0.53, 0.07);
-    leftCuff.rotation.set(-0.08, 0, 0.23);
-    garmentGroup.add(leftCuff);
-
-    const rightShoulder = new THREE.Mesh(shoulderGeo, garmentMaterial);
-    rightShoulder.position.set(-0.56, 0.62, -0.02);
-    garmentGroup.add(rightShoulder);
-
-    const rightSleeve = new THREE.Mesh(sleeveGeo, garmentMaterial);
-    rightSleeve.position.set(-0.71, 0.04, 0.02);
-    rightSleeve.rotation.set(-0.08, 0, -0.23);
-    garmentGroup.add(rightSleeve);
-
-    const rightCuff = new THREE.Mesh(cuffGeo, trimMaterial);
-    rightCuff.position.set(-0.84, -0.53, 0.07);
-    rightCuff.rotation.set(-0.08, 0, -0.23);
-    garmentGroup.add(rightCuff);
-
-    // Back Yoke, Center Pleat Seam & Waist Tabs (visible at 180° back angle)
-    const backYoke = new THREE.Mesh(new THREE.BoxGeometry(0.84, 0.24, 0.05), garmentMaterial);
-    backYoke.position.set(0, 0.56, -0.34);
-    garmentGroup.add(backYoke);
-
-    const backSeam = new THREE.Mesh(new THREE.BoxGeometry(0.032, 1.08, 0.04), trimMaterial);
-    backSeam.position.set(0, -0.1, -0.35);
-    garmentGroup.add(backSeam);
-
-    const tabGeo = new THREE.BoxGeometry(0.16, 0.06, 0.04);
-    const leftTab = new THREE.Mesh(tabGeo, trimMaterial);
-    leftTab.position.set(0.32, -0.42, -0.32);
-    garmentGroup.add(leftTab);
-
-    const rightTab = new THREE.Mesh(tabGeo, trimMaterial);
-    rightTab.position.set(-0.32, -0.42, -0.32);
-    garmentGroup.add(rightTab);
-
-    // Gentle Wind-Rippling Jacket Hem Skirt
-    const hemGeo = new THREE.CylinderGeometry(0.47, 0.51, 0.34, 28, 5, true, Math.PI * 0.16, Math.PI * 1.68);
-    const hemMesh = new THREE.Mesh(hemGeo, hemMaterial);
-    hemMesh.scale.set(1.14, 1, 0.72);
-    hemMesh.rotation.y = Math.PI * 0.16;
-    hemMesh.position.set(0, -0.78, 0);
-    garmentGroup.add(hemMesh);
-
-    const hemAttr = hemGeo.attributes.position;
-    const hemBase = Float32Array.from(hemAttr.array);
-
-    // Angle & Swatch DOM hooks
-    const anglePanels = Array.from(stage.querySelectorAll('[data-garment-angle]'));
-    const angleBtns = Array.from(stage.querySelectorAll('[data-garment-angle-btn]'));
-    const angleBadge = stage.querySelector('[data-garment-angle-badge]');
+    // 2. 5-Model Interactive 3D Curved Runway Carousel + Portal Zoom
+    const cards = Array.from(stage.querySelectorAll('[data-runway-card]'));
+    const avatars = Array.from(stage.querySelectorAll('[data-runway-avatar]'));
+    const prevBtn = stage.querySelector('[data-runway-prev]');
+    const nextBtn = stage.querySelector('[data-runway-next]');
+    const archFrame = stage.querySelector('[data-boutique-arch]');
+    const runwayStage = stage.querySelector('[data-runway-stage]');
     const parallaxWord = stage.querySelector('[data-hero-parallax-word]');
-    const swatches = Array.from(stage.querySelectorAll('[data-garment-swatch]'));
+
+    const tagEl = stage.querySelector('[data-portal-outfit-tag]');
+    const titleEl = stage.querySelector('[data-portal-outfit-title]');
+    const piecesEl = stage.querySelector('[data-portal-outfit-pieces]');
+    const priceEl = stage.querySelector('[data-portal-outfit-price]');
+    const linkEl = stage.querySelector('[data-portal-outfit-link]');
+    const counterEl = stage.querySelector('[data-portal-counter]');
+
     const stickyDot = document.querySelector('[data-sticky-color-dot]');
-    const stickyName = document.querySelector('[data-sticky-color-name]');
+    const stickyTitle = document.querySelector('[data-sticky-title]');
+    const stickyColorName = document.querySelector('[data-sticky-color-name]');
+    const stickyPrice = document.querySelector('[data-sticky-price]');
+    const stickyBuyLink = document.querySelector('[data-sticky-buy-link]');
 
-    const angleMeta = [
-        { deg: 0, label: 'الواجهة والخامة · 0°', hex: '#B5502F', colorName: 'تيراكوتا' },
-        { deg: Math.PI * 0.5, label: 'قصّة الأكتاف · 90°', hex: '#5E6B3A', colorName: 'زيتوني' },
-        { deg: Math.PI, label: 'خياطة الظهر · 180°', hex: '#D9B98C', colorName: 'رملي كتان' },
-        { deg: Math.PI * 1.62, label: 'الياقة والأزرار · 290°', hex: '#262220', colorName: 'إسبريسو' },
-    ];
+    if (!cards.length) {
+        return;
+    }
 
-    let activeAngleIdx = 0;
-    let userLockedColor = false;
-    let scrollRotY = 0;
-    let manualRotY = 0;
-    let pointerX = 0;
-    let pointerY = 0;
-    let smoothX = 0;
-    let smoothY = 0;
-    let isVisible = true;
-    const startTime = performance.now();
+    const total = cards.length;
+    const half = Math.floor(total / 2);
+    let activeIdx = 0;
+    let userPicked = false;
 
-    const syncStickyColor = (hex, name) => {
-        if (stickyDot) {
-            stickyDot.style.backgroundColor = hex;
-        }
-        if (stickyName && name) {
-            stickyName.textContent = name;
-        }
-    };
+    const layoutCards = (centerIndex) => {
+        const idx = ((centerIndex % total) + total) % total;
+        activeIdx = idx;
 
-    const setGarmentColor = (hex, name, immediate = false) => {
-        const nextColor = new THREE.Color(hex);
-        syncStickyColor(hex, name);
+        cards.forEach((card, i) => {
+            let rel = i - idx;
+            if (rel > half) rel -= total;
+            if (rel < -half) rel += total;
 
-        if (immediate || reduced) {
-            garmentMaterial.color.copy(nextColor);
-            hemMaterial.color.copy(nextColor);
-            if (reduced) {
-                renderer.render(scene, camera);
+            let shiftPct = 0;
+            let yPx = 0;
+            let zPx = 90;
+            let rotY = 0;
+            let scale = 1;
+            let opacity = 1;
+            let zIndex = 30;
+            let posAttr = 'center';
+
+            if (rel === -1) {
+                shiftPct = -62;
+                yPx = 10;
+                zPx = -70;
+                rotY = 26;
+                scale = 0.84;
+                opacity = 0.84;
+                zIndex = 20;
+                posAttr = 'near';
+            } else if (rel === 1) {
+                shiftPct = 62;
+                yPx = 10;
+                zPx = -70;
+                rotY = -26;
+                scale = 0.84;
+                opacity = 0.84;
+                zIndex = 20;
+                posAttr = 'near';
+            } else if (rel <= -2) {
+                shiftPct = -114;
+                yPx = 22;
+                zPx = -180;
+                rotY = 46;
+                scale = 0.68;
+                opacity = 0.45;
+                zIndex = 10;
+                posAttr = 'far';
+            } else if (rel >= 2) {
+                shiftPct = 114;
+                yPx = 22;
+                zPx = -180;
+                rotY = -46;
+                scale = 0.68;
+                opacity = 0.45;
+                zIndex = 10;
+                posAttr = 'far';
             }
-            return;
+
+            card.dataset.pos = posAttr;
+            card.style.transform = `translate3d(calc(-50% + ${shiftPct}%), ${yPx}px, ${zPx}px) rotateY(${rotY}deg) scale(${scale})`;
+            card.style.opacity = String(opacity);
+            card.style.zIndex = String(zIndex);
+            card.setAttribute('aria-current', rel === 0 ? 'true' : 'false');
+        });
+
+        avatars.forEach((avatar, i) => {
+            const active = i === idx;
+            avatar.dataset.active = active ? '1' : '0';
+            avatar.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        const activeCard = cards[idx];
+        const title = activeCard.dataset.title || '';
+        const tag = activeCard.dataset.tag || '';
+        const pieces = activeCard.dataset.pieces || '';
+        const price = activeCard.dataset.price || '';
+        const colorHex = activeCard.dataset.colorHex || '#B5502F';
+        const colorName = activeCard.dataset.colorName || '';
+        const url = activeCard.getAttribute('href') || '#';
+
+        if (tagEl) tagEl.textContent = tag;
+        if (titleEl) titleEl.textContent = title;
+        if (piecesEl) piecesEl.textContent = pieces;
+        if (priceEl) priceEl.textContent = price;
+        if (linkEl) linkEl.setAttribute('href', url);
+        if (counterEl) {
+            counterEl.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
         }
 
-        gsap.to(garmentMaterial.color, {
-            r: nextColor.r,
-            g: nextColor.g,
-            b: nextColor.b,
-            duration: 0.35,
-            ease: 'power2.out',
-            overwrite: 'auto',
-            onUpdate: () => {
-                hemMaterial.color.copy(garmentMaterial.color);
-            },
-        });
+        if (stickyDot) stickyDot.style.backgroundColor = colorHex;
+        if (stickyTitle) stickyTitle.textContent = title;
+        if (stickyColorName) stickyColorName.textContent = colorName;
+        if (stickyPrice) stickyPrice.textContent = price;
+        if (stickyBuyLink) stickyBuyLink.setAttribute('href', url);
     };
 
-    const activateAngle = (rawIdx) => {
-        const idx = Math.max(0, Math.min(angleMeta.length - 1, rawIdx));
-        activeAngleIdx = idx;
+    layoutCards(0);
 
-        anglePanels.forEach((panel, i) => {
-            const active = i === idx;
-            panel.dataset.active = active ? '1' : '0';
-            panel.setAttribute('aria-hidden', active ? 'false' : 'true');
-        });
-
-        angleBtns.forEach((btn, i) => {
-            const active = i === idx;
-            btn.dataset.active = active ? '1' : '0';
-            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-        });
-
-        if (angleBadge) {
-            angleBadge.textContent = angleMeta[idx].label;
-        }
-
-        if (!userLockedColor) {
-            const meta = angleMeta[idx];
-            setGarmentColor(meta.hex, meta.colorName);
-            swatches.forEach((sw) => {
-                const match = (sw.dataset.colorHex || '').toUpperCase() === meta.hex.toUpperCase();
-                sw.dataset.active = match ? '1' : '0';
-                sw.setAttribute('aria-pressed', match ? 'true' : 'false');
-            });
-        }
-    };
-
-    activateAngle(0);
-
-    // Interactive Swatch Clicks (Instant Color Lock)
-    swatches.forEach((swatch) => {
-        swatch.addEventListener('click', () => {
-            const hex = swatch.dataset.colorHex || '#B5502F';
-            const colorName = swatch.dataset.colorName || 'تيراكوتا';
-            userLockedColor = true;
-            swatches.forEach((btn) => {
-                const active = btn === swatch;
-                btn.dataset.active = active ? '1' : '0';
-                btn.setAttribute('aria-pressed', active ? 'true' : 'false');
-            });
-            setGarmentColor(hex, colorName);
-        });
-    });
-
-    // Angle Button Clicks (Smooth Scroll on Pinned Desktop or Direct Rotation on Mobile)
-    let desktopTrigger = null;
-    angleBtns.forEach((btn, idx) => {
-        btn.addEventListener('click', () => {
-            if (desktopTrigger) {
-                const targetY =
-                    desktopTrigger.start +
-                    ((idx + 0.08) / angleMeta.length) * (desktopTrigger.end - desktopTrigger.start);
-                window.scrollTo({ top: targetY, behavior: 'smooth' });
-            } else {
-                activateAngle(idx);
-                manualRotY = angleMeta[idx].deg;
-                if (reduced) {
-                    garmentGroup.rotation.y = manualRotY;
-                    renderer.render(scene, camera);
-                }
+    cards.forEach((card, i) => {
+        card.addEventListener('click', (e) => {
+            if (i !== activeIdx) {
+                e.preventDefault();
+                userPicked = true;
+                layoutCards(i);
             }
         });
     });
 
-    // GSAP MatchMedia for Desktop Pin vs Mobile Lightweight Scrub
+    avatars.forEach((avatar, i) => {
+        avatar.addEventListener('click', () => {
+            userPicked = true;
+            layoutCards(i);
+        });
+    });
+
+    if (prevBtn) {
+        prevBtn.addEventListener('click', () => {
+            userPicked = true;
+            layoutCards(activeIdx - 1);
+        });
+    }
+
+    if (nextBtn) {
+        nextBtn.addEventListener('click', () => {
+            userPicked = true;
+            layoutCards(activeIdx + 1);
+        });
+    }
+
+    // Subtle 3D Mouse Tilt on Runway Stage
+    if (runwayStage && !isCoarse && !reduced) {
+        runwayStage.addEventListener('pointermove', (e) => {
+            const rect = runwayStage.getBoundingClientRect();
+            if (!rect.width || !rect.height) {
+                return;
+            }
+            const relX = (e.clientX - rect.left) / rect.width - 0.5;
+            const relY = (e.clientY - rect.top) / rect.height - 0.5;
+            runwayStage.style.transform = `rotateY(${(relX * 5).toFixed(2)}deg) rotateX(${(-relY * 4).toFixed(2)}deg)`;
+        });
+        runwayStage.addEventListener('pointerleave', () => {
+            runwayStage.style.transform = '';
+        });
+    }
+
+    // Non-blocking Scroll Portal Zoom + Parallax Wordmark + Runway Advance
     const mm = gsap.matchMedia();
     mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
         const st = ScrollTrigger.create({
             trigger: stage,
             start: 'top top',
-            end: '+=185%',
-            pin: true,
-            scrub: 0.55,
-            anticipatePin: 1,
-            invalidateOnRefresh: true,
-            onUpdate: (self) => {
-                scrollRotY = self.progress * Math.PI * 2;
-                const nextIdx = Math.min(angleMeta.length - 1, Math.floor(self.progress * (angleMeta.length - 0.02)));
-                if (nextIdx !== activeAngleIdx) {
-                    activateAngle(nextIdx);
-                }
-                if (parallaxWord) {
-                    parallaxWord.style.transform = `translate3d(${(self.progress * 10).toFixed(2)}%, ${(-self.progress * 14).toFixed(2)}px, 0)`;
-                }
-            },
-        });
-        desktopTrigger = st;
-
-        return () => {
-            desktopTrigger = null;
-            scrollRotY = 0;
-            if (parallaxWord) {
-                parallaxWord.style.transform = '';
-            }
-            st.kill();
-        };
-    });
-
-    mm.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
-        const st = ScrollTrigger.create({
-            trigger: stage,
-            start: 'top top',
             end: 'bottom top',
-            scrub: 0.4,
+            scrub: 0.55,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
-                scrollRotY = self.progress * Math.PI * 1.4;
+                if (archFrame) {
+                    archFrame.style.transform = `scale(${(1 + self.progress * 0.055).toFixed(3)})`;
+                }
                 if (parallaxWord) {
-                    parallaxWord.style.transform = `translate3d(0, ${(-self.progress * 18).toFixed(2)}px, 0)`;
+                    parallaxWord.style.transform = `translate3d(${(self.progress * 6).toFixed(2)}%, ${(-self.progress * 20).toFixed(2)}px, 0)`;
+                }
+                if (!userPicked) {
+                    const nextIdx = Math.min(total - 1, Math.floor(self.progress * total * 0.85));
+                    if (nextIdx !== activeIdx) {
+                        layoutCards(nextIdx);
+                    }
                 }
             },
         });
 
         return () => {
-            scrollRotY = 0;
-            if (parallaxWord) {
-                parallaxWord.style.transform = '';
-            }
+            if (archFrame) archFrame.style.transform = '';
+            if (parallaxWord) parallaxWord.style.transform = '';
             st.kill();
         };
     });
-
-    const onPointerMove = (e) => {
-        if (!isVisible || isCoarse || reduced) {
-            return;
-        }
-        pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
-        pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
-    };
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-
-    const onResize = () => {
-        const w = Math.max(container.clientWidth, 280);
-        const h = Math.max(container.clientHeight, 320);
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        renderer.setSize(w, h);
-        if (reduced) {
-            renderer.render(scene, camera);
-        }
-    };
-    window.addEventListener('resize', onResize, { passive: true });
-
-    const observer = new IntersectionObserver(
-        (entries) => {
-            isVisible = Boolean(entries[0]?.isIntersecting);
-            if (isVisible && !reduced && frameId === null) {
-                animate();
-            }
-        },
-        { threshold: 0.05 }
-    );
-    observer.observe(stage);
-
-    const disposeGarmentScene = () => {
-        if (frameId !== null) {
-            cancelAnimationFrame(frameId);
-            frameId = null;
-        }
-        observer.disconnect();
-        window.removeEventListener('pointermove', onPointerMove);
-        window.removeEventListener('resize', onResize);
-        const disposedGeos = new Set();
-        const disposedMats = new Set();
-        garmentGroup.traverse((child) => {
-            if (child.isMesh) {
-                if (child.geometry && !disposedGeos.has(child.geometry)) {
-                    child.geometry.dispose();
-                    disposedGeos.add(child.geometry);
-                }
-                if (child.material && !disposedMats.has(child.material)) {
-                    child.material.dispose();
-                    disposedMats.add(child.material);
-                }
-            }
-        });
-        renderer.dispose();
-    };
-    window.addEventListener('pagehide', disposeGarmentScene, { once: true });
-
-    if (reduced) {
-        garmentGroup.rotation.y = 0.16;
-        renderer.render(scene, camera);
-        return;
-    }
-
-    function animate() {
-        if (!isVisible) {
-            frameId = null;
-            return;
-        }
-
-        const t = (performance.now() - startTime) * 0.001;
-        smoothX += (pointerX - smoothX) * 0.06;
-        smoothY += (pointerY - smoothY) * 0.06;
-
-        // Subtle wind wave on jacket lower hem only
-        for (let i = 0; i < hemAttr.count; i += 1) {
-            const idx = i * 3;
-            const bx = hemBase[idx];
-            const by = hemBase[idx + 1];
-            const bz = hemBase[idx + 2];
-            const edgeFactor = Math.max(0, (0.17 - by) / 0.34);
-            const ripple = Math.sin(bx * 6.0 + t * 2.1) * 0.018 * edgeFactor;
-            hemAttr.array[idx + 2] = bz + ripple + Math.cos(bz * 4.5 + t * 1.5) * 0.008 * edgeFactor;
-        }
-        hemAttr.needsUpdate = true;
-
-        const targetY = scrollRotY + manualRotY + smoothX * 0.36 + Math.sin(t * 0.65) * 0.06;
-        garmentGroup.rotation.y += (targetY - garmentGroup.rotation.y) * 0.12;
-        garmentGroup.rotation.x += (-smoothY * 0.14 - garmentGroup.rotation.x) * 0.1;
-        garmentGroup.position.y = 0.08 + Math.sin(t * 1.1) * 0.025;
-
-        renderer.render(scene, camera);
-        frameId = requestAnimationFrame(animate);
-    }
-
-    animate();
 }
 
 export function initFabricCurtain3D() {
@@ -666,8 +526,8 @@ export function initDressingScroll3D() {
 
         if (counterEl) {
             const current = String(idx + 1).padStart(2, '0');
-            const total = String(layers.length).padStart(2, '0');
-            counterEl.textContent = `${current} / ${total}`;
+            const totalCount = String(layers.length).padStart(2, '0');
+            counterEl.textContent = `${current} / ${totalCount}`;
         }
     };
 
@@ -883,7 +743,7 @@ export function initTilt3D() {
 }
 
 export function initAtelier3D() {
-    initHeroGarment3D();
+    initBoutiquePortal3D();
     initTilt3D();
     initDressingScroll3D();
     initWardrobeDoors3D();

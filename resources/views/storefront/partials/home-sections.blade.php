@@ -7,47 +7,72 @@
     $collectionsList = $collections ?? collect();
     $heroHighlightCard = $heroCards->first();
     $heroFeatureProduct = $showcaseProducts->first() ?? $latestProducts->first();
-    $heroFeatureTitle = $heroFeatureProduct?->name ?: 'جاكيت أوفرشيرت سَديم كتان';
-    $heroFeaturePrice = $heroFeatureProduct
-        ? number_format((float) ($heroFeatureProduct->final_price ?? $heroFeatureProduct->price), 0)
-        : '1,890';
-    $heroBuyUrl = $heroFeatureProduct
-        ? route('product.show', $heroFeatureProduct->slug ?: $heroFeatureProduct->id)
-        : route('shop');
+    $secondProduct = $showcaseProducts->get(1) ?? $latestProducts->get(1) ?? $heroFeatureProduct;
+    $thirdProduct = $showcaseProducts->get(2) ?? $latestProducts->get(2) ?? $heroFeatureProduct;
 
-    $heroAngles = [
+    $boutiqueModels = [
         [
             'num' => '01',
-            'label' => 'الواجهة والخامة',
-            'title' => 'قصة صدر مفتوحة بياقة مفصّلة',
-            'desc' => 'كتان مصري منسوج بكثافة متوازنة يتنفس طوال اليوم مع صف أزرار نحاسية.',
+            'short' => 'كاجوال رجالي',
+            'tag' => 'الإطلالة 01 · رجالي',
+            'title' => $heroFeatureProduct?->name ?: 'أوفرشيرت كتان أتيليه',
+            'pieces' => 'أوفرشيرت زيتوني مفصّل + تيشيرت قطن ناعم + بنطلون تشينو رملي',
+            'price' => ($heroFeatureProduct ? number_format((float) ($heroFeatureProduct->final_price ?? $heroFeatureProduct->price), 0) : '1,890') . ' ج.م',
+            'colorHex' => '#5E6B3A',
+            'colorName' => 'زيتوني',
+            'image' => asset('assets/fashion/section-men.png'),
+            'url' => $heroFeatureProduct ? route('product.show', $heroFeatureProduct->slug ?: $heroFeatureProduct->id) : route('shop'),
         ],
         [
             'num' => '02',
-            'label' => 'قصّة الأكتاف والأكمام',
-            'title' => 'تناسق انسيابي لحركة مريحة',
-            'desc' => 'تفصيل مائل عند الكتف والأكمام يبرز القوام بثبات دون تقييد للحركة.',
+            'short' => 'لوك المدينة',
+            'tag' => 'الإطلالة 02 · لوك بوك',
+            'title' => 'إطلالة المدينة العصرية',
+            'pieces' => 'قميص كتان أبيض + جاكيت زيتوني خفيف + بنطلون تشينو + حقيبة جلدية',
+            'price' => '2,150 ج.م',
+            'colorHex' => '#B5502F',
+            'colorName' => 'تيراكوتا',
+            'image' => asset('assets/fashion/lookbook-city.png'),
+            'url' => route('lookbook.index'),
         ],
         [
             'num' => '03',
-            'label' => 'تفاصيل الظهر والخياطة',
-            'title' => 'خط خياطة وسطي وعوارض ضبط',
-            'desc' => 'قطعة ظهر مقسّمة بدقة مع شريط خياطة بلون رملي دافئ لمظهر متكامل من الخلف.',
+            'short' => 'طقم الأتيليه',
+            'tag' => 'الإطلالة 03 · أتيليه سَديم',
+            'title' => $secondProduct?->name ?: 'بدلة الأتيليه الكتانية',
+            'pieces' => 'جاكيت كتان تيراكوتا بتفصيل هادئ مع تنسيق طبقات متدرجة',
+            'price' => ($secondProduct ? number_format((float) ($secondProduct->final_price ?? $secondProduct->price), 0) : '2,650') . ' ج.م',
+            'colorHex' => '#B5502F',
+            'colorName' => 'تيراكوتا',
+            'image' => asset('assets/fashion/hero-editorial.png'),
+            'url' => $secondProduct ? route('product.show', $secondProduct->slug ?: $secondProduct->id) : route('shop'),
         ],
         [
             'num' => '04',
-            'label' => 'اللمسة النهائية والأزرار',
-            'title' => 'تشطيب أتيليه بأربع درجات موسمية',
-            'desc' => 'اختر اللون المفضل لديك مباشرة أسفل المانيكان وشاهد تغير الخامة في اللحظة نفسها.',
+            'short' => 'صيف متوسطي',
+            'tag' => 'الإطلالة 04 · كولكشن الصيف',
+            'title' => 'إطلالة الصيف المتوسطي',
+            'pieces' => 'مجموعة كتان كاملة بألوان الرمال الدافئة والتيراكوتا والزيتوني',
+            'price' => '2,400 ج.م',
+            'colorHex' => '#D9B98C',
+            'colorName' => 'رملي كتان',
+            'image' => asset('assets/fashion/collection-summer.png'),
+            'url' => route('collections.index'),
+        ],
+        [
+            'num' => '05',
+            'short' => 'سيدات كلاسيك',
+            'tag' => 'الإطلالة 05 · حريمي',
+            'title' => $thirdProduct?->name ?: 'تنسيق سَديم الكلاسيكي',
+            'pieces' => 'قصة حريمي أنيقة من الكتان الطبيعي والحرير الناعم بتفاصيل عصرية',
+            'price' => ($thirdProduct ? number_format((float) ($thirdProduct->final_price ?? $thirdProduct->price), 0) : '1,950') . ' ج.م',
+            'colorHex' => '#D9B98C',
+            'colorName' => 'رملي كتان',
+            'image' => asset('assets/fashion/section-women.png'),
+            'url' => $thirdProduct ? route('product.show', $thirdProduct->slug ?: $thirdProduct->id) : route('shop'),
         ],
     ];
-
-    $heroSwatches = [
-        ['hex' => '#B5502F', 'name' => 'تيراكوتا'],
-        ['hex' => '#5E6B3A', 'name' => 'زيتوني'],
-        ['hex' => '#D9B98C', 'name' => 'رملي كتان'],
-        ['hex' => '#262220', 'name' => 'إسبريسو'],
-    ];
+    $initialModel = $boutiqueModels[0];
 
     $dressingSteps = [
         [
@@ -91,157 +116,157 @@
 
 <div class="bg-canvas-base min-h-screen overflow-x-clip w-full" dir="rtl">
 
-    {{-- 1. Full-Viewport 3D Rotating Hero Garment + Giant Parallax Brand + Live Color Swatches --}}
-    <section id="hero-garment-stage"
-             data-hero-garment-stage
-             class="relative w-full min-h-[88vh] bg-[#262220] text-white border-b border-[#D9B98C]/20 overflow-hidden flex items-center">
-        {{-- Subtle Warm Studio Radial Glow --}}
-        <div class="absolute inset-0 bg-[radial-gradient(circle_at_50%_45%,rgba(181,80,47,0.22),transparent_60%)] pointer-events-none z-0"></div>
+    {{-- 1. 3D Flagship Boutique Archway Portal + 5-Model Interactive Runway Hero --}}
+    <section id="hero-boutique-portal"
+             data-boutique-portal-stage
+             class="relative w-full min-h-[90vh] bg-[#262220] text-white border-b border-[#D9B98C]/20 overflow-hidden">
+        {{-- Overhead Studio Spotlights & Warm Atelier Glow --}}
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_18%,rgba(217,185,140,0.18),rgba(181,80,47,0.12)_35%,transparent_70%)] pointer-events-none z-0"></div>
 
-        {{-- Giant Parallax Brand Wordmark Behind the 3D Garment --}}
+        {{-- Giant Parallax Brand Wordmark Behind Boutique Arch --}}
         <div data-hero-parallax-word
              aria-hidden="true"
              class="pointer-events-none select-none absolute inset-0 z-0 flex flex-col items-center justify-center overflow-hidden">
-            <span class="hero-giant-word font-black text-[#EFE7DA]/[0.07] whitespace-nowrap">SADEEM</span>
-            <span class="hero-giant-word font-black text-[#D9B98C]/[0.06] whitespace-nowrap -mt-4 sm:-mt-8">سَديم</span>
+            <span class="hero-giant-word font-black text-[#EFE7DA]/[0.06] whitespace-nowrap">SADEEM</span>
+            <span class="hero-giant-word font-black text-[#D9B98C]/[0.05] whitespace-nowrap -mt-4 sm:-mt-8">سَديم</span>
         </div>
 
-        <div class="relative z-10 w-full px-4 sm:px-8 lg:px-12 2xl:px-20 pt-8 lg:pt-24 pb-10">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
+        {{-- Feather-Light Three.js Golden Atelier Halo & Dust Particles --}}
+        <div data-boutique-canvas
+             class="hidden md:block absolute inset-0 w-full h-full opacity-80 pointer-events-none z-[1]"></div>
 
-                {{-- Right Column: Editorial Title, Angle-Synced Copy & Interactive Angle Tabs --}}
-                <div class="lg:col-span-4 space-y-5 order-1">
+        <div class="relative z-10 w-full px-4 sm:px-8 lg:px-12 2xl:px-20 pt-8 sm:pt-10 pb-10 space-y-6">
+
+            {{-- Storefront Boutique Entrance Fascia & Headline --}}
+            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#D9B98C]/20 pb-5">
+                <div class="space-y-2.5 max-w-3xl">
                     <div data-hero-stagger
                          class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/10 border border-[#D9B98C]/35 text-xs font-bold text-[#EFE7DA]">
                         <span class="w-2 h-2 rounded-full bg-primary-500 animate-pulse"></span>
-                        <span>{{ $siteName }} · موسم صيف وخريف 2026</span>
+                        <span>بوابة {{ $siteName }} · FLAGSHIP ATELIER</span>
                     </div>
-
                     <h1 data-hero-stagger
                         class="text-3xl sm:text-4xl xl:text-5xl font-black text-white leading-[1.15] tracking-tight">
-                        {{ $primaryBanner?->title ?: 'قطعة أتيليه ثلاثية الأبعاد تدور معك في كل زاوية' }}
+                        {{ $primaryBanner?->title ?: 'ادخل إلى بوابة الأتيليه واستعرض الإطلالات الكاملة بعمق 3D' }}
                     </h1>
+                </div>
 
-                    {{-- Scroll-Synced Angle Copy Cards (only active angle stays highlighted) --}}
-                    <div class="relative space-y-2.5">
-                        @foreach($heroAngles as $idx => $angle)
-                            <div data-garment-angle="{{ $idx }}"
-                                 data-active="{{ $idx === 0 ? '1' : '0' }}"
-                                 aria-hidden="{{ $idx === 0 ? 'false' : 'true' }}"
-                                 class="garment-angle-card rounded-2xl border border-white/15 bg-white/[0.04] p-3.5">
-                                <div class="flex items-center justify-between gap-2 text-[10px] font-bold text-[#D9B98C]">
-                                    <span>{{ $angle['num'] }} · {{ $angle['label'] }}</span>
-                                    <span>360°</span>
-                                </div>
-                                <div class="text-xs sm:text-sm font-black text-white mt-0.5">{{ $angle['title'] }}</div>
-                                <p class="text-[11px] text-[#EFE7DA]/80 leading-relaxed mt-0.5">{{ $angle['desc'] }}</p>
-                            </div>
-                        @endforeach
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <a href="#dressing-room"
+                       class="px-4 py-2.5 min-h-[44px] rounded-xl border border-[#D9B98C]/35 bg-white/5 hover:bg-white/15 text-[#EFE7DA] text-xs font-bold inline-flex items-center justify-center transition-colors">
+                        غرفة القياس بالتمرير
+                    </a>
+                    <a href="#sadeem-wardrobe"
+                       class="px-4 py-2.5 min-h-[44px] rounded-xl border border-white/15 bg-black/25 hover:bg-white/10 text-white text-xs font-bold inline-flex items-center justify-center transition-colors">
+                        خزانة سَديم
+                    </a>
+                    <a href="#sadeem-curtain"
+                       class="px-4 py-2.5 min-h-[44px] rounded-xl border border-white/15 bg-black/25 hover:bg-white/10 text-white text-xs font-bold inline-flex items-center justify-center transition-colors">
+                        ستارة الموسم
+                    </a>
+                </div>
+            </div>
+
+            {{-- Architectural 3D Illuminated Boutique Archway with 5 Real Runway Models --}}
+            <div data-boutique-arch
+                 class="boutique-arch-frame relative border-2 border-[#D9B98C]/40 px-4 sm:px-8 pt-6 sm:pt-10 pb-8 overflow-hidden">
+
+                {{-- Overhead Storefront Plaque & Carousel Nav Controls --}}
+                <div class="relative z-30 flex items-center justify-between gap-4 mb-4 sm:mb-6">
+                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#262220]/90 border border-[#D9B98C]/40 text-[11px] font-black text-[#D9B98C] tabular-nums">
+                        <span data-portal-counter>01 / 05</span>
+                        <span>·</span>
+                        <span>عرض حي داخل البوتيك</span>
                     </div>
 
-                    {{-- Quick Angle Jump Buttons (Mobile & Desktop) --}}
-                    <div class="flex flex-wrap items-center gap-2 pt-1">
-                        @foreach($heroAngles as $idx => $angle)
+                    <div class="flex items-center gap-2">
+                        <button type="button"
+                                data-runway-prev
+                                aria-label="الإطلالة السابقة"
+                                class="w-11 h-11 rounded-full bg-[#262220]/90 hover:bg-primary-600 border border-[#D9B98C]/40 text-white flex items-center justify-center transition-colors cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"/>
+                            </svg>
+                        </button>
+                        <button type="button"
+                                data-runway-next
+                                aria-label="الإطلالة التالية"
+                                class="w-11 h-11 rounded-full bg-[#262220]/90 hover:bg-primary-600 border border-[#D9B98C]/40 text-white flex items-center justify-center transition-colors cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7"/>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                {{-- 5-Person 3D Curved Runway Carousel --}}
+                <div data-runway-stage
+                     class="runway-3d-stage relative w-full h-[350px] sm:h-[420px] lg:h-[465px] mx-auto select-none">
+                    @foreach($boutiqueModels as $idx => $model)
+                        <a href="{{ $model['url'] }}"
+                           data-runway-card="{{ $idx }}"
+                           data-tag="{{ $model['tag'] }}"
+                           data-title="{{ $model['title'] }}"
+                           data-pieces="{{ $model['pieces'] }}"
+                           data-price="{{ $model['price'] }}"
+                           data-color-hex="{{ $model['colorHex'] }}"
+                           data-color-name="{{ $model['colorName'] }}"
+                           data-pos="{{ $idx === 0 ? 'center' : 'near' }}"
+                           class="runway-model-card group block w-[230px] sm:w-[275px] lg:w-[305px] aspect-[3/4] rounded-3xl overflow-hidden border-2 border-[#D9B98C]/45 bg-[#1B1816] shadow-2xl">
+                            <img src="{{ $model['image'] }}"
+                                 alt="{{ $model['title'] }}"
+                                 loading="{{ $idx <= 2 ? 'eager' : 'lazy' }}"
+                                 class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500">
+                            <div class="absolute inset-0 bg-gradient-to-t from-[#1B1816]/95 via-[#1B1816]/25 to-transparent"></div>
+
+                            {{-- Model Outfit Badge & Price Inside Frame --}}
+                            <div class="absolute inset-x-0 bottom-0 p-4 sm:p-5 text-white space-y-1">
+                                <div class="flex items-center justify-between gap-2 text-[10px] font-bold text-[#D9B98C]">
+                                    <span>{{ $model['num'] }} · {{ $model['colorName'] }}</span>
+                                    <span class="px-2 py-0.5 rounded-full bg-primary-600/90 text-white tabular-nums">{{ $model['price'] }}</span>
+                                </div>
+                                <h2 class="text-sm sm:text-base font-black text-white line-clamp-1">{{ $model['title'] }}</h2>
+                            </div>
+                        </a>
+                    @endforeach
+                </div>
+
+                {{-- 5 Clickable Person Avatar Switcher + Active Outfit Specification Strip --}}
+                <div class="relative z-30 mt-6 pt-5 border-t border-[#D9B98C]/20 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
+                    {{-- 5 Model Avatar Pills --}}
+                    <div class="lg:col-span-7 flex flex-wrap items-center gap-2.5">
+                        @foreach($boutiqueModels as $idx => $model)
                             <button type="button"
-                                    data-garment-angle-btn="{{ $idx }}"
+                                    data-runway-avatar="{{ $idx }}"
                                     data-active="{{ $idx === 0 ? '1' : '0' }}"
                                     aria-pressed="{{ $idx === 0 ? 'true' : 'false' }}"
-                                    class="garment-angle-btn px-3 py-2 min-h-[40px] rounded-xl border border-white/20 bg-white/5 hover:border-[#D9B98C] text-[11px] font-bold text-[#EFE7DA] transition-colors cursor-pointer">
-                                {{ $angle['num'] }} {{ $angle['label'] }}
+                                    class="runway-avatar-btn px-3 py-2 min-h-[48px] rounded-2xl border border-white/15 bg-white/5 hover:border-[#D9B98C] flex items-center gap-2.5 cursor-pointer">
+                                <img src="{{ $model['image'] }}"
+                                     alt="{{ $model['short'] }}"
+                                     class="w-8 h-8 rounded-full object-cover object-top border border-[#D9B98C]/50 shrink-0">
+                                <span class="text-xs font-bold text-white whitespace-nowrap">{{ $model['short'] }}</span>
                             </button>
                         @endforeach
                     </div>
-                </div>
 
-                {{-- Center Column: Interactive 3D Headless Mannequin & Color Swatches --}}
-                <div class="lg:col-span-5 flex flex-col items-center space-y-4 order-2">
-                    <div class="relative w-full h-[360px] sm:h-[450px] lg:h-[520px] rounded-3xl border border-[#D9B98C]/25 bg-black/20 overflow-hidden shadow-2xl">
-                        {{-- Floating Angle Telemetry Badge --}}
-                        <div class="absolute top-4 start-4 z-10 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#262220]/90 border border-[#D9B98C]/35 text-[11px] font-bold text-[#EFE7DA] pointer-events-none">
-                            <span class="w-2 h-2 rounded-full bg-primary-500"></span>
-                            <span data-garment-angle-badge>الواجهة والخامة · 0°</span>
+                    {{-- Synced Active Outfit Details & Direct CTA --}}
+                    <div class="lg:col-span-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl bg-black/30 border border-[#D9B98C]/25 p-4">
+                        <div class="min-w-0 space-y-1">
+                            <span data-portal-outfit-tag class="text-[10px] font-bold text-[#D9B98C] block">{{ $initialModel['tag'] }}</span>
+                            <div data-portal-outfit-title class="text-sm sm:text-base font-black text-white truncate">{{ $initialModel['title'] }}</div>
+                            <p data-portal-outfit-pieces class="text-[11px] text-[#EFE7DA]/80 line-clamp-1">{{ $initialModel['pieces'] }}</p>
                         </div>
 
-                        <div class="hidden sm:block absolute top-4 end-4 z-10 px-3 py-1.5 rounded-full bg-white/10 text-[10px] font-bold text-[#EFE7DA]/80 pointer-events-none">
-                            حرّك الماوس أو مرّر للأسفل للدوران 360°
-                        </div>
-
-                        {{-- Three.js Lightweight Mannequin + Sculpted Garment Canvas --}}
-                        <div data-hero-garment-canvas class="w-full h-full"></div>
-                    </div>
-
-                    {{-- Instant Live Color Swatches Underneath the Mannequin --}}
-                    <div class="w-full flex flex-wrap items-center justify-center gap-3 px-4 py-3 rounded-2xl bg-white/5 border border-white/15">
-                        <span class="text-[11px] font-bold text-[#D9B98C]">لوّن القطعة لحظياً:</span>
-                        <div class="flex items-center gap-2.5">
-                            @foreach($heroSwatches as $idx => $swatch)
-                                <button type="button"
-                                        data-garment-swatch
-                                        data-color-hex="{{ $swatch['hex'] }}"
-                                        data-color-name="{{ $swatch['name'] }}"
-                                        data-active="{{ $idx === 0 ? '1' : '0' }}"
-                                        aria-pressed="{{ $idx === 0 ? 'true' : 'false' }}"
-                                        aria-label="اختيار لون {{ $swatch['name'] }}"
-                                        class="swatch-pill px-3 py-2 min-h-[40px] rounded-xl bg-white/10 hover:bg-white/15 border border-white/20 flex items-center gap-2 text-[11px] font-bold text-white cursor-pointer">
-                                    <span class="w-4 h-4 rounded-full border border-white/50 shrink-0" style="background-color: {{ $swatch['hex'] }};"></span>
-                                    <span class="hidden sm:inline">{{ $swatch['name'] }}</span>
-                                </button>
-                            @endforeach
-                        </div>
-                    </div>
-                </div>
-
-                {{-- Left Column: Hero Product Card, CTAs & Section Jumps --}}
-                <div class="lg:col-span-3 space-y-5 order-3">
-                    <div class="rounded-3xl bg-white/5 border border-[#D9B98C]/25 p-5 space-y-4 shadow-xl">
-                        <div class="aspect-[4/3] rounded-2xl overflow-hidden bg-[#1B1816] border border-white/10">
-                            <img src="{{ $heroVisual }}"
-                                 alt="{{ $heroFeatureTitle }}"
-                                 class="w-full h-full object-cover object-center">
-                        </div>
-
-                        <div class="space-y-1.5">
-                            <span class="text-[10px] font-bold text-[#D9B98C]">بطل هذا الموسم</span>
-                            <h2 class="text-base sm:text-lg font-black text-white">{{ $heroFeatureTitle }}</h2>
-                            <p class="text-xs text-[#EFE7DA]/80 leading-relaxed">
-                                قطعة أساسية من خزانة سَديم بخامة كتان وقطن مشطوب، جاهزة للطلب الفوري مع استبدال مرن 14 يوم.
-                            </p>
-                        </div>
-
-                        <div class="flex items-center justify-between pt-2 border-t border-white/10">
-                            <span class="text-lg font-black text-[#D9B98C] tabular-nums">{{ $heroFeaturePrice }} ج.م</span>
-                            <a href="{{ $heroBuyUrl }}"
-                               class="px-5 py-2.5 min-h-[44px] rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold inline-flex items-center justify-center transition-colors">
-                                تسوق القطعة
+                        <div class="flex items-center gap-3 shrink-0">
+                            <span data-portal-outfit-price class="text-sm font-black text-[#D9B98C] tabular-nums">{{ $initialModel['price'] }}</span>
+                            <a href="{{ $initialModel['url'] }}"
+                               data-portal-outfit-link
+                               class="px-5 py-2.5 min-h-[44px] rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-black inline-flex items-center justify-center transition-colors shadow-md">
+                                تسوق الإطلالة
                             </a>
                         </div>
                     </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 gap-2.5">
-                        <a href="#dressing-room"
-                           class="px-4 py-3 min-h-[44px] rounded-xl border border-[#D9B98C]/35 bg-white/5 hover:bg-white/10 text-[#EFE7DA] text-xs font-bold flex items-center justify-between transition-colors">
-                            <span>غرفة القياس بالتمرير</span>
-                            <svg class="w-4 h-4 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
-                            </svg>
-                        </a>
-                        <a href="#sadeem-wardrobe"
-                           class="px-4 py-3 min-h-[44px] rounded-xl border border-white/15 bg-black/25 hover:bg-white/10 text-white text-xs font-bold flex items-center justify-between transition-colors">
-                            <span>أبواب خزانة سَديم</span>
-                            <svg class="w-4 h-4 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
-                            </svg>
-                        </a>
-                        <a href="#sadeem-curtain"
-                           class="px-4 py-3 min-h-[44px] rounded-xl border border-white/15 bg-black/25 hover:bg-white/10 text-white text-xs font-bold flex items-center justify-between transition-colors">
-                            <span>ستارة كولكشن الموسم</span>
-                            <svg class="w-4 h-4 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
-                            </svg>
-                        </a>
-                    </div>
                 </div>
-
             </div>
         </div>
     </section>
@@ -867,18 +892,19 @@
         <div class="flex items-center gap-2.5 sm:gap-3.5 px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl bg-[#262220]/95 border border-[#D9B98C]/40 shadow-2xl text-white">
             <span data-sticky-color-dot
                   class="w-4 h-4 rounded-full border border-white/60 shrink-0"
-                  style="background-color: #B5502F;"></span>
+                  style="background-color: {{ $initialModel['colorHex'] }};"></span>
             <div class="min-w-0 leading-tight">
-                <div class="text-[11px] sm:text-xs font-black truncate max-w-[130px] sm:max-w-[200px]">
-                    {{ $heroFeatureTitle }}
+                <div data-sticky-title class="text-[11px] sm:text-xs font-black truncate max-w-[130px] sm:max-w-[200px]">
+                    {{ $initialModel['title'] }}
                 </div>
                 <div class="flex items-center gap-1.5 text-[10px] text-[#D9B98C]">
-                    <span data-sticky-color-name>تيراكوتا</span>
+                    <span data-sticky-color-name>{{ $initialModel['colorName'] }}</span>
                     <span class="hidden sm:inline">·</span>
-                    <span class="hidden sm:inline font-bold tabular-nums">{{ $heroFeaturePrice }} ج.م</span>
+                    <span data-sticky-price class="hidden sm:inline font-bold tabular-nums">{{ $initialModel['price'] }}</span>
                 </div>
             </div>
-            <a href="{{ $heroBuyUrl }}"
+            <a href="{{ $initialModel['url'] }}"
+               data-sticky-buy-link
                class="px-4 py-2 min-h-[40px] rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-black inline-flex items-center justify-center shrink-0 transition-colors shadow-md">
                 اشتري الآن
             </a>
