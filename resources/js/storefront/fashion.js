@@ -518,4 +518,8 @@ export function initFashionMotion() {
             });
         }
     });
+
+    window.addEventListener('load', () => {
+        ScrollTrigger.refresh();
+    }, { once: true });
 }
