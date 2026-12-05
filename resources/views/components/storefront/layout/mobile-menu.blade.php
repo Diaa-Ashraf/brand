@@ -2,8 +2,8 @@
 @php
     $storePhone = settings('store_phone', '01002527072');
     $storeWhatsApp = settings('store_whatsapp', '201002527072');
-    $siteLogo = asset('assets/site/img/horus-mark.png');
-    $siteName = 'حورس للأزياء';
+    $siteLogo = asset('assets/fashion/hero-editorial.png');
+    $siteName = settings('site_name', 'سَديم للأزياء');
     $navCategories = $storefrontNavCategories ?? collect();
 @endphp
 
@@ -34,7 +34,7 @@
          x-transition:leave="transition ease-in-out duration-300 transform"
          x-transition:leave-start="translate-x-0"
          x-transition:leave-end="rtl:translate-x-full ltr:-translate-x-full"
-         class="fixed inset-y-0 start-0 max-w-[320px] sm:max-w-xs w-full bg-white shadow-2xl flex flex-col z-50 overflow-hidden">
+         class="fixed inset-y-0 start-0 max-w-[85vw] sm:max-w-xs w-full bg-white shadow-2xl flex flex-col z-50 overflow-hidden">
 
         <!-- Header: Atelier Warm Charcoal -->
         <div class="p-4 bg-charcoal-heading text-white flex items-center justify-between shadow-sm">
@@ -50,10 +50,10 @@
                     <h3 class="font-black text-sm text-white truncate leading-tight">
                         @auth مرحباً، {{ auth()->user()->name }} @else مرحباً، تسجيل الدخول @endauth
                     </h3>
-                    <p class="text-[11px] text-accent-300 font-bold mt-0.5">حسابك في حورس للأزياء</p>
+                    <p class="text-[11px] text-accent-300 font-bold mt-0.5">حسابك في {{ $siteName }}</p>
                 </div>
             </a>
-            <button @click="open = false" type="button" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer" aria-label="إغلاق">
+            <button @click="open = false" type="button" class="w-11 h-11 rounded-lg bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition-colors shrink-0 cursor-pointer" aria-label="إغلاق">
                 <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M6 18L18 6M6 6l12 12" />
                 </svg>
@@ -79,7 +79,7 @@
                     تتبع حالة الشحنات والطلبات
                 </a>
                 <a href="{{ settings('google_maps_url', 'https://maps.app.goo.gl/AL2gbPB3KYh7Y2VFA?g_st=iwb') }}" target="_blank" rel="noopener noreferrer" @click="open = false" class="py-2 px-2 hover:bg-canvas-base rounded font-semibold text-charcoal-heading flex items-center justify-between">
-                    <span>موقعنا (حدائق الأهرام - بوابة حورس)</span>
+                    <span>موقعنا (حدائق الأهرام — فرع {{ settings('site_name', 'سَديم للأزياء') }})</span>
                     <span class="text-xs text-primary-600 font-bold inline-flex items-center gap-1">
                         <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                         <span>الخريطة</span>
@@ -109,7 +109,7 @@
                     تواصل معنا
                 </a>
                 <a href="{{ Route::has('about') ? route('about') : url('/about') }}" @click="open = false" class="block py-1.5 px-2 hover:bg-canvas-base rounded font-medium text-charcoal">
-                    عن حورس للأزياء
+                    عن {{ $siteName }}
                 </a>
             </div>
 
@@ -117,7 +117,7 @@
 
         <!-- Bottom Actions (WhatsApp + Phone) -->
         <div class="p-3 bg-canvas-base border-t border-surface-border space-y-2">
-            <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $storeWhatsApp) }}?text={{ urlencode('مرحباً حورس للأزياء، أود الاستفسار عن طلب عبر واتساب.') }}"
+            <a href="https://wa.me/{{ preg_replace('/[^0-9]/', '', $storeWhatsApp) }}?text={{ urlencode('مرحباً ' . $siteName . '، أود الاستفسار عن طلب عبر واتساب.') }}"
                target="_blank"
                rel="noopener noreferrer"
                class="w-full flex items-center justify-center gap-2 bg-[#25D366] hover:bg-[#20bd5a] text-white font-black py-2.5 px-4 rounded-md text-xs transition-colors shadow-sm">

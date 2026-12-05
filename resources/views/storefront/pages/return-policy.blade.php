@@ -1,7 +1,7 @@
 {{-- resources/views/storefront/pages/return-policy.blade.php --}}
 @extends('layouts.storefront')
 
-@section('title', 'سياسة الاستبدال والاسترجاع | ' . settings('site_name', 'حورس للأزياء'))
+@section('title', 'سياسة الاستبدال والاسترجاع | ' . settings('site_name', 'سَديم للأزياء'))
 
 @section('content')
 @php

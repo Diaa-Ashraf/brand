@@ -1,7 +1,7 @@
 {{-- resources/views/storefront/contact.blade.php --}}
 @extends('layouts.storefront')
 
-@section('title', 'تواصل مع ' . settings('site_name', 'حورس للأزياء'))
+@section('title', 'تواصل مع ' . settings('site_name', 'سَديم للأزياء'))
 
 @section('content')
 @php
@@ -19,7 +19,7 @@
  </nav>
 
  <!-- Hero Header -->
- <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-charcoal-heading via-primary-800 to-secondary-700 text-white p-6 sm:p-12 shadow-xl text-center space-y-4">
+ <div data-reveal-3d class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-charcoal-heading via-primary-800 to-secondary-700 text-white p-6 sm:p-12 shadow-xl text-center space-y-4">
  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-300/20 text-accent-200 border border-accent-300/30 text-xs font-bold mx-auto">
  <svg class="w-3.5 h-3.5 text-accent-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
@@ -27,7 +27,7 @@
  <span>نسعد بخدمتكم والاستماع لآرائكم دائماً</span>
  </div>
  <h1 class="text-2xl sm:text-4xl font-black max-w-2xl mx-auto leading-tight">
- تواصل مع {{ settings('site_name', 'حورس للأزياء') }}
+ تواصل مع {{ settings('site_name', 'سَديم للأزياء') }}
  </h1>
  <p class="text-xs sm:text-sm text-white/80 max-w-xl mx-auto leading-relaxed">
  للاستفسار عن المقاسات والخامات أو متابعة طلبات الاستبدال والتوصيل، تواصل معنا وسنساعدك فوراً.
@@ -102,7 +102,7 @@
  <span class="text-[11px] text-charcoal-muted block">المنطقة والخدمة:</span>
  <a href="{{ settings('google_maps_url', 'https://maps.app.goo.gl/AL2gbPB3KYh7Y2VFA?g_st=iwb') }}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-charcoal-heading hover:text-primary-800 hover:underline inline-flex items-center gap-1.5">
  <svg class="w-3.5 h-3.5 text-primary-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
- <span>{{ settings('address', '٢٢ع حدائق الأهرام، بوابة حورس') }} (عرض على الخريطة)</span>
+ <span>{{ settings('address', '٢٢ع حدائق الأهرام، الجيزة') }} (عرض على الخريطة)</span>
  </a>
  </div>
  </div>
@@ -115,7 +115,7 @@
  <svg class="w-4 h-4 text-primary-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
  </svg>
- <span>فروع {{ settings('site_name', 'حورس للأزياء') }} وبيانات التواصل</span>
+ <span>فروع {{ settings('site_name', 'سَديم للأزياء') }} وبيانات التواصل</span>
  </h3>
  <a href="{{ settings('google_maps_url', 'https://maps.app.goo.gl/AL2gbPB3KYh7Y2VFA?g_st=iwb') }}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-primary-800 hover:underline">
  عرض الموقع على الخريطة ←
@@ -204,7 +204,7 @@
  value="{{ old('phone', auth()->user()?->phone) }}"
  required
  placeholder="01012345678"
- class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs text-charcoal text-right focus:border-primary-800 focus:ring-1 focus:ring-primary-800 transition-colors">
+ class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs text-charcoal text-end focus:border-primary-800 focus:ring-1 focus:ring-primary-800 transition-colors">
  </div>
  </div>
 
@@ -220,7 +220,7 @@
  dir="ltr"
  value="{{ old('email', auth()->user()?->email) }}"
  placeholder="example@mail.com"
- class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs text-charcoal text-right focus:border-primary-800 focus:ring-1 focus:ring-primary-800 transition-colors">
+ class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs text-charcoal text-end focus:border-primary-800 focus:ring-1 focus:ring-primary-800 transition-colors">
  </div>
 
  <!-- Subject -->
@@ -234,7 +234,7 @@
  <option value="متابعة أو استفسار عن طلب" {{ old('subject') == 'متابعة أو استفسار عن طلب' ? 'selected' : '' }}>متابعة طلب</option>
  <option value="طلب استبدال أو استرجاع" {{ old('subject') == 'طلب استبدال أو استرجاع' ? 'selected' : '' }}>استبدال أو استرجاع</option>
  <option value="شكوى بخصوص جودة منتج أو خدمة" {{ old('subject') == 'شكوى بخصوص جودة منتج أو خدمة' ? 'selected' : '' }}>شكوى أو ملاحظة</option>
- <option value="اقتراح لتطوير خدمات حورس" {{ old('subject') == 'اقتراح لتطوير خدمات حورس' ? 'selected' : '' }}>اقتراح للتطوير</option>
+ <option value="اقتراح لتطوير خدمات سَديم" {{ old('subject') == 'اقتراح لتطوير خدمات سَديم' ? 'selected' : '' }}>اقتراح للتطوير</option>
  </select>
  </div>
  </div>

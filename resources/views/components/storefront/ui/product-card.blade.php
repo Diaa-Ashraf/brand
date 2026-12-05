@@ -17,12 +17,14 @@
 @endphp
 
 <article data-fashion-card
-         class="group bg-white border border-surface-border hover:border-primary-300 rounded-2xl overflow-hidden shadow-sm hover:shadow-md transition-all duration-200 flex flex-col h-full"
+         data-tilt-3d
+         data-tilt-max="6"
+         class="card-3d card-3d-glare group bg-white border border-surface-border hover:border-primary-300 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col h-full"
          dir="rtl"
          x-data="productCard({ defaultImage: @js($defaultImage), addUrl: @js(route('AddToCart', $product->id)) })">
 
     {{-- Editorial Portrait Media Frame --}}
-    <div class="relative aspect-[3/4] bg-canvas-subtle overflow-hidden">
+    <div class="relative aspect-[3/4] bg-canvas-subtle overflow-hidden rounded-t-2xl">
         <a href="{{ $detailUrl }}" class="block w-full h-full">
             <img :src="activeImage"
                  src="{{ $defaultImage }}"
@@ -34,7 +36,7 @@
         {{-- Quick View Trigger --}}
         <button type="button"
                 @click.prevent="$dispatch('open-quick-view', { id: {{ $product->id }} })"
-                class="absolute top-3 end-3 w-9 h-9 rounded-full bg-white/95 hover:bg-charcoal-heading text-charcoal-heading hover:text-white border border-surface-border flex items-center justify-center shadow-sm transition-colors cursor-pointer"
+                class="absolute top-3 end-3 w-11 h-11 rounded-full bg-white/95 hover:bg-charcoal-heading text-charcoal-heading hover:text-white border border-surface-border flex items-center justify-center shadow-sm transition-colors cursor-pointer"
                 title="معاينة سريعة"
                 aria-label="معاينة سريعة {{ $product->name }}">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -51,7 +53,7 @@
                 </span>
             @elseif($isFeatured)
                 <span class="px-2.5 py-1 rounded-full bg-charcoal-heading text-white text-[11px] font-bold shadow-sm">
-                    مختارات حورس
+                    مختارات سَديم
                 </span>
             @endif
 
@@ -66,7 +68,7 @@
     {{-- Product Details --}}
     <div class="p-3 sm:p-4 flex flex-col flex-1 gap-1.5">
         <div class="flex items-center justify-between gap-2 text-[11px] text-charcoal-muted min-h-[16px]">
-            <span class="truncate font-bold text-primary-700">{{ $brandName ?? $categoryName ?? 'أزياء حورس' }}</span>
+            <span class="truncate font-bold text-primary-700">{{ $brandName ?? $categoryName ?? 'سَديم للأزياء' }}</span>
             @if($brandName && $categoryName)
                 <span class="truncate text-charcoal-light">{{ $categoryName }}</span>
             @endif
@@ -100,14 +102,14 @@
 
             @if($showDetailCta)
                 <a href="{{ $detailUrl }}"
-                   class="w-full sm:w-auto px-3.5 py-2 min-h-[36px] inline-flex items-center justify-center rounded-xl border border-surface-border bg-canvas-base hover:bg-charcoal-heading hover:text-white hover:border-charcoal-heading text-charcoal-heading text-[11px] font-bold transition-colors shrink-0">
+                   class="w-full sm:w-auto px-3.5 py-2 min-h-[40px] inline-flex items-center justify-center rounded-xl border border-surface-border bg-canvas-base hover:bg-charcoal-heading hover:text-white hover:border-charcoal-heading text-charcoal-heading text-[11px] font-bold transition-colors shrink-0">
                     {{ ($isInStock && ! $isQuoteOnly) ? 'اختر المقاس' : 'التفاصيل' }}
                 </a>
             @else
                 <button type="button"
                         @click.prevent="quickAddToCart()"
                         :disabled="adding"
-                        class="w-full sm:w-auto px-3.5 py-2 min-h-[36px] inline-flex items-center justify-center rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-[11px] font-bold transition-colors shrink-0 cursor-pointer disabled:opacity-60">
+                        class="w-full sm:w-auto px-3.5 py-2 min-h-[40px] inline-flex items-center justify-center rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-[11px] font-bold transition-colors shrink-0 cursor-pointer disabled:opacity-60">
                     <span x-text="adding ? 'جاري الإضافة...' : 'أضف للسلة'">أضف للسلة</span>
                 </button>
             @endif

@@ -8,7 +8,7 @@ $savingsAmount = max(0, (float)$bundle->original_total - (float)$bundle->bundle_
 
 // Build WhatsApp Payload for Bundles
 $storePhone = preg_replace('/[^0-9]/', '', settings('whatsapp_number', '01000000000'));
-$waText = "طلب باقة أزياء من حورس للأزياء \n"
+$waText = "طلب باقة أزياء من " . settings('site_name', 'سَديم للأزياء') . " \n"
 . "▪ العرض: " . $bundle->name . "\n"
 . "▪ السعر الإجمالي: " . $displayPrice . "\n"
 . "▪ يحتوي على: " . $bundle->products->pluck('name')->implode(' + ');

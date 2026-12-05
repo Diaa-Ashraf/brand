@@ -437,4 +437,74 @@ body:not(.horus-admin-shell) :is(a, button, input, select, textarea):focus-visib
         animation-iteration-count: 1 !important;
         transition-duration: .01ms !important;
     }
+
+    .card-3d,
+    .layer-z-1,
+    .layer-z-2,
+    .layer-z-3 {
+        transform: none !important;
+    }
+}
+
+@layer utilities {
+    .scene-3d {
+        perspective: 1200px;
+    }
+
+    .card-3d {
+        position: relative;
+        transform-style: preserve-3d;
+        backface-visibility: hidden;
+        will-change: transform;
+    }
+
+    .card-3d.is-tilt-resetting,
+    .card-3d.is-tilt-resetting .layer-z-1,
+    .card-3d.is-tilt-resetting .layer-z-2,
+    .card-3d.is-tilt-resetting .layer-z-3 {
+        transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .card-3d-glare {
+        position: relative;
+    }
+
+    .card-3d-glare::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        border-radius: inherit;
+        overflow: hidden;
+        pointer-events: none;
+        opacity: var(--glare-opacity, 0);
+        transition: opacity 250ms ease;
+        background: radial-gradient(
+            circle 260px at var(--glare-x, 50%) var(--glare-y, 50%),
+            rgba(255, 250, 242, 0.24),
+            rgba(217, 185, 140, 0.08) 45%,
+            transparent 75%
+        );
+        z-index: 25;
+    }
+
+    .layer-z-1 {
+        transform: translate3d(0, 0, 14px);
+    }
+
+    .layer-z-2 {
+        transform: translate3d(0, 0, 28px);
+    }
+
+    .layer-z-3 {
+        transform: translate3d(0, 0, 44px);
+    }
+
+    .no-scrollbar::-webkit-scrollbar {
+        display: none;
+    }
+
+    .no-scrollbar {
+        -ms-overflow-style: none;
+        scrollbar-width: none;
+    }
 }

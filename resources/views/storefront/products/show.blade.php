@@ -1,6 +1,6 @@
 @extends('layouts.storefront')
 
-@section('title', $product->name . ' | ' . settings('site_name', 'حورس للأزياء'))
+@section('title', $product->name . ' | ' . settings('site_name', 'سَديم للأزياء'))
 @section('meta_description', Str::limit(strip_tags((string) $product->description), 160))
 
 @php
@@ -10,7 +10,7 @@
     $discountPercent = (int) ($product->discount_percentage ?? 0);
     $availableStock = (int) ($product->available_stock ?? 0);
     $isInStock = (bool) $product->is_available && $availableStock > 0;
-    $defaultImage = $product->image_url ?? asset('assets/site/img/horus-product-placeholder.svg');
+    $defaultImage = $product->image_url ?? asset('assets/fashion/hero-editorial.png');
     $storeWhatsApp = preg_replace('/[^0-9]/', '', (string) settings('store_whatsapp', '201002527072'));
 
     $variantsPayload = $product->variants
@@ -62,7 +62,7 @@
         'name' => $product->name,
         'image' => $defaultImage,
         'description' => strip_tags((string) ($product->description ?? '')),
-        'brand' => ['@type' => 'Brand', 'name' => $product->brand?->name ?? settings('site_name', 'حورس للأزياء')],
+        'brand' => ['@type' => 'Brand', 'name' => $product->brand?->name ?? settings('site_name', 'سَديم للأزياء')],
     ];
     if (! $isQuoteOnly) {
         $productSchema['offers'] = [
@@ -243,7 +243,7 @@
 
                     {{-- Actions Row --}}
                     @if($isQuoteOnly)
-                        <a href="https://wa.me/{{ $storeWhatsApp }}?text={{ urlencode('مرحباً حورس للأزياء، أود الاستفسار عن: ' . $product->name) }}"
+                        <a href="https://wa.me/{{ $storeWhatsApp }}?text={{ urlencode('مرحباً ' . settings('site_name', 'سَديم للأزياء') . '، أود الاستفسار عن: ' . $product->name) }}"
                            target="_blank"
                            rel="noopener noreferrer"
                            class="w-full py-3.5 px-6 rounded-xl bg-secondary-600 hover:bg-secondary-700 text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors">

@@ -1,7 +1,7 @@
 {{-- resources/views/storefront/checkout.blade.php --}}
 @extends('layouts.storefront')
 
-@section('title', 'إتمام الطلب | ' . settings('site_name', 'حورس للأزياء'))
+@section('title', 'إتمام الطلب | ' . settings('site_name', 'سَديم للأزياء'))
 
 @section('content')
 <div class="py-6 sm:py-10 bg-canvas-base min-h-screen"
@@ -143,7 +143,7 @@
         <div class="pb-3 border-b border-cream flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
                 <h1 class="text-xl sm:text-2xl md:text-3xl font-black text-charcoal-heading">إتمام الطلب والدفع</h1>
-                <p class="text-xs sm:text-sm text-charcoal-muted mt-1">{{ settings('site_name', 'حورس للأزياء') }}</p>
+                <p class="text-xs sm:text-sm text-charcoal-muted mt-1">{{ settings('site_name', 'سَديم للأزياء') }}</p>
             </div>
             <div class="flex items-center gap-2 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl self-start sm:self-auto">
                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -214,8 +214,8 @@
                                 <p class="text-[11px] text-charcoal-muted">حدد الفرع الأقرب إليك للتجهيز أو التوصيل منه</p>
                             </div>
                         </div>
-                        <span class="text-[10px] font-black px-2.5 py-1 rounded-lg bg-orange-100 text-orange-900 border border-orange-200">
-                            موقع مؤسسة حورس
+                        <span class="text-[10px] font-black px-2.5 py-1 rounded-lg bg-accent-50 text-charcoal-heading border border-accent-200">
+                            فروع {{ settings('site_name', 'سَديم للأزياء') }}
                         </span>
                     </div>
 
@@ -462,7 +462,7 @@
                                 </div>
                             </div>
                             <div class="text-[10px] text-amber-900 font-medium bg-white/80 p-2.5 rounded-xl border border-amber-200 leading-relaxed" x-show="paymentMethod === 'instapay'">
-                                {{ $paymentDetails['instapay_instructions'] ?: 'حوّل قيمة الطلب، ثم أرفق صورة الإيصال لمراجعة التحويل من فريق حورس.' }}
+                                {{ $paymentDetails['instapay_instructions'] ?: 'حوّل قيمة الطلب، ثم أرفق صورة الإيصال لمراجعة التحويل من فريق ' . settings('site_name', 'سَديم للأزياء') . '.' }}
                             </div>
                             <div class="text-[10px] text-amber-900 font-medium bg-white/80 p-2.5 rounded-xl border border-amber-200 leading-relaxed" x-show="paymentMethod === 'vodafone_cash'">
                                 {{ $paymentDetails['vodafone_cash_instructions'] ?: 'حوّل قيمة الطلب إلى المحفظة ثم أرفق صورة الإيصال لمراجعة التحويل.' }}

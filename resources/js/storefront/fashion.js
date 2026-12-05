@@ -1,4 +1,7 @@
 import gsap from 'gsap';
+import { ScrollTrigger } from 'gsap/ScrollTrigger';
+
+gsap.registerPlugin(ScrollTrigger);
 
 function extractColors(variants) {
     const seen = new Set();
@@ -434,13 +437,33 @@ export function initFashionMotion() {
     if (heroItems.length > 0) {
         gsap.from(heroItems, {
             opacity: 0,
-            y: 22,
-            duration: 0.4,
-            stagger: 0.08,
-            ease: 'power2.out',
+            y: 26,
+            rotateX: 6,
+            transformPerspective: 1000,
+            duration: 0.36,
+            stagger: 0.06,
+            ease: 'power3.out',
             clearProps: 'transform,opacity',
         });
     }
+
+    const revealSections = document.querySelectorAll('[data-reveal-3d]');
+    revealSections.forEach((section) => {
+        gsap.from(section, {
+            opacity: 0,
+            y: 30,
+            rotateX: 6,
+            transformPerspective: 1100,
+            duration: 0.38,
+            ease: 'power3.out',
+            clearProps: 'transform,opacity',
+            scrollTrigger: {
+                trigger: section,
+                start: 'top 88%',
+                once: true,
+            },
+        });
+    });
 
     const grids = document.querySelectorAll('[data-fashion-grid]');
     grids.forEach((grid) => {
@@ -448,22 +471,47 @@ export function initFashionMotion() {
         if (cards.length > 0) {
             gsap.from(cards, {
                 opacity: 0,
-                y: 18,
-                duration: 0.35,
-                stagger: 0.04,
+                y: 22,
+                rotateX: 5,
+                transformPerspective: 1000,
+                duration: 0.34,
+                stagger: 0.05,
                 ease: 'power2.out',
                 clearProps: 'transform,opacity',
+                scrollTrigger: {
+                    trigger: grid,
+                    start: 'top 90%',
+                    once: true,
+                },
             });
         }
     });
 
+    const heroStage = document.querySelector('[data-hero-stage]');
+    if (heroStage) {
+        gsap.to(heroStage, {
+            yPercent: -4,
+            ease: 'none',
+            scrollTrigger: {
+                trigger: heroStage,
+                start: 'top bottom',
+                end: 'bottom top',
+                scrub: 0.8,
+            },
+        });
+    }
+
     const marqueeTracks = document.querySelectorAll('[data-marquee-track]');
     marqueeTracks.forEach((track) => {
-        if (track.scrollWidth > track.parentElement.clientWidth) {
+        const container = track.parentElement;
+        if (!container) return;
+        const overflow = track.scrollWidth - container.clientWidth;
+        if (overflow > 8) {
             const isRtl = getComputedStyle(track).direction === 'rtl';
+            const shiftPx = Math.min(overflow, track.scrollWidth * 0.35);
             gsap.to(track, {
-                xPercent: isRtl ? 25 : -25,
-                duration: 18,
+                x: isRtl ? shiftPx : -shiftPx,
+                duration: 16,
                 ease: 'none',
                 repeat: -1,
                 yoyo: true,

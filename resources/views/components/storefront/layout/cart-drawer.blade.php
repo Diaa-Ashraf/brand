@@ -125,7 +125,7 @@
                 </div>
                 <div>
                     <h3 class="font-black text-sm sm:text-base">سلة طلباتك</h3>
-                    <p class="text-[10px] text-accent-200">حورس للأزياء • تشكيلة متكاملة</p>
+                    <p class="text-[10px] text-accent-200">{{ settings('site_name', 'سَديم للأزياء') }} • تشكيلة متكاملة</p>
                 </div>
             </div>
 

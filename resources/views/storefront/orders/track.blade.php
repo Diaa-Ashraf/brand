@@ -1,7 +1,7 @@
 {{-- resources/views/storefront/orders/track.blade.php --}}
 @extends('layouts.storefront')
 
-@section('title', 'تتبع الطلب | مؤسسة حورس')
+@section('title', 'تتبع الطلب | ' . settings('site_name', 'سَديم للأزياء'))
 
 @section('content')
 <div class="py-10 bg-canvas-base min-h-[85vh]">
@@ -154,7 +154,7 @@
 
  <!-- Direct Contact -->
  @php
- $msg = urlencode("مرحباً مؤسسة حورس، أستفسر عن طلبي رقم: {$order->public_order_id}");
+ $msg = urlencode("مرحباً " . settings('site_name', 'سَديم للأزياء') . "، أستفسر عن طلبي رقم: {$order->public_order_id}");
  $storePhone = preg_replace('/[^0-9]/', '', settings('store_whatsapp', '201002527072'));
  @endphp
  <div class="pt-2 text-center">

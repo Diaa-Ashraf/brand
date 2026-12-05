@@ -1,7 +1,7 @@
 @extends('layouts.storefront')
 
-@section('title', 'الماركات المختارة | ' . settings('site_name', 'حورس للأزياء'))
-@section('meta_description', 'تصفح الماركات المختارة في حورس للأزياء وتسوق أحدث القطع الأصلية.')
+@section('title', 'الماركات المختارة | ' . settings('site_name', 'سَديم للأزياء'))
+@section('meta_description', 'تصفح الماركات المختارة في ' . settings('site_name', 'سَديم للأزياء') . ' وتسوق أحدث القطع الأصلية.')
 
 @section('content')
 <div class="bg-canvas-base min-h-screen py-8 sm:py-12" dir="rtl">

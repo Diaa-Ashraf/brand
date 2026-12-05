@@ -1,7 +1,7 @@
 @extends('layouts.storefront')
 
-@section('title', $collection->name . ' | المجموعات الموسمية | ' . settings('site_name', 'حورس للأزياء'))
-@section('meta_description', $collection->description ?: ('اكتشف مجموعة ' . $collection->name . ' لدى حورس للأزياء.'))
+@section('title', $collection->name . ' | المجموعات الموسمية | ' . settings('site_name', 'سَديم للأزياء'))
+@section('meta_description', $collection->description ?: ('اكتشف مجموعة ' . $collection->name . ' لدى ' . settings('site_name', 'سَديم للأزياء') . '.'))
 
 @section('content')
 <div class="bg-canvas-base min-h-screen py-8 sm:py-12" dir="rtl">

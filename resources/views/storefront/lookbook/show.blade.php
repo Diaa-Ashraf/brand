@@ -1,6 +1,6 @@
 @extends('layouts.storefront')
 
-@section('title', $lookbook->title . ' | اللوك بوك | ' . settings('site_name', 'حورس للأزياء'))
+@section('title', $lookbook->title . ' | اللوك بوك | ' . settings('site_name', 'سَديم للأزياء'))
 @section('meta_description', $lookbook->description ?: $lookbook->subtitle ?: ('تسوق جميع قطع إطلالة ' . $lookbook->title))
 
 @section('content')
@@ -188,7 +188,7 @@
                         <div class="flex items-start gap-4">
                             <a href="{{ route('product.show', $product->slug ?: $product->id) }}"
                                class="relative w-20 h-24 rounded-xl bg-canvas-subtle overflow-hidden shrink-0 border border-surface-border">
-                                <img src="{{ $product->image_url ?? asset('assets/site/img/horus-product-placeholder.svg') }}"
+                                <img src="{{ $product->image_url ?? asset('assets/fashion/hero-editorial.png') }}"
                                      alt="{{ $product->name }}"
                                      class="w-full h-full object-cover">
                                 <span class="absolute top-1.5 start-1.5 w-5 h-5 rounded-full bg-charcoal-heading text-white text-[10px] font-bold flex items-center justify-center tabular-nums">
@@ -198,7 +198,7 @@
 
                             <div class="flex-1 min-w-0 space-y-1">
                                 <div class="text-[11px] font-bold text-primary-700">
-                                    {{ $product->brand?->name ?? $product->category?->name ?? 'أزياء حورس' }}
+                                    {{ $product->brand?->name ?? $product->category?->name ?? settings('site_name', 'سَديم للأزياء') }}
                                 </div>
                                 <h3 class="text-sm font-bold text-charcoal-heading">
                                     <a href="{{ route('product.show', $product->slug ?: $product->id) }}" class="hover:text-primary-700">

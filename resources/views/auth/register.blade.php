@@ -4,7 +4,7 @@
  <meta charset="UTF-8">
  <meta name="viewport" content="width=device-width, initial-scale=1.0">
  <meta name="csrf-token" content="{{ csrf_token() }}">
- <title>{{ settings('site_name', 'حورس للأزياء') }} - {{ __('إنشاء حساب جديد') }}</title>
+ <title>{{ settings('site_name', 'سَديم للأزياء') }} - {{ __('إنشاء حساب جديد') }}</title>
 
  <!-- Fonts -->
  <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -94,7 +94,7 @@
  <a href="{{ route('site.home') }}" class="flex items-center gap-2 group">
  <span class="text-2xl filter drop-shadow"></span>
  <span class="font-royal text-xl font-extrabold tracking-wider text-[#18181B] group-hover:text-[#C5A059] transition-colors">
- {{ settings('site_name', 'REGALEST') }}
+ {{ settings('site_name', 'سَديم للأزياء') }}
  </span>
  </a>
 
@@ -247,14 +247,14 @@
 
  {{-- Bottom Footer --}}
  <div class="text-center text-[11px] text-gray-400 mt-4">
- &copy; {{ date('Y') }} {{ settings('site_name', 'Regalest Store') }}. {{ __('جميع الحقوق محفوظة.') }}
+ &copy; {{ date('Y') }} {{ settings('site_name', 'سَديم للأزياء') }}. {{ __('جميع الحقوق محفوظة.') }}
  </div>
  </div>
 
  {{-- Left / Image Showcase Side in RTL (Right in LTR) --}}
  <div class="split-image-col">
  <img src="{{ asset('assets/site/img/auth/luxury-showcase.jpg') }}"
- alt="{{ settings('site_name', 'حورس للأزياء') }}"
+ alt="{{ settings('site_name', 'سَديم للأزياء') }}"
  class="split-image-bg">
 
  <div class="split-overlay"></div>

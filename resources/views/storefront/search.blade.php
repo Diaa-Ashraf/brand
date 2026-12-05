@@ -1,7 +1,7 @@
 {{-- resources/views/storefront/search.blade.php --}}
 @extends('layouts.storefront')
 
-@section('title', 'نتائج البحث عن: ' . ($queryText ?: 'كل الأزياء') . ' | ' . settings('site_name', 'حورس للأزياء'))
+@section('title', 'نتائج البحث عن: ' . ($queryText ?: 'كل الأزياء') . ' | ' . settings('site_name', 'سَديم للأزياء'))
 
 @section('content')
 <div class="py-8 bg-canvas-base min-h-screen">
@@ -20,7 +20,7 @@
  @if($queryText)
  نتائج البحث عن: <span class="text-primary-800">"{{ $queryText }}"</span>
  @else
- البحث في تشكيلة {{ settings('site_name', 'حورس للأزياء') }}
+ البحث في تشكيلة {{ settings('site_name', 'سَديم للأزياء') }}
  @endif
  </h1>
 

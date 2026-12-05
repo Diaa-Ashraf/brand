@@ -10,7 +10,7 @@
                 <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-primary-50 text-primary-700 border border-primary-200 mb-2">
                     <span>توفير مميز</span>
                 </span>
-                <h2 class="text-xl sm:text-3xl font-black text-charcoal-heading tracking-tight">باقات حورس المجمعة</h2>
+                <h2 class="text-xl sm:text-3xl font-black text-charcoal-heading tracking-tight">باقات {{ settings('site_name', 'سَديم للأزياء') }} المجمعة</h2>
                 <p class="text-xs sm:text-sm text-charcoal-muted font-medium mt-1">تشكيلات مختارة من قطع الأزياء المتناسقة بأسعار خاصة مخفضة</p>
             </div>
             <a href="{{ route('site.products') }}" class="text-xs font-black text-primary-700 hover:text-primary-800 flex items-center gap-1 group self-start sm:self-auto">

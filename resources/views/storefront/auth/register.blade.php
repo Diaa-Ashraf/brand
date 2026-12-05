@@ -1,7 +1,7 @@
 {{-- resources/views/storefront/auth/register.blade.php --}}
 @extends('layouts.storefront')
 
-@section('title', 'إنشاء حساب | مؤسسة حورس')
+@section('title', 'إنشاء حساب | ' . settings('site_name', 'سَديم للأزياء'))
 
 @section('content')
 <div class="py-12 bg-canvas-base min-h-[85vh] flex items-center justify-center">
@@ -18,7 +18,7 @@
  إنشاء حساب جديد
  </h1>
  <p class="text-xs text-charcoal-muted">
- أنشئ حساباً لمتابعة طلباتك والتواصل مع مؤسسة حورس
+ أنشئ حساباً لمتابعة طلباتك والتواصل مع {{ settings('site_name', 'سَديم للأزياء') }}
  </p>
  </div>
 

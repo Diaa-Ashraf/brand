@@ -9,8 +9,10 @@ use App\Models\Branch;
 use App\Models\Brand;
 use App\Models\Bundle;
 use App\Models\Category;
+use App\Models\Collection as FashionCollection;
 use App\Models\Deal;
 use App\Models\HeroCard;
+use App\Models\Lookbook;
 use App\Models\Product;
 use App\Models\Section;
 use App\Support\CacheVersion;
@@ -38,8 +40,6 @@ class HomeService
         'category_id',
         'brand_id',
         'section_id',
-        'is_weighted',
-        'unit_type',
     ];
 
     /**
@@ -135,6 +135,37 @@ class HomeService
                 ->get();
         });
 
+        $collections = CacheVersion::remember('collections', 'home_list', ['limit' => 2], self::CACHE_TTL, static function () {
+            return FashionCollection::select(['id', 'section_id', 'name', 'slug', 'season', 'description', 'image', 'sort_order'])
+                ->currentlyValid()
+                ->with('section:id,name,slug')
+                ->withCount(['products as active_products_count' => static fn ($q) => $q->active()])
+                ->ordered()
+                ->take(2)
+                ->get();
+        });
+
+        $featuredLookbook = CacheVersion::remember('lookbooks', 'home_featured', [], self::CACHE_TTL, static function (): ?Lookbook {
+            return Lookbook::select(['id', 'collection_id', 'title', 'slug', 'subtitle', 'description', 'image', 'sort_order'])
+                ->active()
+                ->with([
+                    'collection:id,name,slug,season',
+                    'items' => static function ($iq): void {
+                        $iq->select(['id', 'lookbook_id', 'product_id', 'note', 'sort_order'])
+                            ->whereHas('product', static fn ($pq) => $pq->active())
+                            ->orderBy('sort_order', 'asc')
+                            ->with([
+                                'product:id,name,slug,image,price,discount_price,category_id,brand_id,is_available,stock_quantity,quantity',
+                                'product.brand:id,name,slug',
+                                'product.category:id,name,slug',
+                                'product.deals' => static fn ($dq) => $dq->select(['id', 'product_id', 'deal_price', 'is_active', 'starts_at', 'ends_at'])->active(),
+                            ]);
+                    },
+                ])
+                ->ordered()
+                ->first();
+        });
+
         return compact(
             'banners',
             'heroCards',
@@ -145,7 +176,9 @@ class HomeService
             'featuredProducts',
             'latestProducts',
             'bundles',
-            'branches'
+            'branches',
+            'collections',
+            'featuredLookbook'
         );
     }
 
@@ -154,7 +187,7 @@ class HomeService
      */
     public function getRenderedSectionsHtml(): string
     {
-        $modules = ['banners', 'hero_cards', 'sections', 'brands', 'categories', 'deals', 'products', 'bundles', 'branches', 'settings'];
+        $modules = ['banners', 'hero_cards', 'sections', 'brands', 'categories', 'deals', 'products', 'bundles', 'branches', 'collections', 'lookbooks', 'settings'];
         $versionFingerprint = [
             'locale' => app()->getLocale(),
             'base_url' => url('/'),

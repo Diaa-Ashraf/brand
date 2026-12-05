@@ -1,6 +1,6 @@
 @extends('storefront.account.layout')
 
-@section('title', 'طلبات الاستبدال والاسترجاع | ' . settings('site_name', 'حورس للأزياء'))
+@section('title', 'طلبات الاستبدال والاسترجاع | ' . settings('site_name', 'سَديم للأزياء'))
 @section('page_title', 'الاستبدال والاسترجاع')
 
 @section('account_content')

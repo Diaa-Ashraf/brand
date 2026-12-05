@@ -4,17 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>تسجيل الدخول | {{ settings('site_name', 'حورس للأزياء') }}</title>
-    <meta name="description" content="تسجيل الدخول إلى متجر ولوحة تحكم حورس للأزياء.">
+    <title>تسجيل الدخول | {{ settings('site_name', 'سَديم للأزياء') }}</title>
+    <meta name="description" content="تسجيل الدخول إلى متجر ولوحة تحكم {{ settings('site_name', 'سَديم للأزياء') }}.">
 
     <!-- Open Graph / Facebook / WhatsApp -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ar_EG" />
-    <meta property="og:site_name" content="{{ settings('site_name', 'حورس للأزياء') }}" />
+    <meta property="og:site_name" content="{{ settings('site_name', 'سَديم للأزياء') }}" />
     <meta property="og:url" content="{{ url()->current() }}" />
-    <meta property="og:title" content="تسجيل الدخول | {{ settings('site_name', 'حورس للأزياء') }}" />
-    <meta property="og:description" content="بوابة الدخول إلى لوحة تحكم مؤسسة حورس." />
-    <meta property="og:image" content="{{ asset('assets/site/img/horus-cover.svg') }}" />
+    <meta property="og:title" content="تسجيل الدخول | {{ settings('site_name', 'سَديم للأزياء') }}" />
+    <meta property="og:description" content="بوابة الدخول إلى متجر ولوحة تحكم {{ settings('site_name', 'سَديم للأزياء') }}." />
+    <meta property="og:image" content="{{ asset('assets/fashion/hero-editorial.png') }}" />
 
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -49,7 +49,7 @@
             flex: 1 1 50%;
             width: 50%;
             position: relative;
-        background: linear-gradient(135deg, #073638 0%, #14766E 58%, #C8A635 100%);
+        background: linear-gradient(135deg, #262220 0%, #5E6B3A 58%, #B5502F 100%);
             display: flex;
             align-items: center;
             justify-content: center;
@@ -94,19 +94,19 @@
                 <a href="{{ route('site.home') }}" class="flex items-center gap-3 group">
                     @if(get_site_logo())
                         <div class="w-10 h-10 rounded-2xl bg-white p-1 flex items-center justify-center shadow-md border border-orange-200 overflow-hidden shrink-0 group-hover:scale-105 transition-transform">
-                            <img src="{{ asset('assets/site/img/horus-mark.png') }}" alt="{{ settings('site_name', 'مؤسسة حورس') }}" class="w-full h-full object-contain">
+                            <img src="{{ get_site_logo() }}" alt="{{ settings('site_name', 'سَديم للأزياء') }}" class="w-full h-full object-contain">
                         </div>
                     @else
-                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-red-700 via-red-600 to-orange-500 text-white flex items-center justify-center font-black text-xl shadow-md border border-orange-200 shrink-0">
-                            ح
+                        <div class="w-10 h-10 rounded-2xl bg-gradient-to-tr from-[#262220] via-[#B5502F] to-[#D9B98C] text-white flex items-center justify-center font-black text-xl shadow-md border border-[#D9B98C]/40 shrink-0">
+                            س
                         </div>
                     @endif
                     <div class="flex flex-col">
                         <div class="flex items-center gap-1.5">
-                            <span class="text-base font-black text-primary-800">{{ settings('site_name', 'مؤسسة حورس') }}</span>
-                            <span class="px-1.5 py-0.2 rounded text-[8px] font-black bg-accent-500 text-white uppercase">تشطيبات</span>
+                            <span class="text-base font-black text-primary-800">{{ settings('site_name', 'سَديم للأزياء') }}</span>
+                            <span class="px-1.5 py-0.2 rounded text-[8px] font-black bg-accent-500 text-charcoal-heading uppercase">أزياء</span>
                         </div>
-                        <span class="text-[10px] text-gray-400 font-bold">حدائق الأهرام • بوابة حورس</span>
+                        <span class="text-[10px] text-gray-400 font-bold">أتلييه الأزياء المعاصرة</span>
                     </div>
                 </a>
 
@@ -168,7 +168,7 @@
                             <input type="email"
                                    id="email"
                                    name="email"
-                                   value="{{ old('email', 'admin@horusgroup.com') }}"
+                                   value="{{ old('email') }}"
                                    required
                                    autofocus
                                    placeholder="name@example.com"
@@ -229,7 +229,7 @@
 
             {{-- Bottom Footer --}}
             <div class="text-center text-[11px] text-gray-400 mt-4 font-medium">
-                &copy; {{ date('Y') }} {{ settings('site_name', 'حورس للأزياء') }}. جميع الحقوق محفوظة.
+                &copy; {{ date('Y') }} {{ settings('site_name', 'سَديم للأزياء') }}. جميع الحقوق محفوظة.
             </div>
         </div>
 
@@ -241,7 +241,7 @@
                 </div>
 
                 <h2 class="text-2xl sm:text-3xl font-black leading-snug">
-                    {{ settings('site_name', 'حورس للأزياء') }}
+                    {{ settings('site_name', 'سَديم للأزياء') }}
                 </h2>
 
                 <p class="text-xs sm:text-sm text-gray-100 leading-relaxed font-medium">

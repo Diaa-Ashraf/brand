@@ -7,12 +7,14 @@ namespace Database\Seeders\Fashion;
 use App\Enums\Product\Fit;
 use App\Enums\Product\Gender;
 use App\Enums\Product\SizeType;
+use App\Models\Banner;
 use App\Models\Branch;
 use App\Models\Brand;
 use App\Models\Category;
 use App\Models\Collection;
 use App\Models\Color;
 use App\Models\Coupon;
+use App\Models\HeroCard;
 use App\Models\Lookbook;
 use App\Models\LookbookItem;
 use App\Models\Product;
@@ -44,7 +46,7 @@ class FashionCatalogSeeder extends Seeder
                 'description' => 'قمصان كتان وقطن مصري بقصات قياسية ومريحة.',
                 'section_id' => $menSection->id,
                 'size_guide_id' => $generalGuide?->id,
-                'image' => 'assets/site/img/categories/cat-1.jpg',
+                'image' => 'assets/fashion/product-linen-shirt.png',
                 'sort_order' => 1,
                 'is_active' => true,
             ],
@@ -54,7 +56,7 @@ class FashionCatalogSeeder extends Seeder
                 'description' => 'بناطيل كتان وجينز مرن وتشينو عملي.',
                 'section_id' => $menSection->id,
                 'size_guide_id' => $generalGuide?->id,
-                'image' => 'assets/site/img/categories/cat-2.jpg',
+                'image' => 'assets/fashion/product-chino-pants.png',
                 'sort_order' => 2,
                 'is_active' => true,
             ],
@@ -64,7 +66,7 @@ class FashionCatalogSeeder extends Seeder
                 'description' => 'فساتين ميدي وتصميمات نهارية ومسائية راقية.',
                 'section_id' => $womenSection->id,
                 'size_guide_id' => $womenGuide?->id,
-                'image' => 'assets/site/img/categories/cat-3.jpg',
+                'image' => 'assets/fashion/product-midi-dress.png',
                 'sort_order' => 3,
                 'is_active' => true,
             ],
@@ -74,7 +76,7 @@ class FashionCatalogSeeder extends Seeder
                 'description' => 'بليزرات مفصلة وبلوزات خفيفة مناسبة للعمل والخروج.',
                 'section_id' => $womenSection->id,
                 'size_guide_id' => $womenGuide?->id,
-                'image' => 'assets/site/img/categories/cat-4.jpg',
+                'image' => 'assets/fashion/product-linen-blazer.png',
                 'sort_order' => 4,
                 'is_active' => true,
             ],
@@ -84,7 +86,7 @@ class FashionCatalogSeeder extends Seeder
                 'description' => 'أطقم وتيشيرتات أطفال من القطن الناعم.',
                 'section_id' => $kidsSection->id,
                 'size_guide_id' => $kidsGuide?->id,
-                'image' => 'assets/site/img/categories/cat-5.jpg',
+                'image' => 'assets/fashion/product-kids-set.png',
                 'sort_order' => 5,
                 'is_active' => true,
             ],
@@ -94,7 +96,7 @@ class FashionCatalogSeeder extends Seeder
                 'description' => 'حقائب جلدية وأحزمة وساعات تكمل أناقة الإطلالة.',
                 'section_id' => $accSection->id,
                 'size_guide_id' => null,
-                'image' => 'assets/site/img/horus-product-placeholder.svg',
+                'image' => 'assets/fashion/product-leather-bag.png',
                 'sort_order' => 6,
                 'is_active' => true,
             ],
@@ -108,26 +110,8 @@ class FashionCatalogSeeder extends Seeder
             );
         }
 
-        // Deactivate any leftover non-fashion construction categories and their products
-        $legacyCategorySlugs = [
-            'scib-paints',
-            'gypsum-board',
-            'fyutec-cornices',
-            'wall-panels',
-            'construction-tools',
-            'finishing-materials',
-            'doors',
-            'decor',
-        ];
-        $legacyCategoryIds = Category::whereIn('slug', $legacyCategorySlugs)->pluck('id');
-        if ($legacyCategoryIds->isNotEmpty()) {
-            Category::whereIn('id', $legacyCategoryIds)->update(['is_active' => false]);
-            Product::whereIn('category_id', $legacyCategoryIds)->update([
-                'is_active' => false,
-                'is_available' => false,
-                'featured' => false,
-            ]);
-        }
+        // Deactivate all non-fashion legacy categories and old non-fashion products
+        Category::whereNotIn('slug', array_keys($categories))->update(['is_active' => false]);
 
         $brands = Brand::pluck('id', 'slug');
         $colors = Color::pluck('id', 'name');
@@ -136,11 +120,11 @@ class FashionCatalogSeeder extends Seeder
         $productsSpec = [
             [
                 'slug' => 'cairo-washed-linen-shirt',
-                'sku' => 'HRS-MSH-001',
+                'sku' => 'SDM-MSH-001',
                 'name' => 'قميص كتان مغسول بياقة ماندارين',
                 'category' => 'men-shirts',
                 'section_id' => $menSection->id,
-                'brand_slug' => 'cairo-linen',
+                'brand_slug' => 'nour-line',
                 'gender' => Gender::MEN->value,
                 'fit' => Fit::RELAXED->value,
                 'season' => 'صيف وخريف 2026',
@@ -149,7 +133,7 @@ class FashionCatalogSeeder extends Seeder
                 'description' => 'قميص كتان خفيف بياقة ماندارين وأزرار صدف طبيعي، مناسب للإطلالات النهارية والمسائية.',
                 'price' => 890.00,
                 'discount_price' => 760.00,
-                'image' => 'assets/site/img/product/product-1.jpg',
+                'image' => 'assets/fashion/product-linen-shirt.png',
                 'featured' => true,
                 'size_type' => SizeType::CLOTHING->value,
                 'colors' => ['أبيض ناصع', 'بيج رملي', 'زيتوني'],
@@ -157,11 +141,11 @@ class FashionCatalogSeeder extends Seeder
             ],
             [
                 'slug' => 'mens-tailored-chino-trousers',
-                'sku' => 'HRS-MPT-002',
+                'sku' => 'SDM-MPT-002',
                 'name' => 'بنطلون تشينو بقصة متوازنة',
                 'category' => 'men-pants',
                 'section_id' => $menSection->id,
-                'brand_slug' => 'horus-atelier',
+                'brand_slug' => 'sadeem-atelier',
                 'gender' => Gender::MEN->value,
                 'fit' => Fit::REGULAR->value,
                 'season' => 'طوال العام',
@@ -170,7 +154,7 @@ class FashionCatalogSeeder extends Seeder
                 'description' => 'بنطلون تشينو يومي بقصة مريحة وسحّاب معدني متين يناسب القمصان والبليزر.',
                 'price' => 980.00,
                 'discount_price' => null,
-                'image' => 'assets/site/img/product/product-2.jpg',
+                'image' => 'assets/fashion/product-chino-pants.png',
                 'featured' => true,
                 'size_type' => SizeType::CLOTHING->value,
                 'colors' => ['بيج رملي', 'أسود فحمي', 'بني كاكاو'],
@@ -178,11 +162,11 @@ class FashionCatalogSeeder extends Seeder
             ],
             [
                 'slug' => 'atelier-textured-overshirt',
-                'sku' => 'HRS-MJK-003',
+                'sku' => 'SDM-MJK-003',
                 'name' => 'أوفرشيرت خريفي بخامة قطن سميك',
                 'category' => 'men-shirts',
                 'section_id' => $menSection->id,
-                'brand_slug' => 'nile-studio',
+                'brand_slug' => 'terra-wear',
                 'gender' => Gender::MEN->value,
                 'fit' => Fit::OVERSIZED->value,
                 'season' => 'خريف وشتاء 2026',
@@ -191,7 +175,7 @@ class FashionCatalogSeeder extends Seeder
                 'description' => 'قطعة طبقية أنيقة بجيبين على الصدر وقصة أوفرسايز مريحة فوق التيشيرت.',
                 'price' => 1250.00,
                 'discount_price' => 1090.00,
-                'image' => 'assets/site/img/product/product-3.jpg',
+                'image' => 'assets/fashion/product-overshirt.png',
                 'featured' => true,
                 'size_type' => SizeType::CLOTHING->value,
                 'colors' => ['زيتوني', 'تيراكوتا دافئ', 'أسود فحمي'],
@@ -199,11 +183,11 @@ class FashionCatalogSeeder extends Seeder
             ],
             [
                 'slug' => 'diva-pleated-midi-dress',
-                'sku' => 'HRS-WDR-004',
+                'sku' => 'SDM-WDR-004',
                 'name' => 'فستان ميدي بكسرات ناعمة وحزام خصر',
                 'category' => 'women-dresses',
                 'section_id' => $womenSection->id,
-                'brand_slug' => 'diva-mode',
+                'brand_slug' => 'olivia-studio',
                 'gender' => Gender::WOMEN->value,
                 'fit' => Fit::TAILORED->value,
                 'season' => 'ربيع وصيف 2026',
@@ -212,7 +196,7 @@ class FashionCatalogSeeder extends Seeder
                 'description' => 'فستان ميدي عملي وراقي بحزام قابل للربط يبرز القوام بأسلوب هادئ وأنيق.',
                 'price' => 1490.00,
                 'discount_price' => 1290.00,
-                'image' => 'assets/site/img/product/product-4.jpg',
+                'image' => 'assets/fashion/product-midi-dress.png',
                 'featured' => true,
                 'size_type' => SizeType::CLOTHING->value,
                 'colors' => ['تيراكوتا دافئ', 'عاجي', 'نبيتي داكن'],
@@ -220,11 +204,11 @@ class FashionCatalogSeeder extends Seeder
             ],
             [
                 'slug' => 'womens-structured-linen-blazer',
-                'sku' => 'HRS-WBL-005',
+                'sku' => 'SDM-WBL-005',
                 'name' => 'بليزر كتان حريمي بقصة رسمية مريحة',
                 'category' => 'women-blouses',
                 'section_id' => $womenSection->id,
-                'brand_slug' => 'horus-atelier',
+                'brand_slug' => 'sadeem-atelier',
                 'gender' => Gender::WOMEN->value,
                 'fit' => Fit::TAILORED->value,
                 'season' => 'خريف 2026',
@@ -233,7 +217,7 @@ class FashionCatalogSeeder extends Seeder
                 'description' => 'بليزر مفصل بأكتاف متوازنة وبطانة ناعمة مثالي لاجتماعات العمل والإطلالات المسائية.',
                 'price' => 1780.00,
                 'discount_price' => null,
-                'image' => 'assets/site/img/product/product-5.jpg',
+                'image' => 'assets/fashion/product-linen-blazer.png',
                 'featured' => true,
                 'size_type' => SizeType::CLOTHING->value,
                 'colors' => ['عاجي', 'أسود فحمي', 'بني كاكاو'],
@@ -241,11 +225,11 @@ class FashionCatalogSeeder extends Seeder
             ],
             [
                 'slug' => 'womens-satin-cuff-blouse',
-                'sku' => 'HRS-WTB-006',
+                'sku' => 'SDM-WTB-006',
                 'name' => 'بلوزة حريمي بأكمام واسعة ولمسة حريرية',
                 'category' => 'women-blouses',
                 'section_id' => $womenSection->id,
-                'brand_slug' => 'diva-mode',
+                'brand_slug' => 'olivia-studio',
                 'gender' => Gender::WOMEN->value,
                 'fit' => Fit::RELAXED->value,
                 'season' => 'طوال العام',
@@ -254,19 +238,19 @@ class FashionCatalogSeeder extends Seeder
                 'description' => 'بلوزة ناعمة الملمس بأزرار مخفية وأكمام واسعة قابلة للتنسيق مع البنطلون أو الجيبة.',
                 'price' => 780.00,
                 'discount_price' => 650.00,
-                'image' => 'assets/site/img/product/product-6.jpg',
-                'featured' => false,
+                'image' => 'assets/fashion/product-satin-blouse.png',
+                'featured' => true,
                 'size_type' => SizeType::CLOTHING->value,
                 'colors' => ['أبيض ناصع', 'بيج رملي', 'تيراكوتا دافئ'],
                 'sizes' => ['S', 'M', 'L'],
             ],
             [
                 'slug' => 'kids-organic-cotton-two-piece-set',
-                'sku' => 'HRS-KDS-007',
+                'sku' => 'SDM-KDS-007',
                 'name' => 'طقم أطفال قطن عضوي قطعتين',
                 'category' => 'kids-sets',
                 'section_id' => $kidsSection->id,
-                'brand_slug' => 'little-loom',
+                'brand_slug' => 'sand-cotton',
                 'gender' => Gender::KIDS->value,
                 'fit' => Fit::REGULAR->value,
                 'season' => 'صيف وخريف 2026',
@@ -275,7 +259,7 @@ class FashionCatalogSeeder extends Seeder
                 'description' => 'تيشيرت مطرز وشورت برباط مرن يمنحان الطفل حرية الحركة الكاملة.',
                 'price' => 540.00,
                 'discount_price' => 460.00,
-                'image' => 'assets/site/img/product/product-7.jpg',
+                'image' => 'assets/fashion/product-kids-set.png',
                 'featured' => true,
                 'size_type' => SizeType::KIDS->value,
                 'colors' => ['عاجي', 'زيتوني', 'تيراكوتا دافئ'],
@@ -283,11 +267,11 @@ class FashionCatalogSeeder extends Seeder
             ],
             [
                 'slug' => 'handmade-crossbody-leather-bag',
-                'sku' => 'HRS-ACC-008',
+                'sku' => 'SDM-ACC-008',
                 'name' => 'حقيبة جلد طبيعي كروس بودي',
                 'category' => 'leather-accessories',
                 'section_id' => $accSection->id,
-                'brand_slug' => 'khatwa-classic',
+                'brand_slug' => 'heraf-leather',
                 'gender' => Gender::UNISEX->value,
                 'fit' => Fit::REGULAR->value,
                 'season' => 'طوال العام',
@@ -296,8 +280,8 @@ class FashionCatalogSeeder extends Seeder
                 'description' => 'حقيبة عملية بأقسام منظمة وحزام كتف قابل للتعديل.',
                 'price' => 1150.00,
                 'discount_price' => null,
-                'image' => 'assets/site/img/product/product-8.jpg',
-                'featured' => false,
+                'image' => 'assets/fashion/product-leather-bag.png',
+                'featured' => true,
                 'size_type' => SizeType::ACCESSORIES->value,
                 'colors' => ['بني كاكاو', 'أسود فحمي'],
                 'sizes' => ['مقاس موحد'],
@@ -315,7 +299,7 @@ class FashionCatalogSeeder extends Seeder
                     'sku' => $spec['sku'],
                     'name' => $spec['name'],
                     'description' => $spec['description'],
-                    'keywords' => ['حورس للأزياء', $category->name, $spec['season']],
+                    'keywords' => ['سَديم للأزياء', 'SADEEM', $category->name, $spec['season']],
                     'category_id' => $category->id,
                     'brand_id' => $brands[$spec['brand_slug']] ?? null,
                     'section_id' => $spec['section_id'],
@@ -385,6 +369,91 @@ class FashionCatalogSeeder extends Seeder
             $seededProducts[$spec['slug']] = $product;
         }
 
+        // Deactivate all legacy non-fashion products so only clean fashion SKUs stay live
+        Product::whereNotIn('slug', array_keys($seededProducts))->update([
+            'is_active' => false,
+            'is_available' => false,
+            'featured' => false,
+        ]);
+
+        // Seed Fashion Banners and deactivate legacy construction banners
+        $activeBannerTitles = [
+            'تفاصيل هادئة وأقمشة مصممة لترافق يومك بأناقة',
+            'كولكشن الكتان والقطن الطبيعي للموسم الجديد',
+        ];
+        Banner::where(static function ($query) use ($activeBannerTitles): void {
+            $query->whereNull('title')->orWhereNotIn('title', $activeBannerTitles);
+        })->update(['status' => false]);
+
+        Banner::updateOrCreate(
+            ['title' => $activeBannerTitles[0]],
+            [
+                'description' => 'تشكيلة متكاملة من الأزياء الرجالية والحريمي والأطفال من سَديم بخامات قطنية وكتانية مختارة ودليل مقاسات دقيق.',
+                'image' => 'assets/fashion/hero-editorial.png',
+                'url' => '/shop',
+                'position' => 'hero',
+                'status' => true,
+            ]
+        );
+        Banner::updateOrCreate(
+            ['title' => $activeBannerTitles[1]],
+            [
+                'description' => 'إطلالات نهارية ومسائية متناغمة بألوان الرمال والتيراكوتا والزيتوني.',
+                'image' => 'assets/fashion/collection-summer.png',
+                'url' => '/collections',
+                'position' => 'hero',
+                'status' => true,
+            ]
+        );
+
+        // Seed Fashion Hero Feature Cards
+        $heroCardsSpec = [
+            [
+                'title' => 'تشكيلة الكتان',
+                'subtitle' => 'قمصان وقطع صيفية مسامية',
+                'image' => 'assets/fashion/product-linen-shirt.png',
+                'url' => '/shop?section_id='.$menSection->id,
+                'link_text' => 'استكشف الآن',
+                'badge_text' => 'جديد الموسم',
+                'order' => 1,
+                'is_active' => true,
+            ],
+            [
+                'title' => 'إطلالات المساء',
+                'subtitle' => 'فساتين ميدي وبليزرات راقية',
+                'image' => 'assets/fashion/section-women.png',
+                'url' => '/shop?section_id='.$womenSection->id,
+                'link_text' => 'تصفح التشكيلة',
+                'badge_text' => 'اختيار المحررين',
+                'order' => 2,
+                'is_active' => true,
+            ],
+            [
+                'title' => 'أزياء الأطفال',
+                'subtitle' => 'قطن عضوي لطيف وآمن',
+                'image' => 'assets/fashion/section-kids.png',
+                'url' => '/shop?section_id='.$kidsSection->id,
+                'link_text' => 'تسوق للأطفال',
+                'badge_text' => 'قطن 100%',
+                'order' => 3,
+                'is_active' => true,
+            ],
+            [
+                'title' => 'الجلود اليدوية',
+                'subtitle' => 'حقائب وإكسسوارات متقنة',
+                'image' => 'assets/fashion/section-accessories.png',
+                'url' => '/shop?section_id='.$accSection->id,
+                'link_text' => 'اكتشف الإكسسوارات',
+                'badge_text' => 'حرفي فاخر',
+                'order' => 4,
+                'is_active' => true,
+            ],
+        ];
+        HeroCard::whereNotIn('title', array_column($heroCardsSpec, 'title'))->update(['is_active' => false]);
+        foreach ($heroCardsSpec as $hc) {
+            HeroCard::updateOrCreate(['title' => $hc['title']], $hc);
+        }
+
         // Seed curated Fashion Collections
         $autumnCollection = Collection::withTrashed()->updateOrCreate(
             ['slug' => 'atelier-linen-essentials'],
@@ -393,7 +462,7 @@ class FashionCatalogSeeder extends Seeder
                 'name' => 'أساسيات الكتان الطبيعي',
                 'season' => 'خريف 2026',
                 'description' => 'مجموعة مختارة من القطع المصنوعة من الكتان والقطن المصري بألوان ترابية هادئة.',
-                'image' => 'assets/site/img/auth/luxury-showcase.jpg',
+                'image' => 'assets/fashion/collection-summer.png',
                 'sort_order' => 1,
                 'is_active' => true,
             ]
@@ -415,7 +484,7 @@ class FashionCatalogSeeder extends Seeder
                 'name' => 'إطلالات الأتيليه الراقية',
                 'season' => 'ربيع وصيف 2026',
                 'description' => 'فساتين ميدي وبليزرات مفصلة تمنحك حضوراً مميزاً طوال اليوم.',
-                'image' => 'assets/site/img/banner/banner-1.jpg',
+                'image' => 'assets/fashion/collection-evening.png',
                 'sort_order' => 2,
                 'is_active' => true,
             ]
@@ -438,7 +507,7 @@ class FashionCatalogSeeder extends Seeder
                 'title' => 'إطلالة كاجوال أنيقة بالكتان',
                 'subtitle' => 'تنسيق نهاري متكامل من قميص الكتان وبنطلون التشينو',
                 'description' => 'اضغط على النقاط المضيئة لاكتشاف كل قطعة وإضافتها إلى سلتك بمقاسك ولونك المفضل.',
-                'image' => 'assets/site/img/auth/luxury-showcase.jpg',
+                'image' => 'assets/fashion/lookbook-city.png',
                 'sort_order' => 1,
                 'is_active' => true,
             ]
@@ -466,7 +535,7 @@ class FashionCatalogSeeder extends Seeder
                 'title' => 'إطلالة العمل الأنيقة',
                 'subtitle' => 'بليزر كتان مع بلوزة حريرية مريحة',
                 'description' => 'تنسيق مثالي لاجتماعات العمل والمناسبات النهارية الراقية.',
-                'image' => 'assets/site/img/banner/banner-2.jpg',
+                'image' => 'assets/fashion/lookbook-evening.png',
                 'sort_order' => 2,
                 'is_active' => true,
             ]
@@ -483,12 +552,18 @@ class FashionCatalogSeeder extends Seeder
             ['x_percent' => 53.5, 'y_percent' => 47.0, 'note' => 'البلوزة الداخلية', 'sort_order' => 2]
         );
 
+        Collection::whereNotIn('slug', [$autumnCollection->slug, $womenCollection->slug])
+            ->update(['is_active' => false]);
+        Lookbook::whereNotIn('slug', [$menLookbook->slug, $womenLookbook->slug])
+            ->update(['is_active' => false]);
+
         // Seed Storefront Branches & Fashion Welcome Coupon
+        Branch::where('slug', 'horus-gardens')->update(['is_active' => false]);
         Branch::updateOrCreate(
-            ['slug' => 'horus-gardens'],
+            ['slug' => 'sadeem-gardens'],
             [
-                'name' => 'حورس للأزياء - حدائق الأهرام',
-                'address' => '٢٢ع حدائق الأهرام، بوابة حورس',
+                'name' => 'سَديم للأزياء - المعرض الرئيسي',
+                'address' => '٢٢ع حدائق الأهرام، الجيزة',
                 'phone' => '01002527072',
                 'whatsapp' => '201002527072',
                 'working_hours' => null,
@@ -497,10 +572,11 @@ class FashionCatalogSeeder extends Seeder
             ]
         );
 
+        Coupon::where('code', 'HORUS15')->update(['is_active' => false]);
         Coupon::updateOrCreate(
-            ['code' => 'HORUS15'],
+            ['code' => 'SADEEM15'],
             [
-                'title' => 'خصم ترحيبي 15% على تشكيلة الموسم',
+                'title' => 'خصم ترحيبي 15% على تشكيلة سَديم',
                 'description' => 'يسري على جميع قطع الأزياء للطلبات فوق 700 ج.م.',
                 'type' => 'percentage',
                 'value' => 15.00,
@@ -511,6 +587,19 @@ class FashionCatalogSeeder extends Seeder
             ]
         );
 
-        CacheVersion::bump('categories', 'products', 'catalog', 'sections', 'brands', 'collections', 'lookbooks');
+        CacheVersion::bump(
+            'settings',
+            'banners',
+            'hero_cards',
+            'categories',
+            'products',
+            'catalog',
+            'sections',
+            'brands',
+            'collections',
+            'lookbooks',
+            'deals',
+            'branches'
+        );
     }
 }

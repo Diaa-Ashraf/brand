@@ -1,7 +1,7 @@
 {{-- resources/views/storefront/careers/index.blade.php --}}
 @extends('layouts.storefront')
 
-@section('title', 'فرص العمل | ' . settings('site_name', 'حورس للأزياء'))
+@section('title', 'فرص العمل | ' . settings('site_name', 'سَديم للأزياء'))
 
 @section('content')
 <div class="bg-canvas-base min-h-screen py-8">
@@ -11,11 +11,11 @@
  <nav class="flex items-center gap-2 text-xs font-medium text-charcoal-muted" aria-label="Breadcrumb">
  <a href="{{ route('site.home') }}" class="hover:text-primary-800 transition-colors">الرئيسية</a>
  <span>/</span>
- <span class="text-charcoal-heading font-bold">فرص العمل في حورس للأزياء</span>
+ <span class="text-charcoal-heading font-bold">فرص العمل في {{ settings('site_name', 'سَديم للأزياء') }}</span>
  </nav>
 
  <!-- Hero Section -->
- <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-charcoal-heading via-primary-800 to-secondary-700 text-white p-6 sm:p-12 shadow-xl">
+ <div data-reveal-3d class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-charcoal-heading via-primary-800 to-secondary-700 text-white p-6 sm:p-12 shadow-xl">
  <div class="relative z-10 max-w-2xl space-y-4">
  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-300/20 text-accent-200 border border-accent-300/30 text-xs font-bold">
  <svg class="w-3.5 h-3.5 text-accent-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -24,7 +24,7 @@
  <span>بيئة عمل محفزة ومستقرة</span>
  </div>
  <h1 class="text-2xl sm:text-4xl font-black leading-tight tracking-tight">
- انضم إلى فريق {{ settings('site_name', 'حورس للأزياء') }}
+ انضم إلى فريق {{ settings('site_name', 'سَديم للأزياء') }}
  </h1>
  <p class="text-xs sm:text-sm text-white/80 leading-relaxed">
  نرحب بطلبات المهتمين بالعمل في مجال الأزياء والمبيعات والتسويق. أرسل بياناتك وخبراتك وسنتواصل معك عند توفر فرصة مناسبة.
@@ -185,7 +185,7 @@
  value="{{ old('phone', auth()->user()?->phone) }}"
  required
  placeholder="01012345678"
- class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs text-charcoal text-right focus:border-primary-800 focus:ring-1 focus:ring-primary-800 transition-colors">
+ class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs text-charcoal text-end focus:border-primary-800 focus:ring-1 focus:ring-primary-800 transition-colors">
  </div>
 
  <!-- Email -->
@@ -199,7 +199,7 @@
  dir="ltr"
  value="{{ old('email', auth()->user()?->email) }}"
  placeholder="example@mail.com"
- class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs text-charcoal text-right focus:border-primary-800 focus:ring-1 focus:ring-primary-800 transition-colors">
+ class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs text-charcoal text-end focus:border-primary-800 focus:ring-1 focus:ring-primary-800 transition-colors">
  </div>
 
  <!-- Position -->

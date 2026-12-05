@@ -21,7 +21,7 @@
                     شكراً لك، تم استلام طلبك!
                 </h1>
                 <p class="text-xs sm:text-sm text-charcoal-muted max-w-md mx-auto leading-relaxed">
-                    فريق مؤسسة حورس يراجع طلبك ويجهزه للتسليم فوراً.
+                    فريق {{ settings('site_name', 'سَديم للأزياء') }} يراجع طلبك ويجهزه للتسليم فوراً.
                     @if($order->delivery_type === 'delivery')
                         <span class="block mt-1 font-bold text-charcoal-secondary">سيتم تأكيد تكلفة وموعد التوصيل معك قبل التحصيل.</span>
                     @endif
@@ -83,7 +83,7 @@
                         <span>طلبك قيد المراجعة والتحقق من الدفع الإلكتروني</span>
                     </div>
                     <p class="text-[11px] leading-relaxed text-amber-800">
-                        سيتواصل معك فريق حورس لتأكيد التحويل واستكمال تجهيز الطلب.
+                        سيتواصل معك فريق {{ settings('site_name', 'سَديم للأزياء') }} لتأكيد التحويل واستكمال تجهيز الطلب.
                     </p>
                 </div>
             @endif
@@ -171,7 +171,7 @@
                 </a>
 
                 @php
-                    $whatsappMsg = urlencode("مرحباً مؤسسة حورس، أود متابعة طلبي المسجل برقم: {$order->public_order_id}");
+                    $whatsappMsg = urlencode("مرحباً " . settings('site_name', 'سَديم للأزياء') . "، أود متابعة طلبي المسجل برقم: {$order->public_order_id}");
                     $storeWhatsapp = preg_replace('/[^0-9]/', '', settings('store_whatsapp', '201002527072'));
                 @endphp
                 <a href="https://wa.me/{{ $storeWhatsapp }}?text={{ $whatsappMsg }}" 

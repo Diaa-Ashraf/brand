@@ -1,7 +1,7 @@
 @extends('layouts.storefront')
 
-@section('title', 'المجموعات الموسمية | ' . settings('site_name', 'حورس للأزياء'))
-@section('meta_description', 'تصفح أحدث مجموعات المواسم وإصدارات حورس للأزياء المختارة.')
+@section('title', 'المجموعات الموسمية | ' . settings('site_name', 'سَديم للأزياء'))
+@section('meta_description', 'تصفح أحدث مجموعات المواسم وإصدارات ' . settings('site_name', 'سَديم للأزياء') . ' المختارة.')
 
 @section('content')
 <div class="bg-canvas-base min-h-screen py-8 sm:py-12" dir="rtl">

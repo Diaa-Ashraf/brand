@@ -1,7 +1,7 @@
 {{-- resources/views/storefront/pages/terms.blade.php --}}
 @extends('layouts.storefront')
 
-@section('title', 'الشروط والأحكام | ' . settings('site_name', 'حورس للأزياء'))
+@section('title', 'الشروط والأحكام | ' . settings('site_name', 'سَديم للأزياء'))
 
 @section('content')
 @php
@@ -37,7 +37,7 @@
                 <section class="space-y-2">
                     <h2 class="text-base font-bold text-primary-800">1. مقدمة وقبول الشروط</h2>
                     <p class="text-charcoal-muted">
-                        مرحباً بكم في المتجر الإلكتروني {{ settings('site_name', 'حورس للأزياء') }}. باستخدامك للموقع أو إرسال طلب، فإنك توافق على الشروط الموضحة هنا.
+                        مرحباً بكم في المتجر الإلكتروني {{ settings('site_name', 'سَديم للأزياء') }}. باستخدامك للموقع أو إرسال طلب، فإنك توافق على الشروط الموضحة هنا.
                     </p>
                 </section>
 
@@ -51,7 +51,7 @@
                 <section class="space-y-2">
                     <h2 class="text-base font-bold text-primary-800">3. الاستلام والتوصيل</h2>
                     <p class="text-charcoal-muted">
-                        عنوان المؤسسة هو ٢٢ع حدائق الأهرام، بوابة حورس. تواصل معنا لتأكيد توفر التوصيل لمنطقتك ورسومه قبل اعتماد الطلب.
+                        عنوان المعرض هو {{ settings('address', '٢٢ع حدائق الأهرام، الجيزة') }}. تواصل معنا لتأكيد توفر التوصيل لمنطقتك ورسومه قبل اعتماد الطلب.
                     </p>
                 </section>
 

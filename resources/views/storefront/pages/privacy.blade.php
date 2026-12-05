@@ -1,7 +1,7 @@
 {{-- resources/views/storefront/pages/privacy.blade.php --}}
 @extends('layouts.storefront')
 
-@section('title', 'سياسة الخصوصية | ' . settings('site_name', 'حورس للأزياء'))
+@section('title', 'سياسة الخصوصية | ' . settings('site_name', 'سَديم للأزياء'))
 
 @section('content')
 @php
@@ -37,7 +37,7 @@
                 <section class="space-y-2">
                     <h2 class="text-base font-bold text-primary-800">1. التزامنا بحماية خصوصيتك</h2>
                     <p class="text-charcoal-muted">
-                        تشرح هذه السياسة البيانات التي يقدمها العملاء عند استخدام موقع مؤسسة حورس أو إرسال طلب، وكيفية استخدامها للتواصل وخدمة الطلبات.
+                        تشرح هذه السياسة البيانات التي يقدمها العملاء عند استخدام متجر {{ settings('site_name', 'سَديم للأزياء') }} أو إرسال طلب، وكيفية استخدامها للتواصل وخدمة الطلبات.
                     </p>
                 </section>
 

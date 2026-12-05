@@ -7,7 +7,7 @@
  <!-- Section Header -->
  <div class="text-center max-w-xl mx-auto mb-8 space-y-2">
  <span class="text-xs font-bold text-accent-700 uppercase tracking-wider block">زورونا في حدائق الأهرام</span>
- <h2 class="text-xl sm:text-3xl font-black text-charcoal-heading">فرع حورس في خدمتك</h2>
+ <h2 class="text-xl sm:text-3xl font-black text-charcoal-heading">فروع {{ settings('site_name', 'سَديم للأزياء') }} في خدمتك</h2>
  <p class="text-xs text-charcoal-muted">نوفر لك إمكانية الشراء المباشر أو الطلب أونلاين والاستلام مجاناً من أقرب فرع لك.</p>
  </div>
 
@@ -26,7 +26,6 @@
  <div class="pt-3 border-t border-cream space-y-2 text-xs">
  @if($branch->working_hours && is_array($branch->working_hours))
  <div class="text-[11px] text-charcoal-secondary flex items-center gap-1.5">
- <span>⏰</span>
  <span>{{ $branch->working_hours['from'] ?? '08:00 ص' }} - {{ $branch->working_hours['to'] ?? '02:00 ص' }}</span>
  </div>
  @endif

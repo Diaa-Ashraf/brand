@@ -1,7 +1,7 @@
 {{-- resources/views/storefront/account/addresses.blade.php --}}
 @extends('storefront.account.layout')
 
-@section('title', 'عناوينك المحفوظة | مؤسسة حورس')
+@section('title', 'عناوينك المحفوظة | ' . settings('site_name', 'سَديم للأزياء'))
 @section('page_title', 'العناوين المحفوظة')
 
 @section('account_content')

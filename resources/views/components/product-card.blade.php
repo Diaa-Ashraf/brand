@@ -85,7 +85,7 @@
          <span>{{ __('أضف للسلة') }}</span>
      </button>
 
-     <a href="https://wa.me/{{ $storeWhatsApp }}?text={{ urlencode('مرحباً حورس للأزياء، أود الاستفسار عن القطعة: ' . $product->name . ' بسعر ' . $displayPrice) }}"
+     <a href="https://wa.me/{{ $storeWhatsApp }}?text={{ urlencode('مرحباً ' . settings('site_name', 'سَديم للأزياء') . '، أود الاستفسار عن القطعة: ' . $product->name . ' بسعر ' . $displayPrice) }}"
         target="_blank"
         rel="noopener noreferrer"
         onclick="event.stopPropagation();"

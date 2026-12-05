@@ -1,7 +1,7 @@
 {{-- resources/views/storefront/categories/index.blade.php --}}
 @extends('layouts.storefront')
 
-@section('title', 'أقسام الأزياء | ' . settings('site_name', 'حورس للأزياء'))
+@section('title', 'أقسام الأزياء | ' . settings('site_name', 'سَديم للأزياء'))
 
 @section('content')
 <div class="py-8 sm:py-12 bg-canvas-base min-h-screen">
@@ -21,7 +21,7 @@
                     <span>تشكيلة أزياء متكاملة لكل الفصول</span>
                 </span>
                 <h1 class="text-2xl sm:text-3xl md:text-4xl font-black text-white tracking-tight">
-                    أقسام {{ settings('site_name', 'حورس للأزياء') }}
+                    أقسام {{ settings('site_name', 'سَديم للأزياء') }}
                 </h1>
                 <p class="text-xs sm:text-sm text-white/80 leading-relaxed max-w-xl">
                     تصفح جميع أقسام الملابس الرجالي والحريمي والأطفال والإكسسوارات بخامات طبيعية وقصّات عصرية ومقاسات متنوعة.
@@ -41,7 +41,7 @@
                             $catImage = $category->image_url;
                             if (empty($catImage)) {
                                 $defaultPath = method_exists($category, 'getDefaultImageForCategory') ? $category->getDefaultImageForCategory() : null;
-                                $catImage = asset($defaultPath ?: 'assets/site/img/horus-product-placeholder.svg');
+                                $catImage = asset($defaultPath ?: 'assets/fashion/hero-editorial.png');
                             }
                         @endphp
                         <img src="{{ $catImage }}" 

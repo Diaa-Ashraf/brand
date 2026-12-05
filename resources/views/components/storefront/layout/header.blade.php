@@ -54,16 +54,14 @@
 
             <!-- 1. Brand Logo -->
             <a href="{{ route('site.home') }}" 
-               class="flex items-center gap-2 p-1.5 border border-transparent hover:border-accent-300/60 rounded-sm transition-colors group shrink-0">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-lg bg-white/10 p-1 flex items-center justify-center border border-white/20 shrink-0">
-                    <img src="{{ asset('assets/site/img/horus-mark.png') }}" alt="حورس" class="w-full h-full object-contain">
-                </div>
+               class="flex items-center gap-2.5 p-1.5 border border-transparent hover:border-accent-300/60 rounded-sm transition-colors group shrink-0">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-primary-600 to-primary-800 text-white font-black text-base sm:text-lg flex items-center justify-center border border-accent-300/60 shadow-sm shrink-0">س</div>
                 <div class="flex flex-col text-start leading-none">
-                    <div class="flex items-baseline gap-1">
-                        <span class="text-base sm:text-xl font-black text-white tracking-tight">حورس</span>
-                        <span class="text-xs sm:text-sm font-bold text-accent-300">.eg</span>
+                    <div class="flex items-baseline gap-1.5">
+                        <span class="text-base sm:text-xl font-black text-white tracking-tight">{{ settings('site_name', 'سَديم للأزياء') }}</span>
+                        <span class="text-[10px] sm:text-xs font-bold text-accent-300 tracking-wider">SADEEM</span>
                     </div>
-                    <span class="text-[9px] text-accent-200 font-semibold tracking-wider">للأزياء والملابس</span>
+                    <span class="text-[9px] text-accent-200 font-semibold tracking-wider mt-0.5">أزياء وملابس عصرية</span>
                 </div>
             </a>
 
@@ -71,7 +69,7 @@
             <a href="{{ settings('google_maps_url', 'https://maps.app.goo.gl/AL2gbPB3KYh7Y2VFA?g_st=iwb') }}" 
                target="_blank" 
                rel="noopener noreferrer"
-               title="عرض موقع حورس على Google Maps"
+               title="عرض موقع {{ settings('site_name', 'سَديم للأزياء') }} على Google Maps"
                class="hidden md:flex items-center gap-1.5 p-1.5 border border-transparent hover:border-accent-300/60 rounded-sm transition-colors shrink-0 text-start cursor-pointer">
                 <svg class="w-5 h-5 text-accent-300 shrink-0 mt-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
@@ -85,7 +83,7 @@
 
             <!-- 3. Search Omnibar -->
             <div class="w-full order-last sm:order-none sm:w-auto sm:flex-1 max-w-3xl sm:mx-2 relative pt-1 sm:pt-0">
-                <form action="{{ route('search.index') }}" method="GET" class="w-full flex rounded-md overflow-hidden shadow-sm focus-within:ring-2 focus-within:ring-primary-500">
+                <form id="header-search-form" action="{{ route('search.index') }}" method="GET" class="w-full flex rounded-md overflow-hidden shadow-sm focus-within:ring-2 focus-within:ring-primary-500">
                     
                     <!-- Category Select Dropdown -->
                     <div class="hidden sm:flex relative bg-canvas-subtle hover:bg-canvas-dark border-s border-surface-border transition-colors shrink-0">
@@ -137,7 +135,7 @@
                         </a>
                     </template>
                     <div class="p-2.5 bg-canvas-base text-center">
-                        <button type="submit" class="text-xs font-bold text-primary-700 hover:text-primary-800 transition-colors">
+                        <button type="submit" form="header-search-form" class="text-xs font-bold text-primary-700 hover:text-primary-800 transition-colors cursor-pointer">
                             عرض جميع النتائج لـ "<span x-text="searchQuery"></span>"
                         </button>
                     </div>
@@ -145,7 +143,7 @@
             </div>
 
             <!-- 4. Direct WhatsApp (Fast Support) -->
-            <a href="https://wa.me/{{ $storeWhatsApp }}?text={{ urlencode('مرحباً حورس للأزياء، أود الاستفسار عن المقاسات والموديلات المتاحة.') }}" 
+            <a href="https://wa.me/{{ $storeWhatsApp }}?text={{ urlencode('مرحباً ' . settings('site_name', 'سَديم للأزياء') . '، أود الاستفسار عن المقاسات والموديلات المتاحة.') }}" 
                target="_blank" 
                rel="noopener noreferrer" 
                class="hidden xl:flex items-center gap-1.5 p-1.5 border border-transparent hover:border-white rounded-sm transition-colors shrink-0 text-start">

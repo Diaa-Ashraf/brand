@@ -15,7 +15,7 @@
                     <div class="relative z-10 container mx-auto px-6 sm:px-12 py-8 max-w-2xl text-white space-y-3.5 text-start" dir="rtl">
                         <span class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full text-xs font-black bg-accent-500 text-charcoal shadow-lg">
                             <span class="w-2 h-2 rounded-full bg-primary-800 animate-pulse"></span>
-                            <span>حورس للأزياء</span>
+                            <span>{{ settings('site_name', 'سَديم للأزياء') }}</span>
                         </span>
                         <h2 class="text-2xl sm:text-4xl md:text-5xl font-black leading-tight tracking-tight drop-shadow-md">
                             {{ $banner->title }}
@@ -37,14 +37,14 @@
                     </div>
                 </div>
                 @empty
-                <!-- Default Horus Fashion hero banner -->
+                <!-- Default Sadeem Fashion hero banner -->
                 <div class="swiper-slide relative h-full w-full bg-gradient-to-r from-charcoal-heading via-primary-900 to-primary-800 flex items-center overflow-hidden" style="height: 100%;">
                     <div class="relative z-10 container mx-auto px-6 sm:px-12 py-8 max-w-2xl text-white space-y-3.5 text-start" dir="rtl">
                         <span class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-black bg-accent-500 text-charcoal shadow-md">
                             <span>تشكيلة الموسم الجديدة</span>
                         </span>
                         <h2 class="text-2xl sm:text-4xl md:text-5xl font-black leading-tight tracking-tight">
-                            حورس للأزياء المعاصرة
+                            {{ settings('site_name', 'سَديم للأزياء') }} — أناقة معاصرة
                         </h2>
                         <p class="text-xs sm:text-sm md:text-base text-white/90 leading-relaxed font-medium">
                             قطع أزياء مصممة بعناية من الكتان والقطن المصري بمقاسات متنوعة وتجربة تسوق مريحة مع الاستبدال خلال 14 يوماً.

@@ -1,14 +1,14 @@
 {{-- resources/views/components/storefront/layout/footer.blade.php --}}
 @php
-    $siteName = settings('site_name', 'حورس للأزياء');
-    $siteTagline = settings('site_tagline', 'أزياء عصرية بخامات فاخرة ومقاسات تناسب الجميع');
+    $siteName = settings('site_name', 'سَديم للأزياء');
+    $siteTagline = settings('site_tagline', 'SADEEM — أزياء عصرية بخامات فاخرة ومقاسات دقيقة');
     $storePhone = settings('store_phone', '01002527072');
     $storePhoneSecondary = null;
-    $storeEmail = settings('store_email', 'تواصل معنا عبر واتساب');
+    $storeEmail = settings('store_email', 'hello@sadeem-atelier.com');
     $storeWhatsApp = settings('store_whatsapp', '201002527072');
-    $address = settings('address', '٢٢ع حدائق الأهرام، بوابة حورس');
+    $address = settings('address', '٢٢ع حدائق الأهرام، الجيزة');
     $workingHours = settings('working_hours', 'تواصل معنا لمعرفة مواعيد العمل');
-    $aboutShort = settings('about_us_short', 'متجر حورس للأزياء — نوفر أحدث تشكيلات الملابس الرجالي والحريمي والأطفال مع اختيار اللون والمقاس وضمان الاستبدال والاسترجاع خلال 14 يوماً.');
+    $aboutShort = settings('about_us_short', 'متجر سَديم للأزياء — نوفر أحدث تشكيلات الملابس الرجالي والحريمي والأطفال مع اختيار اللون والمقاس وضمان الاستبدال والاسترجاع خلال 14 يوماً.');
     
     $facebookLink = settings('facebook_link');
     $instagramLink = settings('instagram_link');
@@ -28,7 +28,7 @@
             <!-- Column 1: Brand & Bio -->
             <div class="space-y-4">
                 <div class="flex items-center gap-3">
-                    <div class="horus-brand-mark w-10 h-10 rounded-xl text-white flex items-center justify-center font-black text-xl shadow-lg shrink-0" aria-hidden="true">ح</div>
+                    <div class="horus-brand-mark w-10 h-10 rounded-xl text-white flex items-center justify-center font-black text-xl shadow-lg shrink-0" aria-hidden="true">س</div>
                     <div>
                         <h3 class="text-base font-bold text-white tracking-tight">{{ $siteName }}</h3>
                         <p class="text-xs text-accent-400 font-medium">{{ $siteTagline }}</p>
@@ -92,7 +92,7 @@
                     <li><a href="{{ route('site.products') }}" class="hover:text-accent-300 transition-colors">تصفح كل المنتجات</a></li>
                     <li><a href="{{ route('categories.index') }}" class="hover:text-accent-300 transition-colors">أقسام الملابس والأزياء</a></li>
                     <li><a href="{{ settings('google_maps_url', 'https://maps.app.goo.gl/AL2gbPB3KYh7Y2VFA?g_st=iwb') }}" target="_blank" rel="noopener noreferrer" class="hover:text-accent-300 transition-colors flex items-center gap-1.5"><span>موقعنا في حدائق الأهرام</span> <span class="inline-flex items-center gap-0.5 text-[10px] text-accent-300"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg> الخريطة</span></a></li>
-                    <li><a href="{{ route('pages.about') }}" class="hover:text-accent-300 transition-colors">عن حورس للأزياء</a></li>
+                    <li><a href="{{ route('pages.about') }}" class="hover:text-accent-300 transition-colors">عن {{ $siteName }}</a></li>
                     <li><a href="{{ route('careers.index') }}" class="hover:text-accent-300 transition-colors">فرص العمل والتوظيف</a></li>
                 </ul>
             </div>

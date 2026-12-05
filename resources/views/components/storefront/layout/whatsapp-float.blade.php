@@ -3,7 +3,7 @@
     $isEnabled = settings('whatsapp_floating_button', '1') == '1';
     $storeWhatsApp = settings('store_whatsapp', '201002527072');
     $cleanNumber = preg_replace('/[^0-9]/', '', $storeWhatsApp);
-    $defaultMessage = urlencode('مرحباً مؤسسة حورس، أريد الاستفسار عن المنتجات والأسعار.');
+    $defaultMessage = urlencode('مرحباً ' . settings('site_name', 'سَديم للأزياء') . '، أريد الاستفسار عن الموديلات والأسعار.');
 @endphp
 
 @if($isEnabled)

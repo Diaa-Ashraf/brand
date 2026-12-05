@@ -1,7 +1,7 @@
 {{-- resources/views/storefront/cart.blade.php --}}
 @extends('layouts.storefront')
 
-@section('title', 'سلة مشترياتك | ' . settings('site_name', 'حورس للأزياء'))
+@section('title', 'سلة مشترياتك | ' . settings('site_name', 'سَديم للأزياء'))
 
 @section('content')
 <div class="py-6 sm:py-10 bg-gradient-to-b from-canvas-subtle via-canvas-base to-canvas-base min-h-screen" 
@@ -294,7 +294,7 @@
                                 <span x-text="items.length"></span> أصناف
                             </span>
                         </h1>
-                        <p class="text-xs text-charcoal-muted">القطع المختارة من تشكيلة حورس للأزياء جاهزة لإتمام الطلب</p>
+                        <p class="text-xs text-charcoal-muted">القطع المختارة من تشكيلة {{ settings('site_name', 'سَديم للأزياء') }} جاهزة لإتمام الطلب</p>
                     </div>
                 </div>
             </div>
@@ -434,9 +434,9 @@
                     <!-- Return to shopping button -->
                     <div class="pt-4 border-t border-gray-100 flex items-center justify-between">
                         <a href="{{ route('site.products') }}" class="text-xs font-bold text-primary-700 hover:text-primary-800 hover:underline inline-flex items-center gap-1.5">
-                            <span>← متابعة التسوق وإضافة خامات أخرى</span>
+                            <span>← متابعة التسوق وإضافة قطع أخرى</span>
                         </a>
-                        <span class="text-[11px] text-charcoal-muted">توصيل واستلام من فروع حورس</span>
+                        <span class="text-[11px] text-charcoal-muted">توصيل واستلام من فروع {{ settings('site_name', 'سَديم للأزياء') }}</span>
                     </div>
                 </div>
 
@@ -473,7 +473,7 @@
 
                         <!-- Pickup Notice -->
                         <div x-show="deliveryType === 'pickup'" class="text-[11px] text-emerald-800 bg-emerald-50 p-2.5 rounded-xl border border-emerald-200 font-bold">
-                            الاستلام متاح من فرع حدائق الأهرام - بوابة حورس.
+                            الاستلام متاح من فرع {{ settings('site_name', 'سَديم للأزياء') }} — حدائق الأهرام.
                         </div>
                     </div>
 
@@ -704,7 +704,7 @@
                     <span>كيف يعمل هذا الخيار؟</span>
                 </div>
                 <p class="text-[11px] text-charcoal-secondary leading-relaxed">
-                    يتم تسجيل الطلب في نظام حورس للأزياء برقم رسمي وخصم المنتجات من المخزون فوراً لضمان عدم نفادها، ثم فتح محادثة واتساب بتفاصيل طلبك لمتابعة التوصيل.
+                    يتم تسجيل الطلب في نظام {{ settings('site_name', 'سَديم للأزياء') }} برقم رسمي وحجز القطع من المخزون فوراً، ثم فتح محادثة واتساب بتفاصيل طلبك لمتابعة التوصيل.
                 </p>
             </div>
 

@@ -3,6 +3,7 @@ import './bootstrap';
 import Alpine from 'alpinejs';
 import gsap from 'gsap';
 import { initFashionMotion, registerFashionComponents } from './storefront/fashion';
+import { initAtelier3D } from './storefront/atelier-3d';
 
 window.Alpine = Alpine;
 window.gsap = gsap;
@@ -12,6 +13,7 @@ Alpine.start();
 
 document.addEventListener('DOMContentLoaded', () => {
     initFashionMotion();
+    initAtelier3D();
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduceMotion) {

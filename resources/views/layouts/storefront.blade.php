@@ -8,29 +8,29 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', settings('site_name', 'حورس للأزياء'))</title>
-    <meta name="description" content="@yield('meta_description', 'حورس للأزياء — تشكيلة مختارة من الملابس الرجالي والحريمي والأطفال، بأجود الخامات المصرية والمقاسات المتنوعة.')">
-    <meta name="keywords" content="@yield('meta_keywords', 'حورس للأزياء, ملابس رجالي, ملابس حريمي, أزياء أطفال, لوك بوك, حدائق الأهرام')">
+    <title>@yield('title', settings('site_name', 'سَديم للأزياء'))</title>
+    <meta name="description" content="@yield('meta_description', 'سَديم للأزياء — تشكيلة مختارة من الملابس الرجالي والحريمي والأطفال، بأجود الخامات الطبيعية والمقاسات المتنوعة.')">
+    <meta name="keywords" content="@yield('meta_keywords', 'سَديم للأزياء, SADEEM, ملابس رجالي, ملابس حريمي, أزياء أطفال, لوك بوك')">
     <link rel="canonical" href="{{ url()->current() }}" />
 
     <!-- Open Graph / Facebook / WhatsApp -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ar_EG" />
-    <meta property="og:site_name" content="{{ settings('site_name', 'حورس للأزياء') }}" />
+    <meta property="og:site_name" content="{{ settings('site_name', 'سَديم للأزياء') }}" />
     <meta property="og:url" content="{{ url()->current() }}" />
-    <meta property="og:title" content="@yield('title', settings('site_name', 'حورس للأزياء'))" />
-    <meta property="og:description" content="@yield('meta_description', 'حورس للأزياء — إطلالات عصرية وخامات مختارة بعناية لجميع أفراد الأسرة.')" />
-    <meta property="og:image" content="@yield('og_image', asset('assets/site/img/horus-cover.svg'))" />
+    <meta property="og:title" content="@yield('title', settings('site_name', 'سَديم للأزياء'))" />
+    <meta property="og:description" content="@yield('meta_description', 'سَديم للأزياء — إطلالات عصرية وخامات مختارة بعناية لجميع أفراد الأسرة.')" />
+    <meta property="og:image" content="@yield('og_image', asset('assets/fashion/hero-editorial.png'))" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="@yield('title', settings('site_name', 'حورس للأزياء'))" />
-    <meta name="twitter:description" content="@yield('meta_description', 'حورس للأزياء — إطلالات عصرية وخامات مختارة بعناية لجميع أفراد الأسرة.')" />
-    <meta name="twitter:image" content="@yield('og_image', asset('assets/site/img/horus-cover.svg'))" />
+    <meta name="twitter:title" content="@yield('title', settings('site_name', 'سَديم للأزياء'))" />
+    <meta name="twitter:description" content="@yield('meta_description', 'سَديم للأزياء — إطلالات عصرية وخامات مختارة بعناية لجميع أفراد الأسرة.')" />
+    <meta name="twitter:image" content="@yield('og_image', asset('assets/fashion/hero-editorial.png'))" />
 
     @yield('meta')
 
-    <!-- Structured data for Horus Group -->
+    <!-- Structured data for Sadeem Atelier -->
     @php
         $acceptedPayments = collect([
             settings('enable_cod', '1') == '1' ? 'Cash on delivery' : null,
@@ -42,12 +42,12 @@
     {
         "@context": "https://schema.org",
         "@type": "ClothingStore",
-        "name": @json(settings('site_name', 'حورس للأزياء')),
-        "image": "{{ asset('assets/site/img/horus-cover.svg') }}",
+        "name": @json(settings('site_name', 'سَديم للأزياء')),
+        "image": "{{ asset('assets/fashion/hero-editorial.png') }}",
         "telephone": @json(settings('store_phone', '01002527072')),
         "address": {
             "@type": "PostalAddress",
-            "streetAddress": "٢٢ع حدائق الأهرام، بوابة حورس",
+            "streetAddress": "٢٢ع حدائق الأهرام، الجيزة",
             "addressLocality": "حدائق الأهرام",
             "addressRegion": "الجيزة",
             "addressCountry": "EG"
@@ -67,7 +67,7 @@
         <link rel="shortcut icon" href="{{ $siteFavicon }}">
         <link rel="apple-touch-icon" href="{{ $siteFavicon }}">
     @else
-        <link rel="icon" href="{{ asset('assets/site/img/horus-mark.png') }}">
+        <link rel="icon" href="{{ asset('assets/fashion/hero-editorial.png') }}">
     @endif
 
     <!-- Google Arabic Fonts (Cairo, Alexandria, Readex Pro) -->

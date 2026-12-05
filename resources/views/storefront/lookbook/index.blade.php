@@ -1,7 +1,7 @@
 @extends('layouts.storefront')
 
-@section('title', 'اللوك بوك | تسوق بالإطلالة | ' . settings('site_name', 'حورس للأزياء'))
-@section('meta_description', 'اكتشف إطلالات جاهزة من تنسيق خبراء حورس للأزياء واشترِ كل قطع اللوك بضغطة واحدة.')
+@section('title', 'اللوك بوك | تسوق بالإطلالة | ' . settings('site_name', 'سَديم للأزياء'))
+@section('meta_description', 'اكتشف إطلالات جاهزة من تنسيق خبراء ' . settings('site_name', 'سَديم للأزياء') . ' واشترِ كل قطع اللوك بضغطة واحدة.')
 
 @section('content')
 <div class="bg-canvas-base min-h-screen py-8 sm:py-12" dir="rtl">

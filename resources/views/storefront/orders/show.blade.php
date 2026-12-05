@@ -1,7 +1,7 @@
 {{-- resources/views/storefront/orders/show.blade.php --}}
 @extends('storefront.account.layout')
 
-@section('title', 'تفاصيل الطلب: ' . $order->public_order_id . ' | مؤسسة حورس')
+@section('title', 'تفاصيل الطلب: ' . $order->public_order_id . ' | ' . settings('site_name', 'سَديم للأزياء'))
 @section('page_title', 'تفاصيل الطلب')
 
 @php
@@ -254,7 +254,7 @@
 
             <!-- WhatsApp Direct Help -->
             @php
-                $msg = urlencode("مرحباً مؤسسة حورس، أستفسر بخصوص طلبي رقم: {$order->public_order_id}");
+                $msg = urlencode("مرحباً " . settings('site_name', 'سَديم للأزياء') . "، أستفسر بخصوص طلبي رقم: {$order->public_order_id}");
                 $storePhone = preg_replace('/[^0-9]/', '', settings('store_whatsapp', '201002527072'));
             @endphp
             <a href="https://wa.me/{{ $storePhone }}?text={{ $msg }}" 

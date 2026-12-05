@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace Database\Seeders;
 
 use App\Models\Setting;
+use App\Support\CacheVersion;
 use Illuminate\Database\Seeder;
 
 class SettingsSeeder extends Seeder
@@ -16,14 +17,14 @@ class SettingsSeeder extends Seeder
             [
                 'group' => 'general',
                 'key' => 'site_name',
-                'value' => 'حورس للأزياء',
+                'value' => 'سَديم للأزياء',
                 'type' => 'text',
                 'description' => 'اسم المتجر الرسمي',
             ],
             [
                 'group' => 'general',
                 'key' => 'site_tagline',
-                'value' => 'أزياء عصرية بخامات فاخرة ومقاسات تناسب الجميع',
+                'value' => 'SADEEM — أزياء عصرية بخامات فاخرة ومقاسات دقيقة',
                 'type' => 'text',
                 'description' => 'الشعار اللفظي للمتجر',
             ],
@@ -81,7 +82,7 @@ class SettingsSeeder extends Seeder
             [
                 'group' => 'contact',
                 'key' => 'store_email',
-                'value' => '',
+                'value' => 'hello@sadeem-atelier.com',
                 'type' => 'text',
                 'description' => 'البريد الإلكتروني الرسمي',
             ],
@@ -146,7 +147,7 @@ class SettingsSeeder extends Seeder
             [
                 'group' => 'payments',
                 'key' => 'instapay_name',
-                'value' => 'حورس للأزياء (تجريبي)',
+                'value' => 'سَديم للأزياء (تجريبي)',
                 'type' => 'text',
                 'description' => 'اسم صاحب الحساب في تطبيق إنستاباي',
             ],
@@ -234,7 +235,7 @@ class SettingsSeeder extends Seeder
             [
                 'group' => 'announcements',
                 'key' => 'announcement_bar_text',
-                'value' => 'تشكيلة حورس للأزياء الجديدة متوفرة الآن • حدائق الأهرام، بوابة حورس',
+                'value' => 'تشكيلة سَديم للأزياء الجديدة متوفرة الآن — خصم ترحيبي 15% بكود SADEEM15',
                 'type' => 'text',
                 'description' => 'نص الإعلان أو العرض الترويجي في الشريط العلوي',
             ],
@@ -280,28 +281,28 @@ class SettingsSeeder extends Seeder
             [
                 'group' => 'seo',
                 'key' => 'meta_title',
-                'value' => 'حورس للأزياء | أزياء عصرية بخامات فاخرة',
+                'value' => 'سَديم للأزياء | SADEEM — أزياء عصرية بخامات فاخرة',
                 'type' => 'text',
                 'description' => 'عنوان المتجر الافتراضي في محركات البحث',
             ],
             [
                 'group' => 'seo',
                 'key' => 'meta_description',
-                'value' => 'حورس للأزياء — تشكيلة مختارة من الملابس الرجالي والحريمي والأطفال بأجود الخامات المصرية والمقاسات المتنوعة.',
+                'value' => 'سَديم للأزياء — تشكيلة مختارة من الملابس الرجالي والحريمي والأطفال بأجود الخامات الطبيعية والمقاسات المتنوعة.',
                 'type' => 'textarea',
                 'description' => 'الوصف التعريفي للمتجر في نتائج محركات البحث',
             ],
             [
                 'group' => 'seo',
                 'key' => 'meta_keywords',
-                'value' => 'حورس للأزياء, ملابس رجالي, ملابس حريمي, أزياء أطفال, لوك بوك, حدائق الأهرام',
+                'value' => 'سَديم للأزياء, SADEEM, ملابس رجالي, ملابس حريمي, أزياء أطفال, لوك بوك, أزياء مصرية',
                 'type' => 'text',
                 'description' => 'الكلمات المفتاحية للموقع',
             ],
             [
                 'group' => 'seo',
                 'key' => 'og_image',
-                'value' => 'assets/site/img/horus-cover.svg',
+                'value' => 'assets/fashion/hero-editorial.png',
                 'type' => 'image',
                 'description' => 'صورة المشاركة على شبكات التواصل (OG Image)',
             ],
@@ -324,16 +325,23 @@ class SettingsSeeder extends Seeder
             [
                 'group' => 'policies',
                 'key' => 'about_us_content',
-                'value' => 'متجر حورس للأزياء — نقدم تشكيلات مختارة من الملابس الرجالي والحريمي والأطفال المصنوعة من الكتان والقطن المصري بخدمة استبدال خلال 14 يوماً.',
+                'value' => 'متجر سَديم للأزياء (SADEEM) — نقدم تشكيلات مختارة من الملابس الرجالي والحريمي والأطفال المصنوعة من الكتان والقطن المصري بخدمة استبدال خلال 14 يوماً.',
                 'type' => 'textarea',
-                'description' => 'نبذة تعريفية عن حورس للأزياء',
+                'description' => 'نبذة تعريفية عن سَديم للأزياء',
             ],
             [
                 'group' => 'policies',
                 'key' => 'about_us_short',
-                'value' => 'متجر حورس للأزياء — قطع عصرية بخامات فاخرة ومقاسات واضحة لجميع أفراد الأسرة.',
+                'value' => 'متجر سَديم للأزياء — قطع عصرية بخامات فاخرة ومقاسات واضحة لجميع أفراد الأسرة.',
                 'type' => 'textarea',
                 'description' => 'نبذة مختصرة لفوتر الموقع',
+            ],
+            [
+                'group' => 'policies',
+                'key' => 'footer_about',
+                'value' => 'سَديم للأزياء (SADEEM) — أزياء عصرية بخامات طبيعية فاخرة، مقاسات دقيقة، وتجربة تسوق مريحة مع استبدال واسترجاع مرن.',
+                'type' => 'textarea',
+                'description' => 'النص التعريفي في فوتر المتجر',
             ],
             [
                 'group' => 'policies',
@@ -409,5 +417,7 @@ class SettingsSeeder extends Seeder
                 $setting
             );
         }
+
+        CacheVersion::bump('settings');
     }
 }

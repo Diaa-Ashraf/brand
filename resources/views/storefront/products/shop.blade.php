@@ -1,6 +1,6 @@
 @extends('layouts.storefront')
 
-@section('title', 'تسوق الأزياء | متجر حورس')
+@section('title', 'تسوق الأزياء | ' . settings('site_name', 'سَديم للأزياء'))
 
 @section('content')
 @php
