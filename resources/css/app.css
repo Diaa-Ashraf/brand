@@ -445,8 +445,11 @@ body:not(.horus-admin-shell) :is(a, button, input, select, textarea):focus-visib
     .wardrobe-door,
     .dressing-layer,
     .hero-fan-left,
-    .hero-fan-right {
+    .hero-fan-right,
+    .curtain-panel,
+    .curtain-wind-wave {
         transform: none !important;
+        animation: none !important;
     }
 }
 
@@ -526,6 +529,100 @@ body:not(.horus-admin-shell) :is(a, button, input, select, textarea):focus-visib
     .dressing-card-item[data-active='0'] {
         opacity: 0.55;
         transform: translate3d(0, 0, 0);
+    }
+
+    .hero-giant-word {
+        font-size: clamp(5.2rem, 16vw, 17rem);
+        line-height: 0.88;
+        letter-spacing: -0.04em;
+        will-change: transform;
+    }
+
+    .garment-angle-card {
+        transition:
+            opacity 280ms cubic-bezier(0.22, 1, 0.36, 1),
+            transform 320ms cubic-bezier(0.22, 1, 0.36, 1),
+            border-color 240ms ease;
+    }
+
+    .garment-angle-card[data-active='1'] {
+        opacity: 1;
+        transform: translate3d(0, 0, 0);
+        border-color: #D9B98C;
+        background-color: rgba(255, 255, 255, 0.1);
+    }
+
+    .garment-angle-card[data-active='0'] {
+        opacity: 0.45;
+        transform: translate3d(0, 6px, 0);
+    }
+
+    @media (max-width: 1023px) {
+        .garment-angle-card[data-active='0'] {
+            display: none;
+        }
+
+        .garment-angle-card[data-active='1'] {
+            display: block;
+        }
+    }
+
+    .garment-angle-btn[data-active='1'] {
+        background-color: #B5502F;
+        border-color: #B5502F;
+        color: #FFFFFF;
+    }
+
+    .swatch-pill {
+        transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease;
+    }
+
+    .swatch-pill[data-active='1'] {
+        transform: scale(1.1);
+        box-shadow: 0 0 0 2px #262220, 0 0 0 4px #D9B98C;
+    }
+
+    .curtain-scene {
+        perspective: 1600px;
+        transform-style: preserve-3d;
+    }
+
+    .curtain-panel {
+        will-change: transform;
+        backface-visibility: hidden;
+    }
+
+    .curtain-panel-left {
+        transform-origin: left center;
+    }
+
+    .curtain-panel-right {
+        transform-origin: right center;
+    }
+
+    .curtain-fabric-linen {
+        background-color: #EFE7DA;
+        background-image: repeating-linear-gradient(
+            90deg,
+            rgba(181, 80, 47, 0.08) 0px,
+            rgba(246, 240, 230, 0.72) 14px,
+            rgba(217, 185, 140, 0.55) 28px,
+            rgba(239, 231, 218, 0.92) 44px,
+            rgba(38, 34, 32, 0.14) 56px
+        );
+    }
+
+    @keyframes curtainWindWave {
+        0%, 100% {
+            transform: skewY(0deg) translate3d(0, 0, 0);
+        }
+        50% {
+            transform: skewY(0.8deg) translate3d(0, -4px, 0);
+        }
+    }
+
+    .curtain-wind-wave {
+        animation: curtainWindWave 5.2s ease-in-out infinite;
     }
 
     .card-3d {

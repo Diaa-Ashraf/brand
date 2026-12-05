@@ -520,6 +520,7 @@ export function initFashionMotion() {
     });
 
     window.addEventListener('load', () => {
+        ScrollTrigger.sort();
         ScrollTrigger.refresh();
     }, { once: true });
 }

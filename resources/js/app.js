@@ -12,8 +12,8 @@ registerFashionComponents(Alpine);
 Alpine.start();
 
 document.addEventListener('DOMContentLoaded', () => {
-    initFashionMotion();
     initAtelier3D();
+    initFashionMotion();
 
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduceMotion) {
