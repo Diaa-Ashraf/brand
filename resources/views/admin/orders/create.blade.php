@@ -6,27 +6,27 @@
 <div class="max-w-6xl mx-auto space-y-6" x-data="orderCreator()">
 
     <!-- 1. Header Bar -->
-    <div class="bg-white border border-orange-100 rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="bg-white border border-surface-border rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 mb-1.5">
-                <a href="{{ route('admin.orders.index') }}" class="text-xs font-bold text-red-600 hover:underline flex items-center gap-1">
+                <a href="{{ route('admin.orders.index') }}" class="text-xs font-bold text-primary-600 hover:underline flex items-center gap-1">
                     <span>←</span>
                     <span>{{ __('العودة لقائمة الطلبات') }}</span>
                 </a>
-                <span class="text-gray-300">•</span>
-                <span class="text-xs font-bold text-primary-700">تسجيل طلب مباشر لمؤسسة حورس</span>
+                <span class="text-charcoal-muted">•</span>
+                <span class="text-xs font-bold text-primary-700">تسجيل طلب مباشر — {{ settings('site_name', 'حورس للأزياء') }}</span>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">
+            <h1 class="text-2xl sm:text-3xl font-black text-charcoal-heading tracking-tight">
                 {{ __('إنشاء وتسجيل طلب جديد') }}
             </h1>
-            <p class="text-xs sm:text-sm text-gray-500 font-medium mt-1">
+            <p class="text-xs sm:text-sm text-charcoal-muted font-medium mt-1">
                 {{ __('تسجيل الطلبات الواردة من الهاتف أو واتساب وتحديث المخزون آلياً.') }}
             </p>
         </div>
 
         <div class="flex items-center gap-2">
-            <span class="px-3 py-1.5 rounded-xl bg-orange-50 border border-orange-200 text-red-700 text-xs font-bold flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+            <span class="px-3 py-1.5 rounded-xl bg-accent-50 border border-accent-200 text-primary-700 text-xs font-bold flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-secondary-600 animate-pulse"></span>
                 <span>المخزون متزامن لحظياً</span>
             </span>
         </div>
@@ -57,10 +57,10 @@
             <div class="lg:col-span-8 space-y-6">
 
                 <!-- 1. Order Source Selection -->
-                <div class="bg-white border border-orange-100 rounded-3xl p-6 shadow-xs space-y-4">
-                    <div class="flex items-center justify-between border-b border-orange-100 pb-3">
+                <div class="bg-white border border-surface-border rounded-3xl p-6 shadow-xs space-y-4">
+                    <div class="flex items-center justify-between border-b border-surface-border pb-3">
                         <h3 class="font-black text-sm text-gray-900 flex items-center gap-2">
-                            <span class="w-7 h-7 rounded-xl bg-red-50 text-red-600 flex items-center justify-center text-xs">1</span>
+                            <span class="w-7 h-7 rounded-xl bg-primary-50 text-primary-700 flex items-center justify-center text-xs">1</span>
                             <span>{{ __('مصدر الطلب وطريقة التواصل') }}</span>
                         </h3>
                         <span class="text-[11px] text-gray-400 font-bold">تحديد قناة استلام الطلب</span>
@@ -68,44 +68,40 @@
 
                     <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
                         <label class="relative flex flex-col items-center justify-center p-3.5 rounded-2xl border cursor-pointer transition-all text-center"
-                               :class="orderSource === 'whatsapp' ? 'border-emerald-500 bg-emerald-50/50 text-emerald-900 ring-2 ring-emerald-500/20 shadow-xs' : 'border-orange-100 bg-canvas-base/50 hover:bg-orange-50/50 text-gray-700'">
+                               :class="orderSource === 'whatsapp' ? 'border-secondary-600 bg-secondary-50 text-charcoal-heading ring-2 ring-secondary-600/20 shadow-xs' : 'border-surface-border bg-canvas-base/50 hover:bg-canvas-subtle text-charcoal'">
                             <input type="radio" name="order_source" value="whatsapp" x-model="orderSource" class="sr-only">
-                            <span class="text-2xl mb-1">💬</span>
                             <span class="text-xs font-black">واتساب مباشر</span>
-                            <span class="text-[10px] text-gray-500">رسائل WhatsApp</span>
+                            <span class="text-[10px] text-charcoal-muted mt-0.5">رسائل WhatsApp</span>
                         </label>
 
                         <label class="relative flex flex-col items-center justify-center p-3.5 rounded-2xl border cursor-pointer transition-all text-center"
-                               :class="orderSource === 'phone' ? 'border-red-500 bg-red-50/50 text-red-900 ring-2 ring-red-500/20 shadow-xs' : 'border-orange-100 bg-canvas-base/50 hover:bg-orange-50/50 text-gray-700'">
+                               :class="orderSource === 'phone' ? 'border-primary-600 bg-primary-50 text-charcoal-heading ring-2 ring-primary-600/20 shadow-xs' : 'border-surface-border bg-canvas-base/50 hover:bg-canvas-subtle text-charcoal'">
                             <input type="radio" name="order_source" value="phone" x-model="orderSource" class="sr-only">
-                            <span class="text-2xl mb-1">📞</span>
                             <span class="text-xs font-black">مكالمة هاتفية</span>
-                            <span class="text-[10px] text-gray-500">اتصال مباشر</span>
+                            <span class="text-[10px] text-charcoal-muted mt-0.5">اتصال مباشر</span>
                         </label>
 
                         <label class="relative flex flex-col items-center justify-center p-3.5 rounded-2xl border cursor-pointer transition-all text-center"
-                               :class="orderSource === 'branch' ? 'border-blue-500 bg-blue-50/50 text-blue-900 ring-2 ring-blue-500/20 shadow-xs' : 'border-orange-100 bg-canvas-base/50 hover:bg-orange-50/50 text-gray-700'">
+                               :class="orderSource === 'branch' ? 'border-secondary-500 bg-secondary-50 text-charcoal-heading ring-2 ring-secondary-500/20 shadow-sm' : 'border-surface-border bg-canvas-base/50 hover:bg-canvas-subtle text-charcoal'">
                             <input type="radio" name="order_source" value="branch" x-model="orderSource" class="sr-only">
-                            <span class="text-2xl mb-1">🏪</span>
                             <span class="text-xs font-black">كاشير / الفرع</span>
-                            <span class="text-[10px] text-gray-500">استلام فوري</span>
+                            <span class="text-[10px] text-charcoal-muted mt-0.5">استلام فوري</span>
                         </label>
 
                         <label class="relative flex flex-col items-center justify-center p-3.5 rounded-2xl border cursor-pointer transition-all text-center"
-                               :class="orderSource === 'admin' ? 'border-purple-500 bg-purple-50/50 text-purple-900 ring-2 ring-purple-500/20 shadow-xs' : 'border-orange-100 bg-canvas-base/50 hover:bg-orange-50/50 text-gray-700'">
+                               :class="orderSource === 'admin' ? 'border-primary-500 bg-primary-50 text-charcoal-heading ring-2 ring-primary-500/20 shadow-sm' : 'border-surface-border bg-canvas-base/50 hover:bg-canvas-subtle text-charcoal'">
                             <input type="radio" name="order_source" value="admin" x-model="orderSource" class="sr-only">
-                            <span class="text-2xl mb-1">🖥️</span>
                             <span class="text-xs font-black">إداري يدوي</span>
-                            <span class="text-[10px] text-gray-500">لوحة التحكم</span>
+                            <span class="text-[10px] text-charcoal-muted mt-0.5">لوحة التحكم</span>
                         </label>
                     </div>
                 </div>
 
                 <!-- 2. Customer Information -->
-                <div class="bg-white border border-orange-100 rounded-3xl p-6 shadow-xs space-y-4">
-                    <div class="flex items-center justify-between border-b border-orange-100 pb-3">
+                <div class="bg-white border border-surface-border rounded-3xl p-6 shadow-xs space-y-4">
+                    <div class="flex items-center justify-between border-b border-surface-border pb-3">
                         <h3 class="font-black text-sm text-gray-900 flex items-center gap-2">
-                            <span class="w-7 h-7 rounded-xl bg-red-50 text-red-600 flex items-center justify-center text-xs">2</span>
+                            <span class="w-7 h-7 rounded-xl bg-primary-50 text-primary-700 flex items-center justify-center text-xs">2</span>
                             <span>{{ __('بيانات العميل وعنوان التوصيل') }}</span>
                         </h3>
                         <span class="text-[11px] text-gray-400 font-bold">منطقة العميل</span>
@@ -114,46 +110,44 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                         <div>
                             <label class="block text-xs font-bold text-gray-900 mb-1.5">
-                                {{ __('اسم العميل الكامل') }} <span class="text-red-500">*</span>
+                                {{ __('اسم العميل الكامل') }} <span class="text-primary-600">*</span>
                             </label>
                             <input type="text" name="customer_name" required value="{{ old('customer_name') }}"
-                                   placeholder="مثال: الحاج أحمد محمود"
-                                   class="w-full px-4 py-2.5 rounded-xl border border-orange-100 bg-canvas-base text-gray-900 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500 focus:bg-white transition-all">
+                                   placeholder="مثال: أحمد محمود"
+                                   class="w-full px-4 py-2.5 rounded-xl border border-surface-border bg-canvas-base text-gray-900 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-600 focus:bg-white transition-all">
                         </div>
 
                         <div>
                             <label class="block text-xs font-bold text-gray-900 mb-1.5">
-                                {{ __('رقم الهاتف / الواتساب') }} <span class="text-red-500">*</span>
+                                {{ __('رقم الهاتف / الواتساب') }} <span class="text-primary-600">*</span>
                             </label>
                             <input type="text" name="phone" required dir="ltr" value="{{ old('phone') }}"
                                    placeholder="010XXXXXXXX"
-                                   class="w-full px-4 py-2.5 rounded-xl border border-orange-100 bg-canvas-base text-gray-900 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500 focus:bg-white transition-all text-right">
+                                   class="w-full px-4 py-2.5 rounded-xl border border-surface-border bg-canvas-base text-gray-900 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-600 focus:bg-white transition-all text-end">
                         </div>
                     </div>
 
                     <!-- Delivery Type Options -->
                     <div class="space-y-3 pt-2">
                         <label class="block text-xs font-bold text-gray-900">
-                            {{ __('نوع الاستلام والتوصيل') }} <span class="text-red-500">*</span>
+                            {{ __('نوع الاستلام والتوصيل') }} <span class="text-primary-600">*</span>
                         </label>
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                             <label class="flex items-center gap-3 p-3.5 rounded-2xl border cursor-pointer transition-all"
-                                   :class="deliveryType === 'delivery' ? 'border-red-500 bg-red-50/40 text-red-900 ring-2 ring-red-500/20' : 'border-orange-100 bg-canvas-base/50 text-gray-700'">
+                                   :class="deliveryType === 'delivery' ? 'border-primary-600 bg-primary-50 text-charcoal-heading ring-2 ring-primary-600/20' : 'border-surface-border bg-canvas-base/50 text-charcoal'">
                                 <input type="radio" name="delivery_type" value="delivery" x-model="deliveryType" class="sr-only">
-                                <span class="text-xl">🛵</span>
                                 <div>
                                     <span class="text-xs font-black block">توصيل إلى عنوان العميل</span>
-                                    <span class="text-[10px] text-gray-500">مع مندوب توصيل المتجر</span>
+                                    <span class="text-[10px] text-charcoal-muted">مع مندوب توصيل المتجر</span>
                                 </div>
                             </label>
 
                             <label class="flex items-center gap-3 p-3.5 rounded-2xl border cursor-pointer transition-all"
-                                   :class="deliveryType === 'pickup' ? 'border-red-500 bg-red-50/40 text-red-900 ring-2 ring-red-500/20' : 'border-orange-100 bg-canvas-base/50 text-gray-700'">
+                                   :class="deliveryType === 'pickup' ? 'border-primary-600 bg-primary-50 text-charcoal-heading ring-2 ring-primary-600/20' : 'border-surface-border bg-canvas-base/50 text-charcoal'">
                                 <input type="radio" name="delivery_type" value="pickup" x-model="deliveryType" class="sr-only">
-                                <span class="text-xl">🏬</span>
                                 <div>
                                     <span class="text-xs font-black block">استلام مباشر من أحد الفروع</span>
-                                    <span class="text-[10px] text-gray-500">تجهيز الطلب لاستلام الزبون</span>
+                                    <span class="text-[10px] text-charcoal-muted">تجهيز الطلب لاستلام العميل</span>
                                 </div>
                             </label>
                         </div>
@@ -162,11 +156,11 @@
                     <!-- Address Input (when delivery) -->
                     <div x-show="deliveryType === 'delivery'" x-transition class="space-y-1.5 pt-2">
                         <label class="block text-xs font-bold text-gray-900">
-                            {{ __('عنوان التوصيل بالتفصيل') }} <span class="text-red-500">*</span>
+                            {{ __('عنوان التوصيل بالتفصيل') }} <span class="text-primary-600">*</span>
                         </label>
                         <textarea name="address" rows="2"
                                   placeholder="المنطقة، الشارع، رقم المبنى، وأقرب علامة مميزة"
-                                  class="w-full px-4 py-2.5 rounded-xl border border-orange-100 bg-canvas-base text-gray-900 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500 focus:bg-white transition-all">{{ old('address') }}</textarea>
+                                  class="w-full px-4 py-2.5 rounded-xl border border-surface-border bg-canvas-base text-gray-900 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-600 focus:bg-white transition-all">{{ old('address') }}</textarea>
                     </div>
 
                     <!-- Branch Selection -->
@@ -175,11 +169,11 @@
                             {{ __('الفرع المسؤول عن التجهيز أو الاستلام') }}
                         </label>
                         <select name="branch_id"
-                                class="w-full px-4 py-2.5 rounded-xl border border-orange-100 bg-canvas-base text-gray-900 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500 focus:bg-white transition-all">
+                                class="w-full px-4 py-2.5 rounded-xl border border-surface-border bg-canvas-base text-gray-900 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-600 focus:bg-white transition-all">
                             <option value="">-- توصيل مركزي / اختر الموقع المرتبط بالطلب --</option>
                             @foreach($branches as $b)
                                 <option value="{{ $b->id }}" {{ old('branch_id') == $b->id ? 'selected' : '' }}>
-                                    🏬 {{ $b->name }} ({{ $b->phone }})
+                                    {{ $b->name }} ({{ $b->phone }})
                                 </option>
                             @endforeach
                         </select>
@@ -187,19 +181,19 @@
                 </div>
 
                 <!-- 3. Dynamic Products Repeater -->
-                <div class="bg-white border border-orange-100 rounded-3xl p-6 shadow-xs space-y-4">
-                    <div class="flex items-center justify-between border-b border-orange-100 pb-3">
+                <div class="bg-white border border-surface-border rounded-3xl p-6 shadow-xs space-y-4">
+                    <div class="flex items-center justify-between border-b border-surface-border pb-3">
                         <div>
                             <h3 class="font-black text-sm text-gray-900 flex items-center gap-2">
-                                <span class="w-7 h-7 rounded-xl bg-red-50 text-red-600 flex items-center justify-center text-xs">3</span>
+                                <span class="w-7 h-7 rounded-xl bg-primary-50 text-primary-700 flex items-center justify-center text-xs">3</span>
                                 <span>{{ __('أصناف ومنتجات الطلب') }}</span>
                             </h3>
-                            <p class="text-[11px] text-gray-500 mt-0.5">{{ __('اختر الأصناف، حدد الأوزان أو الكميات، والأسعار') }}</p>
+                            <p class="text-[11px] text-charcoal-muted mt-0.5">{{ __('اختر القطع، حدد المقاسات أو الكميات، والأسعار') }}</p>
                         </div>
 
                         <button type="button"
                                 @click="addItem()"
-                                class="px-3.5 py-2 rounded-xl bg-red-50 hover:bg-red-100 border border-red-200 text-red-700 text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer">
+                                class="px-3.5 py-2 rounded-xl bg-primary-50 hover:bg-primary-100 border border-primary-200 text-primary-700 text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer">
                             <span>+</span>
                             <span>إضافة صنف آخر</span>
                         </button>
@@ -208,11 +202,11 @@
                     <!-- Items List -->
                     <div class="space-y-3">
                         <template x-for="(item, index) in items" :key="index">
-                            <div class="p-4 rounded-2xl bg-canvas-base/60 border border-orange-100 space-y-3 transition-all hover:border-orange-200">
+                            <div class="p-4 rounded-2xl bg-canvas-base/60 border border-surface-border space-y-3 transition-all hover:border-primary-300">
 
                                 <div class="flex items-center justify-between">
                                     <div class="flex items-center gap-2">
-                                        <span class="w-6 h-6 rounded-lg bg-orange-100 text-orange-800 flex items-center justify-center font-black text-xs" x-text="index + 1"></span>
+                                        <span class="w-6 h-6 rounded-lg bg-accent-100 text-charcoal-heading flex items-center justify-center font-black text-xs" x-text="index + 1"></span>
                                         <span class="text-xs font-bold text-gray-700">بيانات الصنف</span>
                                     </div>
 
@@ -231,13 +225,13 @@
                                     <!-- Product Select -->
                                     <div class="sm:col-span-6">
                                         <label class="block text-[11px] font-bold text-gray-700 mb-1">
-                                            اختر المنتج <span class="text-red-500">*</span>
+                                            اختر المنتج <span class="text-primary-600">*</span>
                                         </label>
                                         <select :name="'items[' + index + '][product_id]'"
                                                 x-model="item.product_id"
                                                 @change="onProductSelect(index)"
                                                 required
-                                                class="w-full px-3 py-2 rounded-xl border border-orange-100 bg-white text-gray-900 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500">
+                                                class="w-full px-3 py-2 rounded-xl border border-surface-border bg-white text-gray-900 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-600">
                                             <option value="">-- اختر المنتج من القائمة --</option>
                                             @foreach($products as $p)
                                                 <option value="{{ $p->id }}"
@@ -250,26 +244,24 @@
                                         </select>
                                     </div>
 
-                                    <!-- Portion / Weight Type -->
+                                    <!-- Item Unit Label -->
                                     <div class="sm:col-span-3">
                                         <label class="block text-[11px] font-bold text-gray-700 mb-1">
-                                            وصف الوحدة / الكمية
+                                            الوحدة / التوضيح
                                         </label>
                                         <select :name="'items[' + index + '][portion_label]'"
                                                 x-model="item.portion_label"
-                                                class="w-full px-3 py-2 rounded-xl border border-orange-100 bg-white text-gray-900 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500">
-                                            <option value="قطعة / عبوة كاملة" selected>قطعة / عبوة كاملة</option>
-                                            <option value="وحدة كاملة">وحدة كاملة</option>
-                                            <option value="نصف وحدة">نصف وحدة</option>
-                                            <option value="ربع وحدة">ربع وحدة</option>
-                                            <option value="حسب المقاس أو الكمية">حسب المقاس أو الكمية</option>
+                                                class="w-full px-3 py-2 rounded-xl border border-surface-border bg-white text-gray-900 text-xs font-medium focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-600">
+                                            <option value="قطعة" selected>قطعة</option>
+                                            <option value="طقم كامل">طقم كامل</option>
+                                            <option value="حسب اللون والمقاس">حسب اللون والمقاس</option>
                                         </select>
                                     </div>
 
                                     <!-- Quantity / Weight Input -->
                                     <div class="sm:col-span-3">
                                         <label class="block text-[11px] font-bold text-gray-700 mb-1">
-                                            الكمية / العدد <span class="text-red-500">*</span>
+                                            الكمية / العدد <span class="text-primary-600">*</span>
                                         </label>
                                         <input type="number"
                                                step="1"
@@ -277,11 +269,11 @@
                                                :name="'items[' + index + '][quantity]'"
                                                x-model.number="item.quantity"
                                                required
-                                               class="w-full px-3 py-2 rounded-xl border border-orange-100 bg-white text-gray-900 text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500">
+                                               class="w-full px-3 py-2 rounded-xl border border-surface-border bg-white text-gray-900 text-xs font-bold text-center focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-600">
                                     </div>
                                 </div>
 
-                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center pt-1 border-t border-orange-100/60">
+                                <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center pt-1 border-t border-surface-border/60">
                                     <!-- Unit Price -->
                                     <div class="sm:col-span-4">
                                         <label class="block text-[10px] font-bold text-gray-500 mb-1">سعر الوحدة (ج.م)</label>
@@ -290,7 +282,7 @@
                                                :name="'items[' + index + '][price]'"
                                                x-model.number="item.price"
                                                required
-                                               class="w-full px-3 py-1.5 rounded-lg border border-orange-100 bg-white text-gray-900 text-xs font-bold focus:outline-none">
+                                               class="w-full px-3 py-1.5 rounded-lg border border-surface-border bg-white text-gray-900 text-xs font-bold focus:outline-none">
                                     </div>
 
                                     <!-- Notes for this item -->
@@ -300,13 +292,13 @@
                                                :name="'items[' + index + '][notes]'"
                                                x-model="item.notes"
                                                placeholder="مثال: اللون المطلوب، المقاس، أو تعليمات التجهيز..."
-                                               class="w-full px-3 py-1.5 rounded-lg border border-orange-100 bg-white text-gray-900 text-xs focus:outline-none">
+                                               class="w-full px-3 py-1.5 rounded-lg border border-surface-border bg-white text-gray-900 text-xs focus:outline-none">
                                     </div>
 
                                     <!-- Line Subtotal -->
                                     <div class="sm:col-span-3 text-start sm:text-end pt-2 sm:pt-0">
                                         <span class="text-[10px] text-gray-500 block">الإجمالي الفرعي:</span>
-                                        <span class="text-sm font-black text-red-600 font-sans" x-text="((item.quantity || 0) * (item.price || 0)).toFixed(2) + ' ج.م'"></span>
+                                        <span class="text-sm font-black text-primary-700 font-sans" x-text="((item.quantity || 0) * (item.price || 0)).toFixed(2) + ' ج.م'"></span>
                                     </div>
                                 </div>
 
@@ -317,7 +309,7 @@
                     <div class="pt-2 flex justify-start">
                         <button type="button"
                                 @click="addItem()"
-                                class="px-4 py-2 rounded-xl bg-orange-50 hover:bg-orange-100 border border-orange-200 text-red-700 text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer">
+                                class="px-4 py-2 rounded-xl bg-accent-50 hover:bg-accent-100 border border-accent-200 text-primary-700 text-xs font-black transition-all flex items-center gap-1.5 cursor-pointer">
                             <span>+</span>
                             <span>إضافة صنف إضافي للطلب</span>
                         </button>
@@ -330,39 +322,39 @@
             <div class="lg:col-span-4 space-y-6">
 
                 <!-- Order Settings & Status -->
-                <div class="bg-white border border-orange-100 rounded-3xl p-6 shadow-xs space-y-4">
-                    <h3 class="font-black text-sm text-gray-900 border-b border-orange-100 pb-3 flex items-center gap-2">
-                        <span class="w-7 h-7 rounded-xl bg-red-50 text-red-600 flex items-center justify-center text-xs">4</span>
+                <div class="bg-white border border-surface-border rounded-3xl p-6 shadow-xs space-y-4">
+                    <h3 class="font-black text-sm text-gray-900 border-b border-surface-border pb-3 flex items-center gap-2">
+                        <span class="w-7 h-7 rounded-xl bg-primary-50 text-primary-700 flex items-center justify-center text-xs">4</span>
                         <span>{{ __('حالة الطلب والدفع') }}</span>
                     </h3>
 
                     <!-- Order Status -->
                     <div>
                         <label class="block text-xs font-bold text-gray-900 mb-1.5">
-                            {{ __('حالة الطلب الأولية') }} <span class="text-red-500">*</span>
+                            {{ __('حالة الطلب الأولية') }} <span class="text-primary-600">*</span>
                         </label>
                         <select name="status" required
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-orange-100 bg-canvas-base text-gray-900 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500">
-                            <option value="confirmed" selected> تم التأكيد وجاهز للتجهيز (Confirmed)</option>
-                            <option value="processing"> قيد التجهيز بالمحل (Processing)</option>
-                            <option value="ready_for_pickup"> جاهز للاستلام بالفرع (Ready for Pickup)</option>
-                            <option value="on_the_way">🛵 مع مندوب التوصيل (On the Way)</option>
-                            <option value="delivered"> تم التسليم للعميل (Delivered)</option>
-                            <option value="pending">⏳ قيد الانتظار (Pending)</option>
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-surface-border bg-canvas-base text-charcoal-heading text-xs font-bold focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-600">
+                            <option value="confirmed" selected>تم التأكيد وجاهز للتجهيز (Confirmed)</option>
+                            <option value="processing">قيد التجهيز (Processing)</option>
+                            <option value="ready_for_pickup">جاهز للاستلام بالفرع (Ready for Pickup)</option>
+                            <option value="on_the_way">مع مندوب التوصيل (On the Way)</option>
+                            <option value="delivered">تم التسليم للعميل (Delivered)</option>
+                            <option value="pending">قيد الانتظار (Pending)</option>
                         </select>
                     </div>
 
                     <!-- Payment Method -->
                     <div>
-                        <label class="block text-xs font-bold text-gray-900 mb-1.5">
-                            {{ __('طريقة الدفع') }} <span class="text-red-500">*</span>
+                        <label class="block text-xs font-bold text-charcoal-heading mb-1.5">
+                            {{ __('طريقة الدفع') }} <span class="text-primary-600">*</span>
                         </label>
                         <select name="payment_method" required
-                                class="w-full px-3.5 py-2.5 rounded-xl border border-orange-100 bg-canvas-base text-gray-900 text-xs font-bold focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500">
-                            <option value="cash_on_delivery" selected>💵 الدفع نقدياً عند الاستلام (Cash)</option>
-                            <option value="instapay">📱 تحويل إنستاباي (InstaPay)</option>
-                            <option value="vodafone_cash">📲 فودافون كاش</option>
-                            <option value="cash_in_branch">🏪 كاش داخل الفرع</option>
+                                class="w-full px-3.5 py-2.5 rounded-xl border border-surface-border bg-canvas-base text-charcoal-heading text-xs font-bold focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-600">
+                            <option value="cash_on_delivery" selected>الدفع نقدياً عند الاستلام (Cash)</option>
+                            <option value="instapay">تحويل إنستاباي (InstaPay)</option>
+                            <option value="vodafone_cash">فودافون كاش</option>
+                            <option value="cash_in_branch">كاش داخل الفرع</option>
                         </select>
                     </div>
 
@@ -373,13 +365,13 @@
                         </label>
                         <textarea name="notes" rows="3"
                                   placeholder="أي تعليمات إضافية، موعد التسليم المطلوب، تفاصيل محادثة الواتساب..."
-                                  class="w-full px-3.5 py-2.5 rounded-xl border border-orange-100 bg-canvas-base text-gray-900 text-xs focus:outline-none focus:ring-2 focus:ring-red-500/20 focus:border-red-500">{{ old('notes') }}</textarea>
+                                  class="w-full px-3.5 py-2.5 rounded-xl border border-surface-border bg-canvas-base text-gray-900 text-xs focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-600">{{ old('notes') }}</textarea>
                     </div>
                 </div>
 
                 <!-- Grand Total & Submit Card -->
-                <div class="bg-gradient-to-br from-gray-900 to-gray-800 text-white rounded-3xl p-6 shadow-md space-y-4">
-                    <h3 class="text-xs font-black text-orange-400 uppercase tracking-wider">
+                <div class="bg-gradient-to-br from-charcoal-heading to-charcoal text-white rounded-3xl p-6 shadow-md space-y-4">
+                    <h3 class="text-xs font-black text-accent-300 uppercase tracking-wider">
                         ملخص الحساب الإجمالي
                     </h3>
 
@@ -405,7 +397,7 @@
 
                     <div class="pt-2 space-y-2">
                         <button type="submit"
-                                class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-red-600 to-orange-500 hover:from-red-700 hover:to-orange-600 text-white font-black text-sm shadow-lg shadow-red-500/30 transition-all transform active:scale-98 flex items-center justify-center gap-2 cursor-pointer">
+                                class="w-full py-3.5 px-6 rounded-2xl bg-primary-600 hover:bg-primary-700 text-white font-black text-sm shadow-lg transition-all transform active:scale-98 flex items-center justify-center gap-2 cursor-pointer">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
                             </svg>
@@ -435,7 +427,7 @@
             items: [
                 {
                     product_id: '',
-                    portion_label: 'قطعة / عبوة كاملة',
+                    portion_label: 'قطعة',
                     quantity: 1,
                     price: 0,
                     notes: ''
@@ -444,7 +436,7 @@
             addItem() {
                 this.items.push({
                     product_id: '',
-                    portion_label: 'قطعة / عبوة كاملة',
+                    portion_label: 'قطعة',
                     quantity: 1,
                     price: 0,
                     notes: ''

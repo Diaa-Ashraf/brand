@@ -1,22 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Observers;
 
 use App\Models\Deal;
+use App\Support\CacheVersion;
 use Illuminate\Support\Facades\Cache;
 
 class DealObserver
 {
-    public function created(Deal $deal): void
-    {
-        $this->clearDealCaches();
-    }
-
-    public function updated(Deal $deal): void
-    {
-        $this->clearDealCaches();
-    }
-
     public function saved(Deal $deal): void
     {
         $this->clearDealCaches();
@@ -34,6 +27,8 @@ class DealObserver
 
     protected function clearDealCaches(): void
     {
+        CacheVersion::bump('deals', 'products', 'collections', 'lookbooks', 'catalog');
+
         $locales = ['ar', 'en'];
         $limits = [4, 6, 8, 10, 12, 16, 20];
 
@@ -41,7 +36,7 @@ class DealObserver
         Cache::forget('homepage_deals_list');
 
         foreach ($locales as $locale) {
-            Cache::forget('homepage_deals_list_' . $locale);
+            Cache::forget('homepage_deals_list_'.$locale);
             foreach ($limits as $limit) {
                 Cache::forget("homepage_daily_deals_{$limit}");
                 Cache::forget("homepage_daily_deals_{$locale}_{$limit}");

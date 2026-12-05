@@ -1,7 +1,7 @@
 {{-- resources/views/storefront/categories/index.blade.php --}}
 @extends('layouts.storefront')
 
-@section('title', 'أقسام مؤسسة حورس للتوريدات والتشطيبات')
+@section('title', 'أقسام الأزياء | ' . settings('site_name', 'حورس للأزياء'))
 
 @section('content')
 <div class="py-8 sm:py-12 bg-canvas-base min-h-screen">
@@ -14,22 +14,17 @@
             <span class="text-charcoal-heading font-bold">أقسام المتجر</span>
         </nav>
 
-        <!-- Luxury Header Section (Deep Teal with Brand Gold Accents) -->
-        <div class="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-gradient-to-r from-[#073F40] via-[#0B5759] to-[#073F40] text-white p-6 sm:p-10 shadow-md border border-[#0B5759]">
-            <!-- Decorative Ambient Glows -->
-            <div class="absolute -left-20 -bottom-20 w-80 h-80 rounded-full bg-[#C8A635]/15 blur-3xl pointer-events-none"></div>
-            <div class="absolute -right-20 -top-20 w-80 h-80 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
-
+        <!-- Atelier Header Section -->
+        <div class="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-charcoal-heading text-white p-6 sm:p-10 shadow-md border border-surface-border">
             <div class="relative z-10 max-w-2xl space-y-3">
-                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-black bg-[#C8A635] text-[#073F40] shadow-xs">
-                    <span>⭐</span>
-                    <span>تشكيلة متكاملة للتوريدات والتشطيبات والديكور</span>
+                <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-black bg-accent-300 text-charcoal-heading shadow-xs">
+                    <span>تشكيلة أزياء متكاملة لكل الفصول</span>
                 </span>
-                <h1 class="text-2xl sm:text-3xl md:text-4xl font-black text-white tracking-tight drop-shadow-sm">
-                    أقسام مؤسسة حورس
+                <h1 class="text-2xl sm:text-3xl md:text-4xl font-black text-white tracking-tight">
+                    أقسام {{ settings('site_name', 'حورس للأزياء') }}
                 </h1>
-                <p class="text-xs sm:text-sm text-gray-100 leading-relaxed max-w-xl">
-                    تصفح جميع أقسام دهانات SCIB المعتمدة، ألواح الجبسون بورد والأسقف المعلقة، كرانيش الفيوتك الأصلية، بدائل الخشب والرخام، ومستلزمات البناء ومواد العزل والتأسيس بأسعار الوكيل المباشر.
+                <p class="text-xs sm:text-sm text-white/80 leading-relaxed max-w-xl">
+                    تصفح جميع أقسام الملابس الرجالي والحريمي والأطفال والإكسسوارات بخامات طبيعية وقصّات عصرية ومقاسات متنوعة.
                 </p>
             </div>
         </div>
@@ -38,7 +33,7 @@
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
             @forelse($categories as $category)
                 <a href="{{ route('category.product', $category->id) }}" 
-                   class="group relative block rounded-2xl sm:rounded-3xl overflow-hidden bg-gray-900 border border-surface-border hover:border-primary-500 shadow-sm hover:shadow-2xl transition-all duration-500 hover:-translate-y-1.5">
+                   class="group relative block rounded-2xl sm:rounded-3xl overflow-hidden bg-charcoal-heading border border-surface-border hover:border-primary-500 shadow-sm hover:shadow-2xl transition-all duration-500 hover:-translate-y-1.5">
                     
                     <!-- Card Media Container -->
                     <div class="relative aspect-[4/3] sm:aspect-[16/11] overflow-hidden bg-gray-950">
@@ -46,7 +41,7 @@
                             $catImage = $category->image_url;
                             if (empty($catImage)) {
                                 $defaultPath = method_exists($category, 'getDefaultImageForCategory') ? $category->getDefaultImageForCategory() : null;
-                                $catImage = asset($defaultPath ?: 'assets/site/img/categories/finishing-materials.jpg');
+                                $catImage = asset($defaultPath ?: 'assets/site/img/horus-product-placeholder.svg');
                             }
                         @endphp
                         <img src="{{ $catImage }}" 
@@ -58,7 +53,7 @@
                         <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/10 group-hover:from-black/95 transition-colors"></div>
 
                         <!-- Top Meta (Item Count Badge & Hover Arrow) -->
-                        <div class="absolute top-3 right-3 left-3 flex items-center justify-between pointer-events-none">
+                        <div class="absolute top-3 inset-x-3 flex items-center justify-between pointer-events-none">
                             <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-black bg-white/20 backdrop-blur-md text-white border border-white/20 shadow-xs">
                                 {{ $category->products_count ?? 0 }} صنف
                             </span>
@@ -68,7 +63,7 @@
                         </div>
 
                         <!-- Bottom Content (Category Title & Action Prompt) -->
-                        <div class="absolute bottom-0 inset-x-0 p-3.5 sm:p-5 text-right space-y-1">
+                        <div class="absolute bottom-0 inset-x-0 p-3.5 sm:p-5 text-start space-y-1">
                             <h3 class="font-black text-sm sm:text-base text-white group-hover:text-accent-300 transition-colors line-clamp-1 leading-snug">
                                 {{ $category->name }}
                             </h3>
@@ -80,8 +75,12 @@
                     </div>
                 </a>
             @empty
-                <div class="col-span-full py-20 text-center bg-white rounded-3xl border border-cream shadow-sm p-8 space-y-3">
-                    <span class="text-5xl block">🎨</span>
+                <div class="col-span-full py-20 text-center bg-white rounded-3xl border border-surface-border shadow-sm p-8 space-y-3">
+                    <div class="w-12 h-12 rounded-2xl bg-primary-50 text-primary-700 flex items-center justify-center mx-auto">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+                        </svg>
+                    </div>
                     <h3 class="font-bold text-lg text-charcoal-heading">لا توجد أقسام مسجلة حالياً</h3>
                     <p class="text-xs text-charcoal-muted">يمكنك زيارة المتجر الرئيسي لرؤية جميع المنتجات المتاحة.</p>
                     <div class="pt-2">

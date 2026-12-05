@@ -34,14 +34,24 @@
         <div class="space-y-1">
             <div class="flex items-center gap-2.5">
                 <h1 class="text-lg sm:text-xl font-black text-charcoal-heading">طلب رقم:</h1>
-                <span class="font-mono font-bold text-lg text-primary-800">{{ $order->public_order_id }}</span>
+                <span dir="ltr" class="font-mono font-bold text-lg text-primary-800">{{ $order->public_order_id }}</span>
             </div>
             <p class="text-xs text-charcoal-muted">
                 تم التسجيل في: {{ $order->created_at->translatedFormat('l، d F Y - h:i A') }}
             </p>
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center flex-wrap gap-2">
+            @if($order->status === \App\Models\Order::STATUS_DELIVERED)
+                <a href="{{ route('account.returns.create', $order->id) }}"
+                   class="py-2 px-3.5 min-h-[36px] inline-flex items-center gap-1.5 rounded-xl bg-accent-100 hover:bg-accent-200 text-charcoal-heading border border-accent-300 font-bold text-xs transition-colors">
+                    <svg class="w-4 h-4 text-primary-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
+                    </svg>
+                    <span>طلب استرجاع / استبدال</span>
+                </a>
+            @endif
+
             <!-- 1-Click Re-order Button -->
             <form action="{{ route('account.orders.reorder', $order->id) }}" method="POST" class="inline">
                 @csrf
@@ -151,19 +161,22 @@
                     <div class="py-3 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
                         <div class="flex items-center gap-3">
                             <div class="w-12 h-12 rounded-xl bg-canvas-base border border-cream p-1 shrink-0 flex items-center justify-center">
-                                @if($item->product?->primary_image_url)
-                                    <img src="{{ $item->product->primary_image_url }}" alt="{{ $item->product->name }}" class="w-full h-full object-contain">
+                                @if($item->product?->image_url)
+                                    <img src="{{ $item->product->image_url }}" alt="{{ $item->product->name }}" class="w-full h-full object-contain">
                                 @else
                                     <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                                 @endif
                             </div>
                             <div>
-                                <h4 class="font-bold text-charcoal flex items-center gap-2">
+                                <h4 class="font-bold text-charcoal flex items-center flex-wrap gap-2">
                                     <span>{{ $item->product?->name ?: 'منتج بالطلب' }}</span>
-                                    @if($item->portion_label)
-                                        <span class="px-1.5 py-0.5 rounded bg-primary-100 text-primary-800 text-[10px] font-bold">
-                                            {{ $item->portion_label }}
+                                    @if($item->variant_label)
+                                        <span class="px-2 py-0.5 rounded bg-primary-100 text-primary-800 text-[10px] font-bold">
+                                            {{ $item->variant_label }}
                                         </span>
+                                    @endif
+                                    @if($item->variant_sku)
+                                        <span class="text-[10px] font-mono text-charcoal-muted" dir="ltr">{{ $item->variant_sku }}</span>
                                     @endif
                                 </h4>
                                 @if($item->notes)
@@ -175,7 +188,7 @@
                             </div>
                         </div>
 
-                        <div class="text-left font-black text-primary-800 tabular-nums">
+                        <div class="text-end font-black text-primary-800 tabular-nums">
                             {{ number_format($item->total_price ?? ($item->price * $item->quantity), 2) }} ج.م
                         </div>
                     </div>

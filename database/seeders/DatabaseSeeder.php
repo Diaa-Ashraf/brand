@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Seeders;
 
 // use Illuminate\Database\Console\Seeds\WithoutModelEvents;
@@ -16,7 +18,11 @@ class DatabaseSeeder extends Seeder
             RoleAndPermissionSeeder::class,
             SettingsSeeder::class,
             AdminUserSeeder::class,
-            HorusStoreSeeder::class,
+            Fashion\SectionSeeder::class,
+            Fashion\BrandSeeder::class,
+            Fashion\AttributeSeeder::class,
+            Fashion\SizeGuideSeeder::class,
+            Fashion\FashionCatalogSeeder::class,
         ]);
     }
 }

@@ -1,36 +1,36 @@
 {{-- resources/views/storefront/careers/index.blade.php --}}
 @extends('layouts.storefront')
 
-@section('title', 'فرص العمل | مؤسسة حورس للتوريدات والتشطيبات')
+@section('title', 'فرص العمل | ' . settings('site_name', 'حورس للأزياء'))
 
 @section('content')
-<div class="bg-gray-50/50 min-h-screen py-8">
+<div class="bg-canvas-base min-h-screen py-8">
  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
 
  <!-- Breadcrumbs -->
  <nav class="flex items-center gap-2 text-xs font-medium text-charcoal-muted" aria-label="Breadcrumb">
  <a href="{{ route('site.home') }}" class="hover:text-primary-800 transition-colors">الرئيسية</a>
  <span>/</span>
- <span class="text-charcoal-heading font-bold">فرص العمل في حورس</span>
+ <span class="text-charcoal-heading font-bold">فرص العمل في حورس للأزياء</span>
  </nav>
 
  <!-- Hero Section -->
- <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary-900 via-primary-800 to-emerald-950 text-white p-6 sm:p-12 shadow-xl">
+ <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-charcoal-heading via-primary-800 to-secondary-700 text-white p-6 sm:p-12 shadow-xl">
  <div class="relative z-10 max-w-2xl space-y-4">
- <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-500/20 text-accent-300 border border-accent-400/30 text-xs font-bold">
- <svg class="w-3.5 h-3.5 text-accent-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+ <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-300/20 text-accent-200 border border-accent-300/30 text-xs font-bold">
+ <svg class="w-3.5 h-3.5 text-accent-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
  </svg>
  <span>بيئة عمل محفزة ومستقرة</span>
  </div>
  <h1 class="text-2xl sm:text-4xl font-black leading-tight tracking-tight">
- انضم إلى فريق مؤسسة حورس للتوريدات والتشطيبات
+ انضم إلى فريق {{ settings('site_name', 'حورس للأزياء') }}
  </h1>
- <p class="text-xs sm:text-sm text-cream-muted leading-relaxed">
- نرحب بطلبات المهتمين بالعمل في مجال التوريدات والتشطيبات والديكور. أرسل بياناتك وخبراتك وسنتواصل معك عند توفر فرصة مناسبة.
+ <p class="text-xs sm:text-sm text-white/80 leading-relaxed">
+ نرحب بطلبات المهتمين بالعمل في مجال الأزياء والمبيعات والتسويق. أرسل بياناتك وخبراتك وسنتواصل معك عند توفر فرصة مناسبة.
  </p>
  <div class="pt-2">
- <a href="#apply-form" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-accent-500 hover:bg-accent-600 text-primary-950 text-xs font-black transition-all shadow-md">
+ <a href="#apply-form" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-accent-300 hover:bg-accent-200 text-charcoal-heading text-xs font-black transition-all shadow-md">
  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
  </svg>
@@ -40,8 +40,8 @@
  </div>
 
  <!-- Background Shapes -->
- <div class="absolute -bottom-16 -left-16 w-64 h-64 bg-accent-500/10 rounded-full blur-3xl pointer-events-none"></div>
- <div class="absolute -top-16 -right-16 w-64 h-64 bg-primary-600/30 rounded-full blur-3xl pointer-events-none"></div>
+ <div class="absolute -bottom-16 -start-16 w-64 h-64 bg-accent-300/10 rounded-full blur-3xl pointer-events-none"></div>
+ <div class="absolute -top-16 -end-16 w-64 h-64 bg-primary-600/30 rounded-full blur-3xl pointer-events-none"></div>
  </div>
 
  <!-- Benefits Grid -->
@@ -56,7 +56,7 @@
  <p class="text-[11px] text-charcoal-muted">مرتبات تنافسية مع مكافآت انتظام وإنتاجية شهرية</p>
  </div>
  <div class="bg-white rounded-2xl border border-cream p-5 text-center space-y-2.5 shadow-2xs">
- <div class="w-10 h-10 mx-auto rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center">
+ <div class="w-10 h-10 mx-auto rounded-xl bg-secondary-50 text-secondary-700 flex items-center justify-center">
  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
  </svg>
@@ -65,7 +65,7 @@
  <p class="text-[11px] text-charcoal-muted">عقود رسمية، تأمينات اجتماعية، وبيئة عمل آمنة</p>
  </div>
  <div class="bg-white rounded-2xl border border-cream p-5 text-center space-y-2.5 shadow-2xs">
- <div class="w-10 h-10 mx-auto rounded-xl bg-purple-50 text-purple-700 flex items-center justify-center">
+ <div class="w-10 h-10 mx-auto rounded-xl bg-primary-50 text-primary-700 flex items-center justify-center">
  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
  </svg>
@@ -88,8 +88,8 @@
  <div class="space-y-6">
  <div class="flex items-center justify-between border-b border-gray-200 pb-3">
  <div class="flex items-center gap-2.5">
- <div class="w-8 h-8 rounded-xl bg-primary-50 text-primary-800 flex items-center justify-center font-bold text-sm">
- 
+ <div class="w-8 h-8 rounded-xl bg-primary-50 text-primary-800 flex items-center justify-center shrink-0">
+ <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 13.255A23.931 23.931 0 0112 15c-3.183 0-6.22-.62-9-1.745M16 6V4a2 2 0 00-2-2h-4a2 2 0 00-2 2v2m4 6h.01M5 20h14a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
  </div>
  <div>
  <h2 class="text-lg sm:text-xl font-black text-charcoal-heading">الوظائف المتاحة حالياً</h2>
@@ -130,14 +130,16 @@
  <!-- Application Form Card -->
  <div id="apply-form" class="bg-white rounded-3xl border border-cream shadow-sm p-6 sm:p-10 max-w-3xl mx-auto space-y-8">
  <div class="text-center space-y-2">
- <span class="inline-block p-3 rounded-2xl bg-primary-50 text-primary-800 text-2xl"></span>
+ <div class="inline-flex w-12 h-12 rounded-2xl bg-primary-50 text-primary-700 items-center justify-center mx-auto">
+ <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+ </div>
  <h2 class="text-xl sm:text-2xl font-black text-charcoal-heading">نموذج التقديم للوظائف</h2>
  <p class="text-xs text-charcoal-muted">املأ البيانات بدقة وأرفق سيرتك الذاتية وسيتم مراجعتها من إدارة التوظيف</p>
  </div>
 
  @if(session('success'))
- <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-emerald-800 text-xs flex items-center gap-2">
- <span class="text-base"></span>
+ <div class="bg-secondary-50 border border-secondary-200 rounded-2xl p-4 text-secondary-800 text-xs flex items-center gap-2">
+ <svg class="w-4 h-4 shrink-0 text-secondary-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
  <span>{{ session('success') }}</span>
  </div>
  @endif
@@ -210,7 +212,7 @@
  id="position" 
  value="{{ old('position') }}"
  required
- placeholder="مثال: فني تشطيبات / مندوب مبيعات"
+ placeholder="مثال: منسق أزياء / مسؤول مبيعات"
  class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs text-charcoal focus:border-primary-800 focus:ring-1 focus:ring-primary-800 transition-colors">
  </div>
  </div>
@@ -244,7 +246,7 @@
  onchange="previewCvFileName(this)"
  class="absolute inset-0 w-full h-full opacity-0 cursor-pointer">
  <div class="space-y-2 pointer-events-none">
- <span class="text-3xl block"></span>
+ <svg class="w-8 h-8 mx-auto text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"/></svg>
  <span id="cvFileName" class="text-xs font-bold text-primary-800 block">
  اضغط هنا لاختيار ملف السيرة الذاتية
  </span>
@@ -263,14 +265,14 @@
  <textarea name="message" 
  id="message" 
  rows="3" 
- placeholder="اذكر بإيجاز خبراتك السابقة في مجال العمل أو التشطيبات..."
+ placeholder="اذكر بإيجاز خبراتك السابقة في مجال المبيعات أو الأزياء..."
  class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs text-charcoal focus:border-primary-800 focus:ring-1 focus:ring-primary-800 transition-colors">{{ old('message') }}</textarea>
  </div>
 
  <!-- Submit Button -->
  <button type="submit" 
- class="w-full py-3.5 px-6 rounded-2xl bg-primary-800 hover:bg-primary-900 text-white text-xs font-bold transition-all shadow-sm hover:shadow flex items-center justify-center gap-2 cursor-pointer">
- <span></span>
+ class="w-full py-3.5 px-6 rounded-2xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold transition-all shadow-sm hover:shadow flex items-center justify-center gap-2 cursor-pointer">
+ <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 19l9 2-9-18-9 18 9-2zm0 0v-8"/></svg>
  <span>إرسال طلب التوظيف</span>
  </button>
  </form>

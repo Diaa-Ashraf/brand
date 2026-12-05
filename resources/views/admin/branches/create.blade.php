@@ -127,7 +127,7 @@
                     {{ __('صورة واجهة الفرع') }}
                 </label>
                 <input type="file" name="image" id="image" accept="image/*"
-                       class="w-full text-xs text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-gray-900 file:text-white hover:file:bg-red-600 file:cursor-pointer">
+                       class="w-full text-xs text-gray-600 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-charcoal-heading file:text-white hover:file:bg-primary-600 file:cursor-pointer">
             </div>
 
             <!-- Sort Order -->

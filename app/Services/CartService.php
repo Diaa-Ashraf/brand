@@ -1,9 +1,13 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services;
 
-use App\Models\Product;
 use App\Models\Bundle;
+use App\Models\Lookbook;
+use App\Models\Product;
+use App\Models\ProductVariant;
 use Illuminate\Support\Facades\Session;
 
 class CartService
@@ -15,114 +19,119 @@ class CartService
      */
     public function getItems(): array
     {
-        Session::forget('tawhid_cart');
-
         return Session::get($this->sessionKey, []);
     }
 
     /**
-     * Add a product to cart, including fractional quantities for products sold by a unit of measure.
+     * Add a product (or specific color/size variant) to cart.
      */
     public function addProduct(
-        int $productId, 
-        int $quantity = 1, 
-        ?string $portionType = 'piece', 
-        ?float $customAmount = null, 
-        ?string $notes = null
+        int $productId,
+        int $quantity = 1,
+        ?string $notes = null,
+        ?int $variantId = null
     ): array {
-        $product = Product::active()->find($productId);
+        $product = Product::with('deals')->active()->find($productId);
 
-        if (!$product) {
+        if (! $product) {
             return [
                 'success' => false,
                 'message' => __('المنتج غير متوفر حالياً أو الكمية نفدت.'),
             ];
+        }
+
+        $variant = null;
+        if ($variantId !== null) {
+            $variant = ProductVariant::with(['color:id,name,hex', 'size:id,name'])
+                ->active()
+                ->where('product_id', $product->id)
+                ->find($variantId);
+
+            if (! $variant) {
+                return [
+                    'success' => false,
+                    'message' => __('اللون أو المقاس المختار غير متاح حالياً.'),
+                ];
+            }
+        } else {
+            $activeVariants = ProductVariant::with(['color:id,name,hex', 'size:id,name'])
+                ->active()
+                ->where('product_id', $product->id)
+                ->get();
+
+            if ($activeVariants->count() > 1) {
+                return [
+                    'success' => false,
+                    'message' => __('يرجى اختيار اللون والمقاس المطلوبين أولاً.'),
+                ];
+            }
+
+            if ($activeVariants->count() === 1) {
+                $variant = $activeVariants->first();
+            }
+        }
+
+        if ($variant !== null) {
+            return $this->addVariantToCart($product, $variant, $quantity, $notes);
         }
 
         if ((float) $product->final_price <= 0) {
             return [
                 'success' => false,
-                'message' => __('سعر هذا الصنف يحدد حسب المقاس والكمية. تواصل معنا للاستفسار قبل الطلب.'),
+                'message' => __('سعر هذه القطعة غير متاح حالياً. تواصل معنا للاستفسار قبل الطلب.'),
             ];
         }
 
-        if (!$product->is_available || $product->available_stock < 1) {
+        if (! $product->is_available || $product->available_stock < 1) {
             return [
                 'success' => false,
                 'message' => __('المنتج غير متوفر حالياً أو الكمية نفدت.'),
             ];
         }
 
-        $portionType = $portionType ?: 'piece';
-        $basePrice = (float)$product->final_price;
-        $portionLabel = '';
-        $unitPrice = $basePrice;
-
-        // Fractional quantities are only supported for products explicitly marked as measured goods.
-        if (!$product->is_weighted) {
-            $portionType = 'piece';
-            $customAmount = null;
-        }
-
-        // Calculate the selected quantity and label against the configured unit price.
-        if ($portionType === '125g') {
-            $unitPrice = round($basePrice * 0.125, 2);
-            $portionLabel = 'ثمن الوحدة';
-        } elseif ($portionType === '250g') {
-            $unitPrice = round($basePrice * 0.25, 2);
-            $portionLabel = 'ربع الوحدة';
-        } elseif ($portionType === '500g') {
-            $unitPrice = round($basePrice * 0.5, 2);
-            $portionLabel = 'نصف الوحدة';
-        } elseif ($portionType === '1000g' || $portionType === '1kg') {
-            $unitPrice = $basePrice;
-            $portionLabel = 'وحدة كاملة';
-        } elseif ($portionType === 'custom_price' && $customAmount && $customAmount > 0) {
-            $unitPrice = (float)$customAmount;
-            $approxQuantity = $basePrice > 0 ? round(($customAmount / $basePrice), 2) : 0;
-            $portionLabel = "بمبلغ {$customAmount} ج.م (حوالي {$approxQuantity} وحدة)";
-        } else {
-            $portionType = 'piece';
-            $portionLabel = $product->is_weighted ? 'وحدة كاملة' : 'قطعة / عبوة';
-        }
+        $portionType = 'piece';
+        $portionLabel = 'قطعة';
+        $unitPrice = (float) $product->final_price;
 
         $cart = $this->getItems();
-        
-        // Generate distinct key per portion & notes to allow ordering both 1/4 kg and 1/2 kg of same product
-        $suffix = $portionType !== 'piece' ? '_' . $portionType : '';
-        if ($portionType === 'custom_price') {
-            $suffix .= '_' . (int)$customAmount;
-        }
-        if (!empty($notes)) {
-            $suffix .= '_' . md5(trim($notes));
-        }
 
-        $key = 'product_' . $productId . $suffix;
-        $currentQty = isset($cart[$key]) ? (int)$cart[$key]['quantity'] : 0;
+        $suffix = ! empty($notes) ? '_'.md5(trim($notes)) : '';
+
+        $key = 'product_'.$productId.$suffix;
+        $currentQty = isset($cart[$key]) ? (int) $cart[$key]['quantity'] : 0;
         $newQty = $currentQty + $quantity;
 
-        // Stock checks for regular piece products
-        if ($portionType === 'piece' && $product->available_stock <= 5 && $newQty > 1) {
+        if ($product->available_stock <= 5 && $newQty > 1) {
             return [
                 'success' => false,
                 'message' => __('عذراً، هذا المنتج ذو كمية محدودة في المخزون (5 قطع أو أقل)، الحد الأقصى المسموح به هو قطعة واحدة فقط.'),
             ];
         }
 
+        if ($newQty > $product->available_stock) {
+            return [
+                'success' => false,
+                'message' => __('الكمية المتاحة في المخزون هي :count فقط.', ['count' => $product->available_stock]),
+            ];
+        }
+
         $cart[$key] = [
             'type' => 'product',
             'id' => $product->id,
+            'variant_id' => null,
+            'color_name' => null,
+            'size_name' => null,
+            'variant_sku' => null,
+            'variant_hex' => null,
             'name' => $product->name,
             'price' => $unitPrice,
-            'original_price' => (float)$product->price,
+            'original_price' => (float) $product->price,
             'image' => $product->image_url,
             'quantity' => $newQty,
             'portion_type' => $portionType,
             'portion_label' => $portionLabel,
-            'custom_amount' => $customAmount,
             'notes' => $notes ? trim($notes) : null,
-            'is_weighted' => (bool)$product->is_weighted,
-            'available_stock' => (int)$product->available_stock,
+            'available_stock' => (int) $product->available_stock,
             'is_limited_stock' => $product->available_stock <= 5,
             'total' => $unitPrice * $newQty,
         ];
@@ -137,6 +146,143 @@ class CartService
         ];
     }
 
+    private function addVariantToCart(Product $product, ProductVariant $variant, int $quantity, ?string $notes = null): array
+    {
+        $variant->setRelation('product', $product);
+        $variantStock = (int) $variant->stock_quantity;
+
+        if (! $product->is_available || $variantStock < 1) {
+            return [
+                'success' => false,
+                'message' => __('المقاس أو اللون المختار غير متوفر حالياً بالمخزون.'),
+            ];
+        }
+
+        $unitPrice = (float) $variant->effective_price;
+        if ($unitPrice <= 0) {
+            return [
+                'success' => false,
+                'message' => __('سعر هذا الصنف يحدد عند التواصل. يرجى الاستفسار قبل الطلب.'),
+            ];
+        }
+
+        $colorName = $variant->color?->name;
+        $sizeName = $variant->size?->name;
+        $labelParts = array_filter([$colorName, $sizeName]);
+        $variantLabel = $labelParts !== [] ? implode(' / ', $labelParts) : ($variant->sku ?: 'الأساسي');
+
+        $noteSuffix = ! empty($notes) ? '_'.md5(trim($notes)) : '';
+        $key = 'product_'.$product->id.'_v'.$variant->id.$noteSuffix;
+
+        $cart = $this->getItems();
+        $currentQty = isset($cart[$key]) ? (int) $cart[$key]['quantity'] : 0;
+        $newQty = $currentQty + $quantity;
+
+        if ($variantStock <= 5 && $newQty > 1) {
+            return [
+                'success' => false,
+                'message' => __('عذراً، هذا المقاس/اللون ذو كمية محدودة بالمخزون (5 قطع أو أقل)، الحد الأقصى المسموح به هو قطعة واحدة فقط.'),
+            ];
+        }
+
+        if ($newQty > $variantStock) {
+            return [
+                'success' => false,
+                'message' => __('الكمية المتاحة من هذا المقاس هي :count فقط.', ['count' => $variantStock]),
+            ];
+        }
+
+        $cart[$key] = [
+            'type' => 'product',
+            'id' => $product->id,
+            'variant_id' => $variant->id,
+            'color_name' => $colorName,
+            'size_name' => $sizeName,
+            'variant_sku' => $variant->sku,
+            'variant_hex' => $variant->color?->hex,
+            'name' => $product->name,
+            'price' => $unitPrice,
+            'original_price' => (float) $product->price,
+            'image' => $product->image_url,
+            'quantity' => $newQty,
+            'portion_type' => 'piece',
+            'portion_label' => $variantLabel,
+            'notes' => $notes ? trim($notes) : null,
+            'available_stock' => $variantStock,
+            'is_limited_stock' => $variantStock <= 5,
+            'total' => $unitPrice * $newQty,
+        ];
+
+        Session::put($this->sessionKey, $cart);
+
+        return [
+            'success' => true,
+            'message' => __('تمت إضافة :name (:variant) إلى السلة بنجاح.', ['name' => $product->name, 'variant' => $variantLabel]),
+            'cart_count' => $this->getCount(),
+            'item' => $cart[$key],
+        ];
+    }
+
+    /**
+     * Add all available pieces of a Lookbook with selected or default in-stock variants.
+     *
+     * @param  array<int, int|null>  $variantSelections
+     */
+    public function addLookbook(int $lookbookId, array $variantSelections = []): array
+    {
+        $lookbook = Lookbook::with([
+            'items' => static fn ($q) => $q->orderBy('sort_order')->with([
+                'product' => static fn ($pq) => $pq->active()->with(['deals', 'variants' => static fn ($vq) => $vq->active()]),
+            ]),
+        ])->active()->find($lookbookId);
+
+        if (! $lookbook || $lookbook->items->isEmpty()) {
+            return [
+                'success' => false,
+                'message' => __('الإطلالة المطلوبة غير متوفرة حالياً.'),
+            ];
+        }
+
+        $addedCount = 0;
+        $skippedNames = [];
+
+        foreach ($lookbook->items as $lookItem) {
+            $product = $lookItem->product;
+            if (! $product) {
+                continue;
+            }
+
+            $requestedVariantId = isset($variantSelections[$product->id]) ? (int) $variantSelections[$product->id] : null;
+            if (! $requestedVariantId && $product->variants->isNotEmpty()) {
+                $firstInStock = $product->variants->first(static fn ($v): bool => (int) $v->stock_quantity > 0);
+                $requestedVariantId = $firstInStock?->id;
+            }
+
+            $res = $this->addProduct($product->id, 1, null, $requestedVariantId ?: null);
+            if ($res['success']) {
+                $addedCount++;
+            } else {
+                $skippedNames[] = $product->name;
+            }
+        }
+
+        if ($addedCount === 0) {
+            return [
+                'success' => false,
+                'message' => __('عذراً، قطع هذه الإطلالة غير متوفرة بالمخزون حالياً.'),
+            ];
+        }
+
+        return [
+            'success' => true,
+            'message' => $skippedNames === []
+                ? __('تمت إضافة الإطلالة بالكامل (:count قطع) إلى السلة بنجاح.', ['count' => $addedCount])
+                : __('تمت إضافة :count قطع إلى السلة وتخطي القطع غير المتوفرة.', ['count' => $addedCount]),
+            'added_count' => $addedCount,
+            'cart_count' => $this->getCount(),
+        ];
+    }
+
     /**
      * Add bundle offer to cart
      */
@@ -144,7 +290,7 @@ class CartService
     {
         $bundle = Bundle::with('products')->active()->find($bundleId);
 
-        if (!$bundle || !$bundle->is_valid) {
+        if (! $bundle || ! $bundle->is_valid) {
             return [
                 'success' => false,
                 'message' => __('هذا العرض المجمع غير متاح حالياً.'),
@@ -162,19 +308,19 @@ class CartService
         }
 
         $cart = $this->getItems();
-        $key = 'bundle_' . $bundle->id;
-        $currentQty = isset($cart[$key]) ? (int)$cart[$key]['quantity'] : 0;
+        $key = 'bundle_'.$bundle->id;
+        $currentQty = isset($cart[$key]) ? (int) $cart[$key]['quantity'] : 0;
         $newQty = $currentQty + 1;
 
         $cart[$key] = [
             'type' => 'bundle',
             'id' => $bundle->id,
             'name' => $bundle->name,
-            'price' => (float)$bundle->bundle_price,
-            'original_price' => (float)$bundle->original_total,
+            'price' => (float) $bundle->bundle_price,
+            'original_price' => (float) $bundle->original_total,
             'image' => $bundle->image_url ?? $bundle->products->first()?->image_url,
             'quantity' => $newQty,
-            'total' => (float)$bundle->bundle_price * $newQty,
+            'total' => (float) $bundle->bundle_price * $newQty,
             'products' => $bundle->products->map(fn ($p) => [
                 'id' => $p->id,
                 'name' => $p->name,
@@ -200,7 +346,7 @@ class CartService
     {
         $cart = $this->getItems();
 
-        if (!isset($cart[$itemKey])) {
+        if (! isset($cart[$itemKey])) {
             return [
                 'success' => false,
                 'message' => __('العنصر غير موجود في السلة.'),
@@ -211,29 +357,55 @@ class CartService
             return $this->removeItem($itemKey);
         }
 
-        // Check stock if product
+        // Check stock if product (or variant)
         if (($cart[$itemKey]['type'] ?? 'product') === 'product') {
-            $product = Product::find($cart[$itemKey]['id']);
-            if ($product) {
-                // If product stock is 5 or less, maximum allowed quantity is 1
-                if ($product->available_stock <= 5 && $quantity > 1) {
+            $variantId = isset($cart[$itemKey]['variant_id']) ? (int) $cart[$itemKey]['variant_id'] : null;
+
+            if ($variantId) {
+                $variant = ProductVariant::active()->find($variantId);
+                if (! $variant) {
                     return [
                         'success' => false,
-                        'message' => __('عذراً، هذا المنتج ذو كمية محدودة في المخزون (5 قطع أو أقل)، الحد الأقصى المسموح به هو قطعة واحدة فقط.'),
+                        'message' => __('المقاس أو اللون المختار لم يعد متاحاً.'),
                     ];
                 }
 
-                if ($quantity > $product->available_stock) {
+                $variantStock = (int) $variant->stock_quantity;
+                if ($variantStock <= 5 && $quantity > 1) {
                     return [
                         'success' => false,
-                        'message' => __('الكمية المتاحة في المخزون هي :count فقط', ['count' => $product->available_stock]),
+                        'message' => __('عذراً، هذا المقاس/اللون ذو كمية محدودة بالمخزون (5 قطع أو أقل)، الحد الأقصى المسموح به هو قطعة واحدة فقط.'),
                     ];
+                }
+
+                if ($quantity > $variantStock) {
+                    return [
+                        'success' => false,
+                        'message' => __('الكمية المتاحة من هذا المقاس هي :count فقط', ['count' => $variantStock]),
+                    ];
+                }
+            } else {
+                $product = Product::find($cart[$itemKey]['id']);
+                if ($product) {
+                    if ($product->available_stock <= 5 && $quantity > 1) {
+                        return [
+                            'success' => false,
+                            'message' => __('عذراً، هذا المنتج ذو كمية محدودة في المخزون (5 قطع أو أقل)، الحد الأقصى المسموح به هو قطعة واحدة فقط.'),
+                        ];
+                    }
+
+                    if ($quantity > $product->available_stock) {
+                        return [
+                            'success' => false,
+                            'message' => __('الكمية المتاحة في المخزون هي :count فقط', ['count' => $product->available_stock]),
+                        ];
+                    }
                 }
             }
         }
 
         $cart[$itemKey]['quantity'] = $quantity;
-        $cart[$itemKey]['total'] = (float)$cart[$itemKey]['price'] * $quantity;
+        $cart[$itemKey]['total'] = (float) $cart[$itemKey]['price'] * $quantity;
 
         Session::put($this->sessionKey, $cart);
 
@@ -250,26 +422,58 @@ class CartService
     public function getDetailedItems(): array
     {
         $items = $this->getItems();
-        $productIds = collect($items)->where('type', 'product')->pluck('id')->filter()->unique();
-        $products = Product::whereIn('id', $productIds)->get()->keyBy('id');
+        if ($items === []) {
+            return [];
+        }
+
+        $productOnlyIds = collect($items)
+            ->where('type', 'product')
+            ->filter(static fn (array $row): bool => empty($row['variant_id']))
+            ->pluck('id')
+            ->filter()
+            ->unique();
+
+        $variantRows = collect($items)->where('type', 'product')->filter(static fn (array $row): bool => ! empty($row['variant_id']));
+        $variantIds = $variantRows->pluck('variant_id')->filter()->unique();
+        $needsVariantRelations = $variantRows->contains(static fn (array $row): bool => ! array_key_exists('color_name', $row) && ! array_key_exists('size_name', $row));
+
+        $products = $productOnlyIds->isNotEmpty()
+            ? Product::select(['id', 'stock_quantity', 'quantity', 'is_available'])->whereIn('id', $productOnlyIds)->get()->keyBy('id')
+            : collect();
+
+        $variants = collect();
+        if ($variantIds->isNotEmpty()) {
+            $variantQuery = ProductVariant::select(['id', 'product_id', 'color_id', 'size_id', 'sku', 'stock_quantity', 'is_active'])
+                ->whereIn('id', $variantIds);
+            if ($needsVariantRelations) {
+                $variantQuery->with(['color:id,name,hex', 'size:id,name']);
+            }
+            $variants = $variantQuery->get()->keyBy('id');
+        }
 
         $formattedItems = [];
         $cartModified = false;
 
         foreach ($items as $key => $item) {
-            $priceUsd = (float)$item['price'];
+            $priceUsd = (float) $item['price'];
             $stock = 999;
             $isProduct = ($item['type'] ?? 'product') === 'product';
+            $variantId = isset($item['variant_id']) && $item['variant_id'] ? (int) $item['variant_id'] : null;
+            $variant = $variantId ? $variants->get($variantId) : null;
 
             if ($isProduct) {
-                $prod = $products->get($item['id']);
-                $stock = $prod ? (int)$prod->available_stock : (int)($item['available_stock'] ?? 999);
+                if ($variantId !== null) {
+                    $stock = ($variant && $variant->is_active) ? (int) $variant->stock_quantity : 0;
+                } else {
+                    $prod = $products->get($item['id']);
+                    $stock = $prod ? (int) $prod->available_stock : (int) ($item['available_stock'] ?? 999);
+                }
             }
 
             $isLimitedStock = $isProduct && ($stock <= 5);
 
             // Safeguard: If product has limited stock and session quantity is > 1, enforce 1
-            $quantity = (int)$item['quantity'];
+            $quantity = (int) $item['quantity'];
             if ($isLimitedStock && $quantity > 1) {
                 $quantity = 1;
                 $items[$key]['quantity'] = 1;
@@ -282,20 +486,24 @@ class CartService
             $formattedItems[] = [
                 'key' => $key,
                 'id' => $item['id'],
+                'variant_id' => $variantId,
+                'color_name' => $item['color_name'] ?? ($variant && $variant->relationLoaded('color') ? $variant->color?->name : null),
+                'size_name' => $item['size_name'] ?? ($variant && $variant->relationLoaded('size') ? $variant->size?->name : null),
+                'variant_sku' => $item['variant_sku'] ?? $variant?->sku,
+                'variant_hex' => $item['variant_hex'] ?? ($variant && $variant->relationLoaded('color') ? $variant->color?->hex : null),
                 'type' => $item['type'] ?? 'product',
                 'name' => $item['name'] ?? '',
                 'image' => $item['image'] ?? null,
                 'quantity' => $quantity,
                 'portion_type' => $item['portion_type'] ?? 'piece',
                 'portion_label' => $item['portion_label'] ?? null,
-                'custom_amount' => $item['custom_amount'] ?? null,
                 'notes' => $item['notes'] ?? null,
                 'available_stock' => $stock,
                 'is_limited_stock' => $isLimitedStock,
                 'price_usd' => $priceUsd,
-                'formatted_price_usd' => number_format($priceUsd, 2) . ' ج.م',
+                'formatted_price_usd' => format_currency($priceUsd),
                 'total_usd' => $totalUsd,
-                'formatted_total_usd' => number_format($totalUsd, 2) . ' ج.م',
+                'formatted_total_usd' => format_currency($totalUsd),
             ];
         }
 
@@ -342,8 +550,9 @@ class CartService
     {
         $count = 0;
         foreach ($this->getItems() as $item) {
-            $count += (int)($item['quantity'] ?? 0);
+            $count += (int) ($item['quantity'] ?? 0);
         }
+
         return $count;
     }
 
@@ -382,9 +591,23 @@ class CartService
      */
     public function getAppliedCoupon(): ?array
     {
-        Session::forget('tawhid_coupon');
-
         return Session::get($this->couponSessionKey, null);
+    }
+
+    /**
+     * Ensure a requested product is present in cart before validating a product-specific coupon.
+     */
+    public function ensureProductInCartForCoupon(int $productId): void
+    {
+        foreach ($this->getItems() as $item) {
+            if (($item['type'] ?? 'product') === 'product' && (int) ($item['id'] ?? 0) === $productId) {
+                return;
+            }
+        }
+
+        if (Product::active()->whereKey($productId)->exists()) {
+            $this->addProduct($productId, 1);
+        }
     }
 
     /**
@@ -402,7 +625,7 @@ class CartService
     {
         $subtotal = 0.0;
         foreach ($this->getItems() as $item) {
-            $subtotal += (float)($item['total'] ?? 0);
+            $subtotal += (float) ($item['total'] ?? 0);
         }
 
         $couponData = $this->getAppliedCoupon();
@@ -415,7 +638,7 @@ class CartService
             $couponService = app(CouponService::class);
             $validation = $couponService->validateCoupon($couponCode, $subtotal, auth()->id(), null, $this->getItems());
             if ($validation['valid']) {
-                $discountAmount = (float)$validation['discount'];
+                $discountAmount = (float) $validation['discount'];
             } else {
                 $this->removeCoupon();
                 $couponCode = null;
@@ -433,7 +656,7 @@ class CartService
             'subtotal' => $subtotal,
             'discount_amount' => $discountAmount,
             'coupon_code' => $couponCode,
-            'has_coupon' => !empty($couponCode),
+            'has_coupon' => ! empty($couponCode),
             'discounted_subtotal' => $discountedSubtotal,
             'tax_rate' => $taxRate,
             'tax_amount' => $taxAmount,

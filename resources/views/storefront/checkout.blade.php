@@ -1,7 +1,7 @@
 {{-- resources/views/storefront/checkout.blade.php --}}
 @extends('layouts.storefront')
 
-@section('title', 'إتمام الطلب | مؤسسة حورس')
+@section('title', 'إتمام الطلب | ' . settings('site_name', 'حورس للأزياء'))
 
 @section('content')
 <div class="py-6 sm:py-10 bg-canvas-base min-h-screen"
@@ -143,7 +143,7 @@
         <div class="pb-3 border-b border-cream flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
                 <h1 class="text-xl sm:text-2xl md:text-3xl font-black text-charcoal-heading">إتمام الطلب والدفع</h1>
-                <p class="text-xs sm:text-sm text-charcoal-muted mt-1">مؤسسة حورس للتوريدات والتشطيبات</p>
+                <p class="text-xs sm:text-sm text-charcoal-muted mt-1">{{ settings('site_name', 'حورس للأزياء') }}</p>
             </div>
             <div class="flex items-center gap-2 text-xs font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-3 py-1.5 rounded-xl self-start sm:self-auto">
                 <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
@@ -198,7 +198,7 @@
                                    placeholder="01012345678 أو الرقم الدولي مع الكود"
                                    dir="ltr"
                                    required
-                                   class="w-full bg-canvas-base border border-cream focus:border-[#073F40] focus:ring-2 focus:ring-[#073F40]/20 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-charcoal text-right outline-none transition-all font-mono">
+                                   class="w-full bg-canvas-base border border-cream focus:border-primary-600 focus:ring-2 focus:ring-primary-600/20 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-charcoal text-end outline-none transition-all font-mono">
                             <span class="text-[10px] text-charcoal-muted mt-1 block">يقبل أرقام المحمول المصرية والأرقام الدولية مع كود الدولة</span>
                         </div>
                     </div>
@@ -237,15 +237,15 @@
                                         {{ $branch->name }}
                                     </span>
                                     <span class="text-[10px] text-charcoal-muted block leading-relaxed mt-0.5 line-clamp-2">
-                                        📍 {{ $branch->address }}
+                                        {{ $branch->address }}
                                     </span>
                                 </div>
                             </div>
 
                             <div class="pt-2 border-t border-cream/70 flex items-center justify-between text-[10px]">
-                                <span class="text-charcoal font-bold" dir="ltr">📞 {{ $branch->phone ?: '01234567890' }}</span>
-                                <span class="font-black" :class="selectedBranch == {{ $branch->id }} ? 'text-red-700' : 'text-emerald-700'">
-                                    <span x-show="selectedBranch == {{ $branch->id }}">✓ المختار</span>
+                                <span class="text-charcoal font-bold" dir="ltr">{{ $branch->phone ?: '01234567890' }}</span>
+                                <span class="font-black" :class="selectedBranch == {{ $branch->id }} ? 'text-primary-700' : 'text-emerald-700'">
+                                    <span x-show="selectedBranch == {{ $branch->id }}">المختار</span>
                                     <span x-show="selectedBranch != {{ $branch->id }}">متاح</span>
                                 </span>
                             </div>
@@ -257,7 +257,7 @@
                 <!-- 3. Delivery Method & Address Card -->
                 <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-cream shadow-xs space-y-4">
                     <div class="flex items-center gap-2.5 border-b border-cream pb-3">
-                        <span class="w-7 h-7 rounded-xl bg-[#073F40]/10 text-[#073F40] text-xs font-black flex items-center justify-center border border-[#073F40]/20 shrink-0">3</span>
+                        <span class="w-7 h-7 rounded-xl bg-primary-50 text-primary-700 text-xs font-black flex items-center justify-center border border-primary-200 shrink-0">3</span>
                         <div>
                             <h2 class="font-black text-sm sm:text-base text-charcoal-heading">طريقة الاستلام وعنوان التوصيل</h2>
                             <p class="text-[11px] text-charcoal-muted">اختر توصيل لباب البيت أو الاستلام بنفسك من الفرع</p>
@@ -268,30 +268,30 @@
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
                         <label class="relative flex items-center gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition-all select-none"
                                :class="deliveryType === 'delivery'
-                                    ? 'border-[#073F40] bg-[#073F40]/5 shadow-sm ring-2 ring-[#073F40]/20'
+                                    ? 'border-primary-600 bg-primary-50 shadow-sm ring-2 ring-primary-600/20'
                                     : 'border-cream hover:border-gray-300 bg-white'">
                             <input type="radio"
                                    name="delivery_type"
                                    value="delivery"
                                    x-model="deliveryType"
-                                   class="text-[#073F40] focus:ring-[#073F40]">
+                                   class="text-primary-600 focus:ring-primary-600">
                             <div class="flex-1">
-                                <span class="font-black text-xs sm:text-sm text-charcoal-heading block">🛵 توصيل سريع للمنزل</span>
+                                <span class="font-black text-xs sm:text-sm text-charcoal-heading block">توصيل سريع للمنزل</span>
                                 <span class="text-[10px] text-charcoal-muted block mt-0.5">يرجى التواصل لتأكيد توفر التوصيل لمنطقتك</span>
                             </div>
                         </label>
 
                         <label class="relative flex items-center gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition-all select-none"
                                :class="deliveryType === 'pickup'
-                                    ? 'border-[#073F40] bg-[#073F40]/5 shadow-sm ring-2 ring-[#073F40]/20'
+                                    ? 'border-primary-600 bg-primary-50 shadow-sm ring-2 ring-primary-600/20'
                                     : 'border-cream hover:border-gray-300 bg-white'">
                             <input type="radio"
                                    name="delivery_type"
                                    value="pickup"
                                    x-model="deliveryType"
-                                   class="text-[#073F40] focus:ring-[#073F40]">
+                                   class="text-primary-600 focus:ring-primary-600">
                             <div class="flex-1">
-                                <span class="font-black text-xs sm:text-sm text-charcoal-heading block">🏪 استلام من الفرع المختار</span>
+                                <span class="font-black text-xs sm:text-sm text-charcoal-heading block">استلام من الفرع المختار</span>
                                 <span class="text-[10px] text-emerald-700 font-bold block mt-0.5">تجهيز فوري ومجاناً (0 ج.م رسوم)</span>
                             </div>
                         </label>
@@ -326,7 +326,9 @@
                     <!-- Pickup Notice (Visible when deliveryType === 'pickup') -->
                     <div x-show="deliveryType === 'pickup'" x-cloak x-transition class="p-3 bg-emerald-50/70 border border-emerald-200 rounded-xl text-xs space-y-1">
                         <div class="font-black text-emerald-800 flex items-center gap-1.5">
-                            <span>✓</span>
+                            <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/>
+                            </svg>
                             <span>سيتم تجهيز طلبك في <strong x-text="branchesData[selectedBranch]?.name || 'الفرع المختار'"></strong> للاستلام فور وصولك.</span>
                         </div>
                         <p class="text-[11px] text-emerald-700" x-text="'عنوان الفرع: ' + (branchesData[selectedBranch]?.address || '')"></p>
@@ -336,7 +338,7 @@
                 <!-- 4. Payment Method Card -->
                 <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-cream shadow-xs space-y-4">
                     <div class="flex items-center gap-2.5 border-b border-cream pb-3">
-                        <span class="w-7 h-7 rounded-full bg-[#073F40]/10 text-[#073F40] text-xs font-black flex items-center justify-center border border-[#073F40]/20 shrink-0">4</span>
+                        <span class="w-7 h-7 rounded-full bg-primary-50 text-primary-700 text-xs font-black flex items-center justify-center border border-primary-200 shrink-0">4</span>
                         <div>
                             <h2 class="font-black text-sm sm:text-base text-charcoal-heading">طريقة الدفع</h2>
                             <p class="text-[11px] text-charcoal-muted">اختر الدفع عند الاستلام أو إنستاباي أو فودافون كاش أو تأكيد واتساب</p>
@@ -348,15 +350,15 @@
                         @if($paymentMethods['enable_cod'])
                         <label class="relative flex items-center gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition-all select-none"
                                :class="paymentMethod === 'cash'
-                                    ? 'border-[#073F40] bg-[#073F40]/5 shadow-sm ring-2 ring-[#073F40]/20'
+                                    ? 'border-primary-600 bg-primary-50 shadow-sm ring-2 ring-primary-600/20'
                                     : 'border-cream hover:border-gray-300 bg-white'">
                             <input type="radio"
                                    name="payment_method"
                                    value="cash"
                                    x-model="paymentMethod"
-                                   class="text-[#073F40] focus:ring-[#073F40]">
+                                   class="text-primary-600 focus:ring-primary-600">
                             <div class="flex-1">
-                                <span class="font-black text-xs sm:text-sm text-charcoal-heading block">💵 الدفع عند الاستلام</span>
+                                <span class="font-black text-xs sm:text-sm text-charcoal-heading block">الدفع عند الاستلام</span>
                                 <span class="text-[10px] text-charcoal-muted block mt-0.5"
                                       x-text="deliveryType === 'pickup' ? 'تدفع في المعرض عند الاستلام' : 'تدفع للمندوب عند باب البيت'"></span>
                             </div>
@@ -366,16 +368,16 @@
                         @if($paymentMethods['enable_instapay'])
                         <label class="relative flex items-center gap-3 p-3.5 rounded-2xl border-2 cursor-pointer transition-all select-none"
                                :class="paymentMethod === 'instapay'
-                                    ? 'border-[#C8A635] bg-[#C8A635]/10 shadow-sm ring-2 ring-[#C8A635]/30'
+                                    ? 'border-accent-400 bg-accent-50 shadow-sm ring-2 ring-accent-300/40'
                                     : 'border-cream hover:border-gray-300 bg-white'">
                             <input type="radio"
                                    name="payment_method"
                                    value="instapay"
                                    x-model="paymentMethod"
-                                   class="text-[#C8A635] focus:ring-[#C8A635]">
+                                   class="text-accent-500 focus:ring-accent-400">
                             <div class="flex-1">
-                                <span class="font-black text-xs sm:text-sm text-charcoal-heading block">📱 إنستاباي (InstaPay)</span>
-                                <span class="text-[10px] text-charcoal-muted block mt-0.5">تحويل لحظي مباشر لحساب المؤسسة</span>
+                                <span class="font-black text-xs sm:text-sm text-charcoal-heading block">إنستاباي (InstaPay)</span>
+                                <span class="text-[10px] text-charcoal-muted block mt-0.5">تحويل لحظي مباشر لحساب المتجر</span>
                             </div>
                         </label>
                         @endif
@@ -385,7 +387,7 @@
                                :class="paymentMethod === 'vodafone_cash' ? 'border-[#E60000] bg-red-50/70 shadow-sm ring-2 ring-red-500/20' : 'border-cream hover:border-red-300 bg-white'">
                             <input type="radio" name="payment_method" value="vodafone_cash" x-model="paymentMethod" class="text-red-600 focus:ring-red-500">
                             <div class="flex-1">
-                                <span class="font-black text-xs sm:text-sm text-charcoal-heading block">📲 فودافون كاش</span>
+                                <span class="font-black text-xs sm:text-sm text-charcoal-heading block">فودافون كاش</span>
                                 <span class="text-[10px] text-charcoal-muted block mt-0.5">تحويل لمحفظة كاش وإرفاق الإيصال</span>
                             </div>
                         </label>
@@ -476,7 +478,7 @@
                                    id="payment_proof_image"
                                    name="payment_proof_image"
                                    accept="image/*"
-                                   class="w-full bg-canvas-base border border-cream rounded-xl p-2.5 text-xs text-charcoal file:ml-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#073F40] file:text-white hover:file:bg-[#0B5759] cursor-pointer">
+                                   class="w-full bg-canvas-base border border-cream rounded-xl p-2.5 text-xs text-charcoal file:ms-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-primary-600 file:text-white hover:file:bg-primary-700 cursor-pointer">
                             <span class="text-[10px] text-charcoal-muted mt-1 block">ارفع لقطة شاشة لعملية التحويل الناجحة لتأكيد فوري للطلب.</span>
                         </div>
 
@@ -486,14 +488,14 @@
                                 <span x-text="paymentMethod === 'vodafone_cash' ? 'رقم المحفظة / الهاتف المحوّل منه (فودافون كاش):' : 'رقم الهاتف أو الحساب المحوّل منه (إنستاباي):'">
                                     الرقم المحوّل منه:
                                 </span>
-                                <span class="text-[#073F40] text-[11px] font-bold">(لتأكيد ومطابقة الإيداع)</span>
+                                <span class="text-primary-700 text-[11px] font-bold">(لتأكيد ومطابقة الإيداع)</span>
                             </label>
                             <input type="text"
                                    id="instapay_reference"
                                    name="instapay_reference"
                                    value="{{ old('instapay_reference') }}"
                                    :placeholder="paymentMethod === 'vodafone_cash' ? 'مثال: 01012345678 (الرقم اللي حولت منه)' : 'مثال: 01012345678 أو username@instapay'"
-                                   class="w-full bg-canvas-base border border-cream focus:border-[#073F40] focus:ring-2 focus:ring-[#073F40]/20 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-charcoal outline-none transition-all font-mono">
+                                   class="w-full bg-canvas-base border border-cream focus:border-primary-600 focus:ring-2 focus:ring-primary-600/20 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm text-charcoal outline-none transition-all font-mono">
                             <span class="text-[10px] text-gray-500 mt-1 block">اكتب رقم الهاتف أو الحساب الذي قمت بالتحويل منه لنقوم بمطابقته فورياً والبدء في تجهيز طلبك.</span>
                         </div>
 
@@ -536,15 +538,19 @@
                                     @if($item['image'])
                                         <img src="{{ $item['image'] }}" alt="{{ $item['name'] }}" class="w-full h-full object-contain">
                                     @else
-                                        <span class="text-lg">🛍️</span>
+                                        <svg class="w-5 h-5 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                                     @endif
                                 </div>
                                 <div class="min-w-0 space-y-0.5">
                                     <div class="font-black text-charcoal-heading truncate">{{ $item['name'] }}</div>
-                                    @if(!empty($item['portion_label']))
-                                        <div class="text-[10px] text-orange-800 font-bold">{{ $item['portion_label'] }}</div>
+                                    @if(!empty($item['color_name']) || !empty($item['size_name']))
+                                        <div class="text-[10px] text-primary-700 font-bold">
+                                            {{ implode(' / ', array_filter([$item['color_name'] ?? null, !empty($item['size_name']) ? 'مقاس ' . $item['size_name'] : null])) }}
+                                        </div>
+                                    @elseif(!empty($item['portion_label']))
+                                        <div class="text-[10px] text-primary-700 font-bold">{{ $item['portion_label'] }}</div>
                                     @endif
-                                    <div class="text-[10px] text-charcoal-muted">الكمية: <strong class="text-charcoal">{{ $item['quantity'] }}</strong></div>
+                                    <div class="text-[10px] text-charcoal-muted">الكمية: <strong class="text-charcoal tabular-nums">{{ $item['quantity'] }}</strong></div>
                                 </div>
                             </div>
                             <div class="font-black text-red-600 text-xs sm:text-sm tabular-nums shrink-0">
@@ -558,7 +564,7 @@
                     <div class="pt-3 border-t border-cream space-y-3">
                         <div class="flex items-center justify-between">
                             <span class="text-xs font-bold text-charcoal-heading flex items-center gap-1.5">
-                                <span>🏷️</span>
+                                <svg class="w-4 h-4 text-primary-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A2 2 0 013 12V7a4 4 0 014-4z"/></svg>
                                 <span>كوبون أو كود خصم</span>
                             </span>
                             <span class="text-[10px] text-accent-700 bg-accent-50 px-2 py-0.5 rounded-full font-bold">توفير فوري</span>
@@ -567,7 +573,9 @@
                         <!-- If Coupon Applied -->
                         <div x-show="couponCode && discountAmount > 0" class="flex items-center justify-between p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
                             <div class="flex items-center gap-2">
-                                <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-black">✓</span>
+                                <span class="w-5 h-5 rounded-full bg-emerald-100 text-emerald-800 flex items-center justify-center text-xs font-black">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                </span>
                                 <div>
                                     <div class="text-xs font-black text-emerald-900 flex items-center gap-1">
                                         <span>كود:</span>
@@ -583,7 +591,7 @@
                                     :disabled="couponLoading"
                                     class="text-xs text-red-600 hover:text-red-800 font-bold p-1 cursor-pointer"
                                     title="إلغاء الخصم">
-                                ✕ إلغاء
+                                إلغاء
                             </button>
                         </div>
 
@@ -598,7 +606,7 @@
                                 <button type="button" 
                                         @click="applyCoupon()"
                                         :disabled="couponLoading"
-                                        class="px-4 py-2 bg-[#073F40] hover:bg-[#0B5759] text-white text-xs font-black rounded-xl transition-all disabled:opacity-50 cursor-pointer shrink-0">
+                                        class="px-4 py-2 bg-primary-600 hover:bg-primary-700 text-white text-xs font-black rounded-xl transition-all disabled:opacity-50 cursor-pointer shrink-0">
                                     <span x-show="!couponLoading">تطبيق</span>
                                     <span x-show="couponLoading">...</span>
                                 </button>
@@ -613,7 +621,7 @@
                                                     @click="applyCoupon('{{ $av->code }}')"
                                                     :disabled="couponLoading"
                                                     class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-xs text-amber-900 transition-all cursor-pointer">
-                                                <span class="font-mono font-black text-[10px] text-[#073F40]">{{ $av->code }}</span>
+                                                <span class="font-mono font-black text-[10px] text-primary-700">{{ $av->code }}</span>
                                                 <span class="text-[10px] text-amber-700">({{ $av->formatted_discount }})</span>
                                             </button>
                                         @endforeach
@@ -658,12 +666,12 @@
                     <div class="pt-2">
                         <button type="submit"
                                 :disabled="submitting"
-                                class="w-full py-3.5 px-4 rounded-full bg-[#C8A635] hover:bg-[#B38F24] active:scale-[0.98] text-[#073F40] font-black text-sm text-center shadow-md border border-[#B38F24] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
-                            <svg x-show="submitting" x-cloak class="w-5 h-5 animate-spin text-[#073F40]" fill="none" viewBox="0 0 24 24">
+                                class="w-full py-3.5 px-4 rounded-full bg-accent-300 hover:bg-accent-400 active:scale-[0.98] text-charcoal-heading font-black text-sm text-center shadow-md border border-accent-400 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed">
+                            <svg x-show="submitting" x-cloak class="w-5 h-5 animate-spin text-charcoal-heading" fill="none" viewBox="0 0 24 24">
                                 <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
                                 <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
                             </svg>
-                            <span x-text="submitting ? 'جاري تأكيد وتسجيل طلبك...' : 'تأكيد وحفظ الطلب الآن 🛍️'">تأكيد وحفظ الطلب الآن 🛍️</span>
+                            <span x-text="submitting ? 'جاري تأكيد وتسجيل طلبك...' : 'تأكيد وحفظ الطلب الآن'">تأكيد وحفظ الطلب الآن</span>
                         </button>
                     </div>
 

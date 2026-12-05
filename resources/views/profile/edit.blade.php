@@ -1,6 +1,6 @@
 @extends('layouts.site')
 
-@section('title', __('حسابي ولوحة التحكم الشخصية - ') . settings('site_name', 'مؤسسة حورس للتوريدات والتشطيبات'))
+@section('title', __('حسابي ولوحة التحكم الشخصية - ') . settings('site_name', 'حورس للأزياء'))
 
 @section('content')
 <div class="bg-[#FAF8F5] min-h-[85vh] py-4 sm:py-8 md:py-12 text-[#18181B]" x-data="{ 
@@ -349,9 +349,9 @@
  @php
  $statusBadges = [
  'pending' => ['bg' => 'bg-amber-50', 'text' => 'text-amber-700', 'border' => 'border-amber-200', 'label' => 'قيد الانتظار', 'icon' => '⏳'],
- 'confirmed' => ['bg' => 'bg-blue-50', 'text' => 'text-blue-700', 'border' => 'border-blue-200', 'label' => 'تم التأكيد', 'icon' => ''],
- 'processing' => ['bg' => 'bg-purple-50', 'text' => 'text-purple-700', 'border' => 'border-purple-200', 'label' => 'قيد التجهيز', 'icon' => ''],
- 'shipped' => ['bg' => 'bg-indigo-50', 'text' => 'text-indigo-700', 'border' => 'border-indigo-200', 'label' => 'تم الشحن', 'icon' => ''],
+ 'confirmed' => ['bg' => 'bg-secondary-50', 'text' => 'text-secondary-700', 'border' => 'border-secondary-200', 'label' => 'تم التأكيد', 'icon' => ''],
+ 'processing' => ['bg' => 'bg-accent-50', 'text' => 'text-charcoal-800', 'border' => 'border-accent-200', 'label' => 'قيد التجهيز', 'icon' => ''],
+ 'shipped' => ['bg' => 'bg-accent-100', 'text' => 'text-charcoal-heading', 'border' => 'border-accent-300', 'label' => 'تم الشحن', 'icon' => ''],
  'delivered' => ['bg' => 'bg-emerald-50', 'text' => 'text-emerald-700', 'border' => 'border-emerald-200', 'label' => 'تم التوصيل بنجاح', 'icon' => ''],
  'cancelled' => ['bg' => 'bg-rose-50', 'text' => 'text-rose-700', 'border' => 'border-rose-200', 'label' => 'ملغي', 'icon' => ''],
  ];

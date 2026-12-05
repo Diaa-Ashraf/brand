@@ -4,15 +4,15 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>تسجيل الدخول | مؤسسة حورس للتوريدات والتشطيبات</title>
-    <meta name="description" content="تسجيل الدخول إلى لوحة تحكم مؤسسة حورس للتوريدات والتشطيبات.">
+    <title>تسجيل الدخول | {{ settings('site_name', 'حورس للأزياء') }}</title>
+    <meta name="description" content="تسجيل الدخول إلى متجر ولوحة تحكم حورس للأزياء.">
 
     <!-- Open Graph / Facebook / WhatsApp -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ar_EG" />
-    <meta property="og:site_name" content="مؤسسة حورس للتوريدات والتشطيبات" />
+    <meta property="og:site_name" content="{{ settings('site_name', 'حورس للأزياء') }}" />
     <meta property="og:url" content="{{ url()->current() }}" />
-    <meta property="og:title" content="تسجيل الدخول | مؤسسة حورس للتوريدات والتشطيبات" />
+    <meta property="og:title" content="تسجيل الدخول | {{ settings('site_name', 'حورس للأزياء') }}" />
     <meta property="og:description" content="بوابة الدخول إلى لوحة تحكم مؤسسة حورس." />
     <meta property="og:image" content="{{ asset('assets/site/img/horus-cover.svg') }}" />
 
@@ -229,19 +229,19 @@
 
             {{-- Bottom Footer --}}
             <div class="text-center text-[11px] text-gray-400 mt-4 font-medium">
-                &copy; {{ date('Y') }} مؤسسة حورس للتوريدات والتشطيبات. جميع الحقوق محفوظة.
+                &copy; {{ date('Y') }} {{ settings('site_name', 'حورس للأزياء') }}. جميع الحقوق محفوظة.
             </div>
         </div>
 
         {{-- Left / Showcase Side --}}
         <div class="split-image-col">
             <div class="relative z-10 max-w-lg p-8 sm:p-10 rounded-3xl bg-black/40 backdrop-blur-md border border-white/20 text-white shadow-2xl space-y-4 text-right" dir="rtl">
-                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-amber-400 text-gray-950 text-xs font-black">
-                    <span>دهانات SCIB • خامات التشطيب • الديكور</span>
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-accent-300 text-charcoal-heading text-xs font-black">
+                    <span>رجالي • حريمي • أطفال</span>
                 </div>
 
                 <h2 class="text-2xl sm:text-3xl font-black leading-snug">
-                    مؤسسة حورس للتوريدات والتشطيبات
+                    {{ settings('site_name', 'حورس للأزياء') }}
                 </h2>
 
                 <p class="text-xs sm:text-sm text-gray-100 leading-relaxed font-medium">

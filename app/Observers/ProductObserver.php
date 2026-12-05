@@ -1,22 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Observers;
 
 use App\Models\Product;
+use App\Support\CacheVersion;
 use Illuminate\Support\Facades\Cache;
 
 class ProductObserver
 {
-    public function created(Product $product): void
-    {
-        $this->clearProductCaches();
-    }
-
-    public function updated(Product $product): void
-    {
-        $this->clearProductCaches();
-    }
-
     public function saved(Product $product): void
     {
         $this->clearProductCaches();
@@ -32,8 +25,15 @@ class ProductObserver
         $this->clearProductCaches();
     }
 
+    public function forceDeleted(Product $product): void
+    {
+        $this->clearProductCaches();
+    }
+
     protected function clearProductCaches(): void
     {
+        CacheVersion::bump('products', 'deals', 'collections', 'lookbooks', 'brands', 'catalog', 'categories');
+
         $locales = ['ar', 'en'];
         $limits = [4, 6, 8, 10, 12, 16, 20];
 
@@ -52,9 +52,9 @@ class ProductObserver
         }
 
         foreach ($locales as $locale) {
-            Cache::forget('site_nav_categories_' . $locale);
-            Cache::forget('site_homepage_categories_' . $locale);
-            Cache::forget('site_all_categories_' . $locale);
+            Cache::forget('site_nav_categories_'.$locale);
+            Cache::forget('site_homepage_categories_'.$locale);
+            Cache::forget('site_all_categories_'.$locale);
         }
 
         // Storefront home and catalog cache keys

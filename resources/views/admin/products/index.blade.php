@@ -1,150 +1,192 @@
 @extends('layouts.admin')
 
-@section('title', 'كتالوج المنتجات والمخزون')
+@section('title', 'كتالوج المنتجات والمتغيرات')
 
 @section('content')
-<div class="space-y-6">
-    
-    <!-- Top Header -->
-    <div class="bg-white border border-orange-100 rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+<div class="max-w-7xl mx-auto space-y-6">
+
+    {{-- Top Header --}}
+    <div data-animate="fade-up" class="bg-white border border-surface-border rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-            <div class="flex items-center gap-2 mb-1">
-                <span class="text-xs font-black text-primary-700 uppercase tracking-wider">كتالوج مؤسسة حورس</span>
-            </div>
-            <h1 class="text-2xl sm:text-3xl font-black text-gray-900">
-                كتالوج المنتجات والمخزون
+            <span class="text-xs font-bold text-primary-600 tracking-wider">كتالوج الأزياء والمخزون</span>
+            <h1 class="text-2xl sm:text-3xl font-bold text-charcoal-heading mt-1">
+                المنتجات والمتغيرات
             </h1>
-            <p class="text-xs sm:text-sm text-gray-500 font-medium mt-1">
-                إدارة الأصناف والأوزان، تحديد المنتجات المميزة، وتحديث كميات المخزون والأسعار.
+            <p class="text-xs sm:text-sm text-charcoal-muted mt-1">
+                إدارة قطع الملابس والإكسسوارات، الماركات، الألوان والمقاسات، ومخزون كل متغير.
             </p>
         </div>
 
-        <a href="{{ route('admin.products.create') }}" class="px-5 py-3 rounded-2xl bg-gradient-to-r from-red-600 to-orange-500 hover:from-red-700 hover:to-orange-600 text-white text-xs font-black shadow-md shadow-red-500/20 transition-all flex items-center gap-2 shrink-0 cursor-pointer">
-            <span>+</span>
-            <span>إضافة صنف جديد</span>
+        <a href="{{ route('admin.products.create') }}"
+           class="px-5 py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold shadow-sm transition-colors inline-flex items-center justify-center gap-2 shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M12 4v16m8-8H4"/></svg>
+            <span>إضافة منتج جديد</span>
         </a>
     </div>
 
-    <!-- Filter Card -->
-    <div class="bg-white border border-orange-100 rounded-2xl p-4 sm:p-6 shadow-xs">
+    {{-- Filter Card --}}
+    <div data-animate="fade-up" class="bg-white border border-surface-border rounded-2xl p-4 sm:p-5 shadow-sm">
         <form method="GET" action="{{ route('admin.products.index') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-3 items-center">
-            <div class="lg:col-span-4">
-                <input type="text" name="search" value="{{ request('search') }}" placeholder="ابحث باسم المنتج..." 
-                       class="w-full px-4 py-2 text-xs rounded-xl bg-canvas-base border border-orange-100 text-gray-900 placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white">
+            <div class="lg:col-span-3">
+                <input type="text" name="search" value="{{ request('search') }}" placeholder="ابحث بالاسم أو SKU..."
+                       class="w-full px-4 py-2.5 text-sm bg-canvas-base border border-surface-border rounded-xl text-charcoal-heading placeholder-charcoal-light focus:outline-none focus:ring-0 focus:border-primary-600">
             </div>
 
-            <div class="lg:col-span-3">
-                <select name="category_id" class="w-full px-3 py-2 text-xs rounded-xl bg-canvas-base border border-orange-100 text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white">
-                    <option value="">-- جميع الأقسام والتصنيفات --</option>
-                    @foreach($categories as $cat)
-                        <option value="{{ $cat->id }}" {{ request('category_id') == $cat->id ? 'selected' : '' }}>{{ $cat->name }}</option>
+            <div class="lg:col-span-2">
+                <select name="section_id" class="w-full py-2.5 text-sm bg-canvas-base border border-surface-border rounded-xl text-charcoal-heading focus:outline-none focus:ring-0 focus:border-primary-600">
+                    <option value="">كل الأقسام</option>
+                    @foreach($sections as $section)
+                        <option value="{{ $section->id }}" @selected((int) request('section_id') === $section->id)>{{ $section->name }}</option>
                     @endforeach
                 </select>
             </div>
 
-            <div class="lg:col-span-3">
-                <select name="featured" class="w-full px-3 py-2 text-xs rounded-xl bg-canvas-base border border-orange-100 text-gray-900 focus:outline-none focus:ring-2 focus:ring-red-500 focus:bg-white">
-                    <option value="">-- كل المنتجات --</option>
-                    <option value="1" {{ request('featured') === '1' ? 'selected' : '' }}>⭐ المميزة فقط (Featured)</option>
+            <div class="lg:col-span-2">
+                <select name="category_id" class="w-full py-2.5 text-sm bg-canvas-base border border-surface-border rounded-xl text-charcoal-heading focus:outline-none focus:ring-0 focus:border-primary-600">
+                    <option value="">كل التصنيفات</option>
+                    @foreach($categories as $cat)
+                        <option value="{{ $cat->id }}" @selected((int) request('category_id') === $cat->id)>{{ $cat->name }}</option>
+                    @endforeach
                 </select>
             </div>
 
             <div class="lg:col-span-2">
-                <button type="submit" class="w-full py-2 px-4 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-bold transition-all shadow-xs cursor-pointer">
+                <select name="brand_id" class="w-full py-2.5 text-sm bg-canvas-base border border-surface-border rounded-xl text-charcoal-heading focus:outline-none focus:ring-0 focus:border-primary-600">
+                    <option value="">كل الماركات</option>
+                    @foreach($brands as $brand)
+                        <option value="{{ $brand->id }}" @selected((int) request('brand_id') === $brand->id)>{{ $brand->name }}</option>
+                    @endforeach
+                </select>
+            </div>
+
+            <div class="lg:col-span-2">
+                <select name="featured" class="w-full py-2.5 text-sm bg-canvas-base border border-surface-border rounded-xl text-charcoal-heading focus:outline-none focus:ring-0 focus:border-primary-600">
+                    <option value="">كل الحالات</option>
+                    <option value="1" @selected(request('featured') === '1')>المميزة بالرئيسية فقط</option>
+                </select>
+            </div>
+
+            <div class="lg:col-span-1 flex gap-2">
+                <button type="submit" class="w-full py-2.5 px-3 rounded-xl bg-charcoal-heading hover:bg-primary-600 text-white text-xs font-bold transition-colors cursor-pointer">
                     تصفية
                 </button>
             </div>
         </form>
     </div>
 
-    <!-- Products Table -->
-    <div class="bg-white border border-orange-100 rounded-3xl shadow-xs overflow-hidden">
+    {{-- Products Table --}}
+    <div data-animate="fade-up" class="bg-white border border-surface-border rounded-2xl shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
-            <table class="w-full text-right text-xs">
-                <thead class="bg-canvas-base text-gray-500 font-bold border-b border-orange-100">
+            <table class="w-full text-start text-sm">
+                <thead class="bg-canvas-base text-charcoal-muted text-[11px] border-b border-surface-border">
                     <tr>
-                        <th class="py-3.5 px-6 text-right">الصورة والمنتج</th>
-                        <th class="py-3.5 px-4 text-right">القسم</th>
-                        <th class="py-3.5 px-4 text-right">السعر الأساسي</th>
-                        <th class="py-3.5 px-4 text-right">سعر الخصم</th>
-                        <th class="py-3.5 px-4 text-right">المخزون / نوع البيع</th>
-                        <th class="py-3.5 px-4 text-center">المميز بالرئيسية</th>
-                        <th class="py-3.5 px-6 text-left">إجراءات</th>
+                        <th class="py-3.5 px-5 text-start font-bold">المنتج</th>
+                        <th class="py-3.5 px-4 text-start font-bold">التصنيف والماركة</th>
+                        <th class="py-3.5 px-4 text-start font-bold">السعر</th>
+                        <th class="py-3.5 px-4 text-start font-bold">المتغيرات والمخزون</th>
+                        <th class="py-3.5 px-4 text-center font-bold">تمييز</th>
+                        <th class="py-3.5 px-5 text-end font-bold">إجراءات</th>
                     </tr>
                 </thead>
-                <tbody class="divide-y divide-orange-50">
+                <tbody class="divide-y divide-surface-border/60">
                     @forelse($products as $product)
-                        <tr class="hover:bg-orange-50/40 transition-colors">
-                            <td class="py-4 px-6 flex items-center gap-3">
-                                <div class="w-12 h-12 rounded-xl bg-canvas-base border border-orange-100 p-1 shrink-0 flex items-center justify-center overflow-hidden">
-                                    <img src="{{ $product->image_url ?? asset('assets/site/img/product/product-1.jpg') }}" 
-                                         alt="{{ $product->name }}" 
-                                         class="w-full h-full object-cover rounded-lg">
-                                </div>
-                                <div class="min-w-0">
-                                    <span class="font-bold text-gray-900 truncate block max-w-xs text-xs">{{ $product->name }}</span>
-                                    <span class="text-[11px] text-gray-500 truncate block max-w-xs">{{ Str::limit($product->description, 40) }}</span>
+                        <tr data-animate="stagger" class="hover:bg-canvas-subtle/40 transition-colors">
+                            <td class="py-4 px-5">
+                                <div class="flex items-center gap-3">
+                                    <div class="w-12 h-12 rounded-xl bg-canvas-base border border-surface-border shrink-0 overflow-hidden flex items-center justify-center">
+                                        <img src="{{ $product->image_url ?? asset('assets/site/img/horus-product-placeholder.svg') }}"
+                                             alt="{{ $product->name }}"
+                                             class="w-full h-full object-cover">
+                                    </div>
+                                    <div class="min-w-0">
+                                        <span class="font-bold text-charcoal-heading truncate block max-w-xs text-xs">{{ $product->name }}</span>
+                                        <div class="flex items-center gap-2 mt-0.5 text-[11px] text-charcoal-muted">
+                                            @if($product->sku)
+                                                <span dir="ltr" class="font-mono tabular-nums text-[10px] px-1.5 py-0.5 rounded bg-canvas-subtle border border-surface-border">{{ $product->sku }}</span>
+                                            @endif
+                                            @if($product->gender_label)
+                                                <span>{{ $product->gender_label }}</span>
+                                            @endif
+                                            @if($product->description)
+                                                <span class="truncate max-w-[140px]">{{ Str::limit($product->description, 32) }}</span>
+                                            @endif
+                                        </div>
+                                    </div>
                                 </div>
                             </td>
                             <td class="py-4 px-4">
-                                <span class="inline-block px-3 py-1 rounded-xl bg-orange-50 border border-orange-200 text-[11px] font-bold text-orange-800 whitespace-nowrap shadow-2xs">
-                                    {{ $product->category?->name ?? 'غير مصنف' }}
-                                </span>
-                            </td>
-                            <td class="py-4 px-4 font-black text-gray-900 tabular-nums">
-                                {{ $product->formatted_price }}
+                                <div class="flex flex-wrap gap-1.5">
+                                    <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-accent-50 border border-accent-200 text-[11px] font-bold text-charcoal-heading whitespace-nowrap">
+                                        {{ $product->category?->name ?? 'غير مصنف' }}
+                                    </span>
+                                    @if($product->brand)
+                                        <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-canvas-subtle border border-surface-border text-[11px] font-bold text-charcoal-body whitespace-nowrap">
+                                            {{ $product->brand->name }}
+                                        </span>
+                                    @endif
+                                    @if($product->section)
+                                        <span class="inline-flex items-center px-2 py-0.5 rounded-lg bg-secondary-50 border border-secondary-200 text-[10px] font-bold text-secondary-700 whitespace-nowrap">
+                                            {{ $product->section->name }}
+                                        </span>
+                                    @endif
+                                </div>
                             </td>
                             <td class="py-4 px-4">
                                 @if($product->has_discount)
-                                    <div class="flex items-center gap-1.5">
-                                        <span class="font-black text-red-600 tabular-nums">{{ format_currency($product->final_price) }}</span>
-                                        <span class="px-1.5 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-600 text-[10px] font-black">-{{ $product->discount_percentage }}%</span>
+                                    <div class="space-y-0.5">
+                                        <div class="flex items-center gap-1.5">
+                                            <span class="font-bold text-primary-700 tabular-nums text-xs">{{ format_currency($product->final_price) }}</span>
+                                            <span class="px-1.5 py-0.5 rounded-full bg-primary-50 border border-primary-200 text-primary-700 text-[10px] font-bold tabular-nums">-{{ $product->discount_percentage }}%</span>
+                                        </div>
+                                        <div class="text-[11px] text-charcoal-light line-through tabular-nums">{{ $product->formatted_price }}</div>
                                     </div>
                                 @else
-                                    <span class="text-gray-400">-</span>
+                                    <span class="font-bold text-charcoal-heading tabular-nums text-xs">{{ $product->formatted_price }}</span>
                                 @endif
                             </td>
                             <td class="py-4 px-4">
                                 <div class="space-y-1">
                                     @if($product->available_stock > 5)
-                                        <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-bold block w-fit">
-                                            {{ $product->available_stock }} قطعة
+                                        <span class="px-2.5 py-0.5 rounded-full bg-secondary-50 border border-secondary-200 text-secondary-700 text-[11px] font-bold inline-block tabular-nums">
+                                            {{ $product->available_stock }} قطعة متاحة
                                         </span>
                                     @elseif($product->available_stock > 0)
-                                        <span class="px-2.5 py-0.5 rounded-full bg-amber-50 border border-amber-200 text-amber-700 text-[10px] font-bold block w-fit">
+                                        <span class="px-2.5 py-0.5 rounded-full bg-accent-100 border border-accent-300 text-charcoal-heading text-[11px] font-bold inline-block tabular-nums">
                                             {{ $product->available_stock }} منخفض
                                         </span>
                                     @else
-                                        <span class="px-2.5 py-0.5 rounded-full bg-rose-50 border border-rose-200 text-rose-700 text-[10px] font-bold block w-fit">
+                                        <span class="px-2.5 py-0.5 rounded-full bg-primary-50 border border-primary-200 text-primary-700 text-[11px] font-bold inline-block">
                                             نفدت الكمية
                                         </span>
                                     @endif
 
-                                    @if($product->is_weighted)
-                                        <span class="px-2 py-0.5 rounded-md bg-orange-100 text-orange-800 text-[9px] font-black block w-fit">
-                                            بوحدات قياس
-                                        </span>
-                                    @endif
+                                    <div class="text-[11px] text-charcoal-muted tabular-nums">
+                                        {{ $product->variants->count() }} متغير
+                                    </div>
                                 </div>
                             </td>
                             <td class="py-4 px-4 text-center">
                                 <form action="{{ route('admin.products.toggle-featured', $product->id) }}" method="POST">
                                     @csrf
-                                    <button type="submit" class="px-3 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer {{ $product->featured ? 'bg-gradient-to-r from-red-600 to-orange-500 text-white shadow-xs' : 'bg-gray-100 text-gray-600 border border-gray-200 hover:bg-orange-50 hover:text-red-700' }}">
-                                        {{ $product->featured ? '⭐ مميز' : 'عادي' }}
+                                    <button type="submit"
+                                            class="px-3.5 py-2 min-h-[36px] inline-flex items-center justify-center rounded-full text-[11px] font-bold transition-colors cursor-pointer {{ $product->featured ? 'bg-primary-600 text-white' : 'bg-canvas-subtle text-charcoal-muted border border-surface-border hover:border-primary-400 hover:text-primary-700' }}">
+                                        {{ $product->featured ? 'مميز' : 'عادي' }}
                                     </button>
                                 </form>
                             </td>
-                            <td class="py-4 px-6 text-left">
+                            <td class="py-4 px-5 text-end">
                                 <div class="flex items-center justify-end gap-2">
-                                    <a href="{{ route('admin.products.edit', $product->id) }}" class="px-3 py-1.5 rounded-lg border border-orange-200 bg-orange-50 hover:bg-orange-100 text-red-700 font-bold text-xs transition-colors">
+                                    <a href="{{ route('admin.products.edit', $product->id) }}"
+                                       class="px-3.5 py-2 min-h-[36px] inline-flex items-center justify-center rounded-lg border border-surface-border bg-canvas-base hover:bg-canvas-subtle text-charcoal-heading font-bold text-xs transition-colors">
                                         تعديل
                                     </a>
-                                    <form action="{{ route('admin.products.destroy', $product->id) }}" method="POST" data-confirm-message="هل أنت متأكد من رغبتك في حذف المنتج: {{ $product->name }}؟">
+
+                                    <form action="{{ route('admin.products.destroy', $product->id) }}" method="POST" onsubmit="return confirm('هل أنت متأكد من أرشفة هذا المنتج؟');">
                                         @csrf
                                         @method('DELETE')
-                                        <button type="submit" class="px-3 py-1.5 rounded-lg border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-xs transition-colors cursor-pointer">
-                                            حذف
+                                        <button type="submit"
+                                                class="px-3.5 py-2 min-h-[36px] inline-flex items-center justify-center rounded-lg border border-primary-200 bg-primary-50 hover:bg-primary-100 text-primary-700 font-bold text-xs transition-colors cursor-pointer">
+                                            أرشفة
                                         </button>
                                     </form>
                                 </div>
@@ -152,8 +194,8 @@
                         </tr>
                     @empty
                         <tr>
-                            <td colspan="7" class="py-12 text-center text-gray-400">
-                                لا توجد منتجات مسجلة. اضغط على "إضافة صنف جديد" لإضافة أول منتج للمتجر.
+                            <td colspan="6" class="py-12 px-6 text-center text-charcoal-muted font-bold">
+                                لا توجد منتجات مطابقة لخيارات البحث الحالية.
                             </td>
                         </tr>
                     @endforelse
@@ -162,11 +204,10 @@
         </div>
 
         @if($products->hasPages())
-            <div class="p-4 border-t border-orange-100 bg-canvas-base/40">
+            <div class="p-4 border-t border-surface-border bg-canvas-base">
                 {{ $products->links() }}
             </div>
         @endif
     </div>
-
 </div>
 @endsection

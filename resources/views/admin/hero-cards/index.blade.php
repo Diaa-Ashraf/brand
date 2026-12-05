@@ -3,23 +3,23 @@
 @section('title', __('كروت وبطاقات الهيرو (Hero Cards)'))
 
 @section('content')
-<div class="space-y-6 text-right" dir="rtl">
+<div class="space-y-6 text-start" dir="rtl">
  
     <!-- Top Header -->
-    <div class="bg-white border border-[#EADBCC] rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="bg-white border border-surface-border rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 mb-1">
-                <span class="text-xs font-bold text-[#C5A059] uppercase tracking-wider">Amazon-Style Hero Rack</span>
+                <span class="text-xs font-bold text-primary-700 uppercase tracking-wider">عرض الواجهة الرئيسية</span>
             </div>
             <h1 class="font-sans text-2xl sm:text-3xl font-bold text-[#18181B]">
                 {{ __('كروت وبطاقات واجهة الهيرو') }}
             </h1>
             <p class="text-xs sm:text-sm text-gray-500 mt-1">
-                {{ __('إدارة البطاقات الترويجية الـ 5 التي تطفو أسفل بانر الهيرو في الصفحة الرئيسية على نمط أمازون مصر.') }}
+                {{ __('إدارة البطاقات الترويجية الـ 5 التي تطفو أسفل بانر الهيرو في الصفحة الرئيسية.') }}
             </p>
         </div>
 
-        <a href="{{ route('admin.hero-cards.create') }}" class="px-5 py-3 rounded-2xl bg-[#073F40] hover:bg-[#0B5759] text-white text-xs font-black shadow-md transition-all flex items-center gap-2 shrink-0 cursor-pointer">
+        <a href="{{ route('admin.hero-cards.create') }}" class="px-5 py-3 rounded-2xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-black shadow-md transition-all flex items-center gap-2 shrink-0 cursor-pointer">
             <span class="text-base leading-none">+</span>
             <span>{{ __('إضافة كارت جديد') }}</span>
         </a>
@@ -28,12 +28,14 @@
     @if(session('success'))
         <div class="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold flex items-center justify-between">
             <span>{{ session('success') }}</span>
-            <button type="button" onclick="this.parentElement.remove()" class="text-emerald-600 hover:text-emerald-900 font-black">✕</button>
+            <button type="button" onclick="this.parentElement.remove()" class="text-emerald-600 hover:text-emerald-900 font-black" aria-label="إغلاق">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+            </button>
         </div>
     @endif
 
     <!-- Cards Table -->
-    <div class="bg-white border border-[#EADBCC] rounded-2xl shadow-sm overflow-hidden">
+    <div class="bg-white border border-surface-border rounded-2xl shadow-sm overflow-hidden">
         <div class="overflow-x-auto">
             <table class="w-full text-right text-xs">
                 <thead class="bg-[#F8F6F2] text-gray-600 uppercase text-[11px] border-b border-[#EADBCC]">
@@ -63,7 +65,7 @@
                                 <div class="flex items-center gap-2">
                                     <span class="font-black text-[#18181B] text-sm">{{ $card->title }}</span>
                                     @if($card->badge_text)
-                                        <span class="px-2 py-0.5 rounded bg-[#C8A635]/20 text-[#073F40] font-bold text-[10px]">
+                                        <span class="px-2 py-0.5 rounded bg-accent-100 text-primary-700 font-bold text-[10px]">
                                             {{ $card->badge_text }}
                                         </span>
                                     @endif
@@ -83,7 +85,7 @@
                                     <button type="submit" 
                                             class="px-3 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer {{ $card->is_active ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}"
                                             title="{{ __('انقر لتبديل حالة العرض') }}">
-                                        {{ $card->is_active ? '✓ معروض بالواجهة' : '✕ معطل ومخفي' }}
+                                        {{ $card->is_active ? 'معروض بالواجهة' : 'معطل ومخفي' }}
                                     </button>
                                 </form>
                             </td>
@@ -106,7 +108,6 @@
                     @empty
                         <tr>
                             <td colspan="6" class="py-12 text-center text-gray-500">
-                                <span class="text-3xl block mb-2">🃏</span>
                                 <p class="text-sm font-bold">{{ __('لا توجد بطاقات هيرو مضافة حالياً.') }}</p>
                                 <p class="text-xs text-gray-400 mt-1">{{ __('يمكنك إضافة أول كارت بالضغط على زر "إضافة كارت جديد" بالأعلى.') }}</p>
                             </td>

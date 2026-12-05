@@ -8,46 +8,46 @@ $savingsAmount = max(0, (float)$bundle->original_total - (float)$bundle->bundle_
 
 // Build WhatsApp Payload for Bundles
 $storePhone = preg_replace('/[^0-9]/', '', settings('whatsapp_number', '01000000000'));
-$waText = "طلب عرض مجمع من مؤسسة حورس للتوريدات والتشطيبات \n"
+$waText = "طلب باقة أزياء من حورس للأزياء \n"
 . "▪ العرض: " . $bundle->name . "\n"
 . "▪ السعر الإجمالي: " . $displayPrice . "\n"
 . "▪ يحتوي على: " . $bundle->products->pluck('name')->implode(' + ');
 $waUrl = "https://wa.me/{$storePhone}?text=" . urlencode($waText);
 @endphp
 
-<div class="group relative bg-white rounded-3xl border-2 border-orange-100 hover:border-red-500/60 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col justify-between h-full p-5">
+<div class="group relative bg-white rounded-3xl border-2 border-surface-border hover:border-primary-500/60 shadow-xs hover:shadow-xl hover:-translate-y-1 transition-all duration-300 overflow-hidden flex flex-col justify-between h-full p-5">
 
     <div class="space-y-4">
         {{-- 1. Bundle Visual / Main Photo --}}
         @if($bundle->image_url)
-            <div class="relative w-full h-44 sm:h-48 rounded-2xl overflow-hidden bg-canvas-base border border-orange-100/60 shadow-inner group-hover:scale-[1.02] transition-transform duration-300">
+            <div class="relative w-full h-44 sm:h-48 rounded-2xl overflow-hidden bg-canvas-base border border-surface-border shadow-inner group-hover:scale-[1.02] transition-transform duration-300">
                 <img src="{{ $bundle->image_url }}" 
                      alt="{{ $bundle->name }}" 
                      class="w-full h-full object-cover object-center">
                 
                 @if($discountPercent > 0)
-                    <span class="absolute top-3 right-3 px-3 py-1 rounded-full text-xs font-black bg-gradient-to-r from-red-600 to-rose-500 text-white shadow-md shadow-red-500/30">
+                    <span class="absolute top-3 start-3 px-3 py-1 rounded-full text-xs font-black bg-primary-700 text-white shadow-md">
                         وفر {{ $discountPercent }}%
                     </span>
                 @endif
             </div>
         @else
             {{-- Multi-product Collage --}}
-            <div class="relative w-full rounded-2xl bg-canvas-base border border-orange-100 p-3 shadow-inner">
+            <div class="relative w-full rounded-2xl bg-canvas-base border border-surface-border p-3 shadow-inner">
                 <div class="flex items-center justify-center gap-2 flex-wrap py-2">
                     @foreach($bundle->products->take(4) as $product)
-                        <div class="w-14 h-14 rounded-xl bg-white p-1 border border-orange-200/80 shadow-2xs flex items-center justify-center overflow-hidden">
+                        <div class="w-14 h-14 rounded-xl bg-white p-1 border border-surface-border shadow-2xs flex items-center justify-center overflow-hidden">
                             <img src="{{ $product->image_url ?? asset('assets/site/img/product/product-1.jpg') }}" 
                                  alt="{{ $product->name }}" 
                                  class="w-full h-full object-cover rounded-lg">
                         </div>
                         @if(!$loop->last)
-                            <span class="text-orange-400 font-black text-sm select-none">+</span>
+                            <span class="text-primary-600 font-black text-sm select-none">+</span>
                         @endif
                     @endforeach
                 </div>
                 @if($discountPercent > 0)
-                    <span class="absolute top-2 right-2 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-gradient-to-r from-red-600 to-rose-500 text-white shadow-sm">
+                    <span class="absolute top-2 start-2 px-2.5 py-0.5 rounded-full text-[11px] font-black bg-primary-700 text-white shadow-sm">
                         وفر {{ $discountPercent }}%
                     </span>
                 @endif
@@ -57,37 +57,36 @@ $waUrl = "https://wa.me/{$storePhone}?text=" . urlencode($waText);
         {{-- 2. Title & Description --}}
         <div>
             <div class="flex items-start justify-between gap-2">
-                <h3 class="font-black text-base sm:text-lg text-gray-900 group-hover:text-red-600 transition-colors leading-snug">
+                <h3 class="font-black text-base sm:text-lg text-charcoal-heading group-hover:text-primary-700 transition-colors leading-snug">
                     {{ $bundle->name }}
                 </h3>
                 @if(!$bundle->image_url && $discountPercent > 0)
-                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-red-600 text-white shrink-0">
+                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-black bg-primary-700 text-white shrink-0">
                         وفر {{ $discountPercent }}%
                     </span>
                 @endif
             </div>
             @if($bundle->description)
-                <p class="text-xs text-gray-500 font-medium mt-1.5 line-clamp-2 leading-relaxed">{{ $bundle->description }}</p>
+                <p class="text-xs text-charcoal-muted font-medium mt-1.5 line-clamp-2 leading-relaxed">{{ $bundle->description }}</p>
             @endif
         </div>
 
         {{-- 3. Items inside Bundle --}}
         @if($bundle->products->isNotEmpty())
-        <div class="p-3.5 rounded-2xl bg-canvas-base border border-orange-100 space-y-2">
-            <span class="block text-[11px] font-black text-orange-900 flex items-center gap-1.5">
-                <span>🛍️</span>
+        <div class="p-3.5 rounded-2xl bg-canvas-base border border-surface-border space-y-2">
+            <span class="block text-[11px] font-black text-charcoal-heading flex items-center gap-1.5">
                 <span>محتويات هذه الباقة:</span>
             </span>
-            <div class="space-y-1.5 divide-y divide-orange-100/60">
+            <div class="space-y-1.5 divide-y divide-surface-border">
                 @foreach($bundle->products as $bp)
                 <div class="flex items-center justify-between text-xs pt-1.5 first:pt-0">
                     <div class="flex items-center gap-2 min-w-0">
                         @if($bp->image_url)
-                            <img src="{{ $bp->image_url }}" alt="" class="w-5 h-5 rounded-md object-cover border border-orange-100 shrink-0">
+                            <img src="{{ $bp->image_url }}" alt="" class="w-5 h-5 rounded-md object-cover border border-surface-border shrink-0">
                         @endif
-                        <span class="text-gray-800 font-bold truncate max-w-[180px]">{{ $bp->name }}</span>
+                        <span class="text-charcoal font-bold truncate max-w-[180px]">{{ $bp->name }}</span>
                     </div>
-                    <span class="px-2 py-0.5 rounded-md bg-white border border-orange-200 font-black text-[11px] text-red-600 shrink-0 shadow-2xs">
+                    <span class="px-2 py-0.5 rounded-md bg-white border border-surface-border font-black text-[11px] text-primary-700 shrink-0 shadow-2xs">
                         {{ $bp->pivot->quantity ?? 1 }}x
                     </span>
                 </div>
@@ -98,15 +97,15 @@ $waUrl = "https://wa.me/{$storePhone}?text=" . urlencode($waText);
     </div>
 
     {{-- 4. Pricing & Action --}}
-    <div class="pt-4 mt-4 border-t border-orange-100 flex items-center justify-between gap-3">
+    <div class="pt-4 mt-4 border-t border-surface-border flex items-center justify-between gap-3">
         <div>
-            <span class="text-[10px] text-gray-400 font-bold block">السعر الإجمالي للباقة:</span>
+            <span class="text-[10px] text-charcoal-muted font-bold block">السعر الإجمالي للباقة:</span>
             <div class="flex items-baseline gap-2">
-                <span class="text-lg sm:text-xl font-black text-red-600 tabular-nums">
+                <span class="text-lg sm:text-xl font-black text-primary-700 tabular-nums">
                     {{ $displayPrice }}
                 </span>
                 @if($hasSavings)
-                <span class="text-xs text-gray-400 line-through tabular-nums">
+                <span class="text-xs text-charcoal-muted line-through tabular-nums">
                     {{ format_currency($bundle->original_total) }}
                 </span>
                 @endif
@@ -116,8 +115,7 @@ $waUrl = "https://wa.me/{$storePhone}?text=" . urlencode($waText);
         <div class="flex items-center gap-2">
             <button type="button" 
                     onclick="event.stopPropagation(); event.preventDefault(); window.addBundleToCart ? window.addBundleToCart({{ $bundle->id }}, this) : fetch('{{ route('bundle.add-to-cart') }}', {method: 'POST', headers: {'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content, 'Content-Type': 'application/json', 'Accept': 'application/json'}, body: JSON.stringify({bundle_id: {{ $bundle->id }}})}).then(r=>r.json()).then(d=>{toastr.success(d.message); window.dispatchEvent(new CustomEvent('cart-updated', {detail:{count:d.cart_count}}));});"
-                    class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-orange-500 hover:from-red-700 hover:to-orange-600 text-white font-black text-xs shadow-md shadow-red-500/20 active:scale-95 transition-all cursor-pointer flex items-center gap-1.5">
-                <span>🛒</span>
+                    class="px-4 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-black text-xs shadow-md active:scale-95 transition-all cursor-pointer flex items-center gap-1.5">
                 <span>أضف السلة</span>
             </button>
 

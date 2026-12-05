@@ -1,19 +1,21 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Observers;
 
 use App\Models\Setting;
-use Illuminate\Support\Facades\Cache;
+use App\Services\SettingsService;
 
 class SettingObserver
 {
     public function saved(Setting $setting): void
     {
-        Cache::forget('global_settings_all');
+        app(SettingsService::class)->clearCache();
     }
 
     public function deleted(Setting $setting): void
     {
-        Cache::forget('global_settings_all');
+        app(SettingsService::class)->clearCache();
     }
 }

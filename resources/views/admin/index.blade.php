@@ -5,12 +5,12 @@
 @section('content')
 <div class="space-y-6 sm:space-y-8">
     {{-- Header --}}
-    <div class="bg-white border border-[#EADBCC] rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="bg-white border border-surface-border rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 mb-2">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-[#073F40] text-[#E2BF52] shadow-xs">
-                    <span class="w-2 h-2 rounded-full bg-[#E2BF52] animate-pulse"></span>
-                    <span>مؤسسة حورس للتوريدات والتشطيبات</span>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-primary-700 text-accent-300 shadow-xs">
+                    <span class="w-2 h-2 rounded-full bg-accent-300 animate-pulse"></span>
+                    <span>حورس للأزياء</span>
                 </span>
             </div>
             <h1 class="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">
@@ -24,23 +24,21 @@
         <div class="flex flex-wrap items-center gap-2.5 shrink-0">
             <a href="{{ route('admin.orders.index') }}" 
                class="px-4 py-2.5 rounded-2xl border border-gray-200 bg-gray-50 hover:bg-gray-100 text-gray-800 text-xs font-bold transition-all shadow-xs flex items-center gap-2 cursor-pointer">
-                <svg class="w-4 h-4 text-[#073F40]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-4 h-4 text-primary-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
                 </svg>
                 <span>الطلبات ({{ $metrics['pending_orders'] ?? 0 }} معلقة)</span>
             </a>
             <a href="{{ route('admin.hero-cards.index') }}" 
-               class="px-4 py-2.5 rounded-2xl border border-[#C8A635]/40 bg-[#C8A635]/10 hover:bg-[#C8A635]/20 text-[#073F40] text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer">
-                <span>🃏</span>
-                <span>كروت الهيرو (Amazon)</span>
+               class="px-4 py-2.5 rounded-2xl border border-accent-300/60 bg-accent-50 hover:bg-accent-100 text-charcoal-heading text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer">
+                <span>كروت الهيرو</span>
             </a>
             <a href="{{ route('admin.deals.create') }}" 
                class="px-4 py-2.5 rounded-2xl border border-amber-200 bg-amber-50 hover:bg-amber-100 text-amber-800 text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer">
-                <span>⚡</span>
                 <span>+ صفقة وعرض</span>
             </a>
             <a href="{{ route('admin.products.create') }}" 
-               class="px-5 py-2.5 rounded-2xl bg-[#073F40] hover:bg-[#0B5759] text-white text-xs font-black shadow-md transition-all flex items-center gap-1.5 cursor-pointer">
+               class="px-5 py-2.5 rounded-2xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-black shadow-md transition-all flex items-center gap-1.5 cursor-pointer">
                 <span>+</span>
                 <span>إضافة صنف / منتج جديد</span>
             </a>
@@ -66,17 +64,17 @@
         </div>
 
         {{-- Total Revenue --}}
-        <div class="bg-white border border-[#EADBCC] rounded-3xl p-5 shadow-xs flex items-center justify-between hover:shadow-md transition-all">
+        <div class="bg-white border border-surface-border rounded-3xl p-5 shadow-xs flex items-center justify-between hover:shadow-md transition-all">
             <div class="space-y-1">
                 <span class="text-xs font-bold text-gray-500">إجمالي المبيعات</span>
-                <h3 class="text-2xl font-black text-[#073F40] tabular-nums">
+                <h3 class="text-2xl font-black text-primary-700 tabular-nums">
                     {{ format_currency($metrics['total_revenue'] ?? 0) }}
                 </h3>
                 <span class="inline-block text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-lg border border-emerald-200">
                     مبيعات معتمدة
                 </span>
             </div>
-            <div class="w-12 h-12 rounded-2xl bg-[#073F40]/10 text-[#073F40] border border-[#073F40]/20 flex items-center justify-center shrink-0 shadow-xs">
+            <div class="w-12 h-12 rounded-2xl bg-primary-50 text-primary-700 border border-primary-200 flex items-center justify-center shrink-0 shadow-xs">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
@@ -146,7 +144,7 @@
                                 {{ $bStat['active_count'] }} طلب نشط
                             </span>
                         </div>
-                        <p class="text-[11px] text-gray-500 truncate">📍 {{ $bStat['address'] }}</p>
+                        <p class="text-[11px] text-gray-500 truncate">{{ $bStat['address'] }}</p>
                     </div>
 
                     <div class="pt-2 border-t border-orange-200/60 space-y-1.5 text-xs">
@@ -179,7 +177,7 @@
             <div class="flex items-center justify-between mb-5">
                 <div>
                     <h2 class="text-base font-black text-gray-900">الأصناف والمنتجات الأكثر طلباً ومبيعاً</h2>
-                    <p class="text-xs text-gray-500">خامات التشطيب والديكور الأكثر طلباً</p>
+                    <p class="text-xs text-gray-500">موديلات وقطع الأزياء الأكثر طلباً</p>
                 </div>
                 <a href="{{ route('admin.products.index') }}" class="text-xs font-bold text-red-600 hover:text-orange-600 transition-colors">
                     عرض كل المنتجات ←
@@ -209,8 +207,8 @@
                                         </div>
                                     </td>
                                     <td class="py-3 text-center">
-                                        <span class="px-2.5 py-1 rounded-full bg-orange-100 text-orange-800 font-black text-[11px]">
-                                            {{ $item['total_sold'] }} قطعة / وزن
+                                        <span class="px-2.5 py-1 rounded-full bg-accent-100 text-charcoal-heading font-black text-[11px]">
+                                            {{ $item['total_sold'] }} قطعة
                                         </span>
                                     </td>
                                     <td class="py-3 text-center font-black text-red-600 tabular-nums font-mono">
@@ -235,7 +233,7 @@
         </div>
 
         {{-- Quick Management Tools --}}
-        <div class="lg:col-span-4 bg-white border border-[#EADBCC] rounded-3xl p-6 shadow-xs flex flex-col justify-between">
+        <div class="lg:col-span-4 bg-white border border-surface-border rounded-3xl p-6 shadow-xs flex flex-col justify-between">
             <div>
                 <h2 class="text-base font-black text-gray-900 mb-1">إجراءات وروابط سريعة</h2>
                 <p class="text-xs text-gray-500 mb-4">أدوات إدارة متجر مؤسسة حورس</p>
@@ -243,35 +241,39 @@
                 <div class="space-y-2.5">
                     <a href="{{ route('admin.deals.index') }}" 
                        class="flex items-start gap-3 p-3 rounded-2xl bg-amber-50/60 hover:bg-amber-100/80 border border-amber-200/70 transition-all group">
-                        <div class="w-9 h-9 rounded-xl bg-[#C8A635] text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
-                            <span class="text-base">⚡</span>
+                        <div class="w-9 h-9 rounded-xl bg-accent-300 text-charcoal-heading flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/>
+                            </svg>
                         </div>
                         <div>
-                            <strong class="text-xs font-bold text-gray-900 block group-hover:text-[#073F40] transition-colors">صفقات وتخفيضات اليوم</strong>
+                            <strong class="text-xs font-bold text-gray-900 block group-hover:text-primary-700 transition-colors">صفقات وتخفيضات اليوم</strong>
                             <span class="text-[11px] text-gray-500 font-medium">إدارة عروض وتخفيضات المنتجات ونسب الخصم</span>
                         </div>
                     </a>
 
                     <a href="{{ route('admin.hero-cards.index') }}" 
-                       class="flex items-start gap-3 p-3 rounded-2xl bg-[#073F40]/5 hover:bg-[#073F40]/10 border border-[#073F40]/15 transition-all group">
-                        <div class="w-9 h-9 rounded-xl bg-[#073F40] text-[#E2BF52] flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
-                            <span class="text-base">🃏</span>
+                       class="flex items-start gap-3 p-3 rounded-2xl bg-primary-50/60 hover:bg-primary-100/80 border border-primary-200 transition-all group">
+                        <div class="w-9 h-9 rounded-xl bg-primary-700 text-accent-300 flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/>
+                            </svg>
                         </div>
                         <div>
-                            <strong class="text-xs font-bold text-gray-900 block group-hover:text-[#073F40] transition-colors">كروت واجهة الهيرو (Amazon)</strong>
+                            <strong class="text-xs font-bold text-gray-900 block group-hover:text-primary-700 transition-colors">كروت واجهة الهيرو</strong>
                             <span class="text-[11px] text-gray-500 font-medium">تخصيص البطاقات العائمة الخمس بالصور والروابط</span>
                         </div>
                     </a>
 
                     <a href="{{ route('admin.branches.index') }}" 
-                       class="flex items-start gap-3 p-3 rounded-2xl bg-orange-50/60 hover:bg-orange-100/80 border border-orange-200/70 transition-all group">
-                        <div class="w-9 h-9 rounded-xl bg-orange-500 text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+                       class="flex items-start gap-3 p-3 rounded-2xl bg-accent-50 hover:bg-accent-100 border border-surface-border transition-all group">
+                        <div class="w-9 h-9 rounded-xl bg-primary-600 text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"/>
                             </svg>
                         </div>
                         <div>
-                            <strong class="text-xs font-bold text-gray-900 block group-hover:text-[#073F40] transition-colors">موقع المؤسسة والتواصل</strong>
+                            <strong class="text-xs font-bold text-gray-900 block group-hover:text-primary-700 transition-colors">فروع المتجر والتواصل</strong>
                             <span class="text-[11px] text-gray-500 font-medium">تحديث بيانات المقر، الهواتف ومواعيد العمل</span>
                         </div>
                     </a>

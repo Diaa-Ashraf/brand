@@ -1,7 +1,7 @@
 {{-- resources/views/site/wishlist.blade.php --}}
 @extends('layouts.storefront')
 
-@section('title', 'قائمة المنتجات المفضلة | مؤسسة حورس للتوريدات والتشطيبات')
+@section('title', 'قائمة المنتجات المفضلة | ' . settings('site_name', 'حورس للأزياء'))
 
 @section('content')
 <div class="py-6 sm:py-10 bg-canvas-base min-h-[80vh]">

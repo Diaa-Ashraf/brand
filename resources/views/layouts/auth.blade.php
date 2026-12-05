@@ -10,7 +10,7 @@
     <!-- Fonts -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Cairo:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800;900&display=swap" rel="stylesheet">
 
     <style>
         * {
@@ -20,21 +20,14 @@
         }
 
         body {
-            font-family: {{ app()->getLocale() == 'ar' ? "'Cairo', sans-serif" : "'Inter', sans-serif" }};
+            font-family: 'Cairo', sans-serif;
             min-height: 100vh;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 50%, #f093fb 100%);
-            background-size: 400% 400%;
-            animation: gradientShift 15s ease infinite;
+            background: linear-gradient(135deg, #F6F0E6 0%, #EFE7DA 55%, #EADCC4 100%);
             display: flex;
             align-items: center;
             justify-content: center;
             padding: 20px;
-        }
-
-        @keyframes gradientShift {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
+            color: #3D3632;
         }
 
         .auth-container {
@@ -45,14 +38,14 @@
             background: #ffffff;
             border-radius: 24px;
             overflow: hidden;
-            box-shadow: 0 25px 80px -12px rgba(0, 0, 0, 0.3);
-            animation: slideUp 0.6s ease-out;
+            box-shadow: 0 25px 80px -12px rgba(38, 34, 32, 0.25);
+            animation: slideUp 0.34s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         @keyframes slideUp {
             from {
                 opacity: 0;
-                transform: translateY(30px);
+                transform: translateY(20px);
             }
             to {
                 opacity: 1;
@@ -61,7 +54,7 @@
         }
 
         .auth-banner {
-            background: linear-gradient(135deg, #1a1c2c 0%, #2d3561 100%);
+            background: linear-gradient(145deg, #262220 0%, #3D3632 100%);
             padding: 60px 40px;
             display: flex;
             flex-direction: column;
@@ -77,10 +70,10 @@
             position: absolute;
             width: 300px;
             height: 300px;
-            background: linear-gradient(135deg, rgba(102, 126, 234, 0.3) 0%, rgba(118, 75, 162, 0.3) 100%);
+            background: radial-gradient(circle, rgba(181, 80, 47, 0.28) 0%, transparent 70%);
             border-radius: 50%;
             top: -100px;
-            right: -100px;
+            inset-inline-end: -100px;
         }
 
         .auth-banner::after {
@@ -88,10 +81,10 @@
             position: absolute;
             width: 200px;
             height: 200px;
-            background: linear-gradient(135deg, rgba(240, 147, 251, 0.2) 0%, rgba(245, 87, 108, 0.2) 100%);
+            background: radial-gradient(circle, rgba(217, 185, 140, 0.22) 0%, transparent 70%);
             border-radius: 50%;
             bottom: -50px;
-            left: -50px;
+            inset-inline-start: -50px;
         }
 
         .auth-banner h1 {
@@ -115,7 +108,8 @@
         .auth-banner .logo-icon {
             width: 80px;
             height: 80px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #B5502F 0%, #8A3A20 100%);
+            border: 1px solid #D9B98C;
             border-radius: 20px;
             display: flex;
             align-items: center;
@@ -145,12 +139,12 @@
         .auth-form-header h2 {
             font-size: 1.875rem;
             font-weight: 700;
-            color: #1e293b;
+            color: #262220;
             margin-bottom: 8px;
         }
 
         .auth-form-header p {
-            color: #64748b;
+            color: #6E655F;
             font-size: 0.9375rem;
         }
 
@@ -160,8 +154,8 @@
 
         .form-group label {
             display: block;
-            color: #374151;
-            font-weight: 500;
+            color: #3D3632;
+            font-weight: 600;
             margin-bottom: 8px;
             font-size: 0.875rem;
         }
@@ -169,23 +163,24 @@
         .form-control {
             width: 100%;
             padding: 14px 16px;
-            border: 2px solid #e2e8f0;
+            border: 2px solid #E3D7C5;
             border-radius: 12px;
+            font-family: inherit;
             font-size: 1rem;
-            transition: all 0.3s ease;
-            background: #f8fafc;
-            color: #1e293b;
+            transition: border-color 0.25s ease, background-color 0.25s ease;
+            background: #FAF6EE;
+            color: #262220;
         }
 
         .form-control:focus {
             outline: none;
-            border-color: #667eea;
+            border-color: #B5502F;
             background: #ffffff;
-            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            box-shadow: 0 0 0 4px rgba(181, 80, 47, 0.12);
         }
 
         .form-control::placeholder {
-            color: #94a3b8;
+            color: #9E938B;
         }
 
         .form-control.is-invalid {
@@ -209,12 +204,12 @@
         .form-check input[type="checkbox"] {
             width: 18px;
             height: 18px;
-            accent-color: #667eea;
+            accent-color: #B5502F;
             cursor: pointer;
         }
 
         .form-check label {
-            color: #64748b;
+            color: #6E655F;
             font-size: 0.875rem;
             cursor: pointer;
         }
@@ -227,22 +222,23 @@
             padding: 14px 28px;
             border: none;
             border-radius: 12px;
+            font-family: inherit;
             font-size: 1rem;
             font-weight: 600;
             cursor: pointer;
-            transition: all 0.3s ease;
+            transition: transform 0.25s ease, opacity 0.25s ease;
             text-decoration: none;
         }
 
         .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #B5502F 0%, #8A3A20 100%);
             color: #ffffff;
             width: 100%;
         }
 
         .btn-primary:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 25px -5px rgba(102, 126, 234, 0.5);
+            box-shadow: 0 8px 25px -5px rgba(181, 80, 47, 0.45);
         }
 
         .btn-primary:active {
@@ -255,39 +251,35 @@
         }
 
         .auth-footer p {
-            color: #64748b;
+            color: #6E655F;
             font-size: 0.9375rem;
         }
 
         .auth-footer a {
-            color: #667eea;
+            color: #B5502F;
             text-decoration: none;
             font-weight: 600;
             transition: color 0.3s ease;
         }
 
         .auth-footer a:hover {
-            color: #764ba2;
+            color: #8A3A20;
         }
 
         .forgot-password {
-            text-align: right;
+            text-align: end;
             margin-bottom: 24px;
         }
 
-        html[dir="rtl"] .forgot-password {
-            text-align: left;
-        }
-
         .forgot-password a {
-            color: #667eea;
+            color: #B5502F;
             font-size: 0.875rem;
             text-decoration: none;
             transition: color 0.3s ease;
         }
 
         .forgot-password a:hover {
-            color: #764ba2;
+            color: #8A3A20;
         }
 
         .social-divider {
@@ -301,12 +293,12 @@
             content: '';
             flex: 1;
             height: 1px;
-            background: #e2e8f0;
+            background: #E3D7C5;
         }
 
         .social-divider span {
             padding: 0 16px;
-            color: #94a3b8;
+            color: #9E938B;
             font-size: 0.875rem;
         }
 
@@ -354,23 +346,26 @@
 
         .password-toggle {
             position: absolute;
-            right: 16px;
+            inset-inline-end: 16px;
             top: 50%;
             transform: translateY(-50%);
             background: none;
             border: none;
-            color: #94a3b8;
+            color: #9E938B;
             cursor: pointer;
             padding: 0;
         }
 
-        html[dir="rtl"] .password-toggle {
-            right: auto;
-            left: 16px;
+        .password-toggle:hover {
+            color: #B5502F;
         }
 
-        .password-toggle:hover {
-            color: #667eea;
+        @media (prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
         }
     </style>
 </head>

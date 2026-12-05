@@ -30,7 +30,7 @@
  @php
  $phone = $cart->customer_phone ?? $cart->user?->phone;
  $cleanPhone = $phone ? preg_replace('/[^0-9]/', '', $phone) : null;
- $storeName = settings('site_name', 'مؤسسة حورس للتوريدات والتشطيبات');
+ $storeName = settings('site_name', 'حورس للأزياء');
  $waFollowupMsg = urlencode("مرحباً بك من متجر {$storeName} ! لاحظنا أنك تركت بعض المنتجات الفاخرة في سلتك. هل تواجهك أي مشكلة في إتمام طلبك؟ نحن هنا لمساعدتك ويسعدنا تقديم كود خصم خاص بك!");
  @endphp
  <tr class="hover:bg-canvas-base/40 transition-colors">

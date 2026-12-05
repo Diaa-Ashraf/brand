@@ -1,6 +1,6 @@
 @php
 $storePhone = preg_replace('/[^0-9]/', '', settings('store_whatsapp', '201002527072'));
-$waConciergeUrl = "https://wa.me/{$storePhone}?text=" . urlencode("مرحباً مؤسسة حورس، أود الاستفسار عن خامات التشطيب والديكور.");
+$waConciergeUrl = "https://wa.me/{$storePhone}?text=" . urlencode("مرحباً حورس للأزياء، أود الاستفسار عن الموديلات والمقاسات المتاحة.");
 @endphp
 
 <div x-data="{
@@ -60,35 +60,34 @@ $waConciergeUrl = "https://wa.me/{$storePhone}?text=" . urlencode("مرحباً 
  });
  }
  }"
- :class="isScrolled ? 'shadow-2xl bg-[#C5A059]/95 backdrop-blur-md border-b border-[#B38E44] py-0' : 'bg-[#C5A059] shadow-md'"
- class="w-full sticky top-0 z-50 text-white transition-all duration-300 ease-in-out"
- :class="isScrolled ? 'shadow-xl bg-[#073f40]/95 backdrop-blur-md border-b border-[#82d9c7]/30 py-0' : 'bg-[#073f40] shadow-md'">
+ :class="isScrolled ? 'shadow-2xl bg-charcoal-heading/95 backdrop-blur-md border-b border-primary-700/40 py-0' : 'bg-charcoal-heading shadow-md'"
+ class="w-full sticky top-0 z-50 text-white transition-all duration-300 ease-in-out">
 
  {{-- Layer A: Top Utility Marquee Bar (Collapses smoothly on scroll) --}}
  <div x-show="!isScrolled"
  x-collapse
  x-transition:enter="transition ease-out duration-300"
  x-transition:leave="transition ease-in duration-200"
- class="bg-[#18181B] text-gray-200 text-[10px] sm:text-[11px] py-1.5 px-3 sm:px-8 border-b border-[#C5A059]/30 overflow-hidden">
+ class="bg-[#18181B] text-gray-200 text-[10px] sm:text-[11px] py-1.5 px-3 sm:px-8 border-b border-accent-300/30 overflow-hidden">
  <div class="w-full flex items-center justify-between gap-2 sm:gap-4">
  {{-- Marquee Ticker --}}
  <div class="flex-1 overflow-hidden whitespace-nowrap">
  <div class="inline-block animate-marquee hover:pause">
- <span class="mx-3 sm:mx-6 text-[#82d9c7] font-bold">{{ __('خامات تشطيب وديكور متنوعة بجودة تليق بشغلك') }}</span>
- <span class="mx-3 sm:mx-6 text-white/75">{{ __('من التأسيس لحد آخر لمسة ديكور، حورس معاك خطوة بخطوة') }}</span>
- <span class="mx-3 sm:mx-6 text-[#82d9c7] font-bold">{{ __('تواصل معنا لتأكيد التوافر والتوصيل وطرق الدفع') }}</span>
+ <span class="mx-3 sm:mx-6 text-accent-300 font-bold">{{ __('تشكيلة حورس للأزياء الجديدة بأرقى الخامات وأدق القصّات') }}</span>
+ <span class="mx-3 sm:mx-6 text-white/75">{{ __('اختيارات يومية متكاملة للرجال والسيدات والأطفال بمقاسات متنوعة') }}</span>
+ <span class="mx-3 sm:mx-6 text-accent-300 font-bold">{{ __('استبدال واسترجاع مرن وتواصل سريع عبر واتساب') }}</span>
  </div>
  </div>
 
  {{-- Currency & Language Controls --}}
  <div class="flex items-center gap-2 sm:gap-3 shrink-0">
- <span class="text-[9px] sm:text-[10px] font-bold text-[#073f40] bg-[#82d9c7] rounded-full px-2 py-0.5">جنيه مصري</span>
+ <span class="text-[9px] sm:text-[10px] font-bold text-charcoal-heading bg-accent-300 rounded-full px-2 py-0.5">جنيه مصري</span>
 
  <div class="flex items-center gap-1 text-[9px] sm:text-[10px]">
  @if(app()->getLocale() === 'ar')
- <a href="{{ route('change.language', 'en') }}" class="text-gray-200 hover:text-[#EADBCC] px-1 font-semibold">EN</a>
+ <a href="{{ route('change.language', 'en') }}" class="text-gray-200 hover:text-surface-border px-1 font-semibold">EN</a>
  @else
- <a href="{{ route('change.language', 'ar') }}" class="text-gray-200 hover:text-[#EADBCC] px-1 font-semibold">العربية</a>
+ <a href="{{ route('change.language', 'ar') }}" class="text-gray-200 hover:text-surface-border px-1 font-semibold">العربية</a>
  @endif
  </div>
  </div>
@@ -294,7 +293,7 @@ $waConciergeUrl = "https://wa.me/{$storePhone}?text=" . urlencode("مرحباً 
  @click.outside="categoriesMenuOpen = false"
  class="absolute start-0 top-full pt-1.5 w-64 z-[9999]"
  style="display: none;">
- <div class="bg-white text-[#18181B] rounded-2xl shadow-2xl border border-[#EADBCC] py-2 overflow-hidden">
+ <div class="bg-white text-[#18181B] rounded-2xl shadow-2xl border border-surface-border py-2 overflow-hidden">
  @if(isset($siteNavCategories) && $siteNavCategories->count() > 0)
  @foreach($siteNavCategories as $navCat)
  <a href="{{ route('category.product', $navCat->id) }}"
@@ -337,7 +336,7 @@ $waConciergeUrl = "https://wa.me/{$storePhone}?text=" . urlencode("مرحباً 
  </a>
 
  <a href="{{ route('product.shop', ['featured' => 1]) }}" class="flex items-center gap-1.5 text-[#18181B] hover:text-white transition-colors shrink-0 font-extrabold">
- <span class="px-1.5 py-0.2 rounded-full bg-[#18181B] text-[#C5A059] text-[8px] sm:text-[9px] font-extrabold shadow-xs">⭐</span>
+ <span class="px-1.5 py-0.2 rounded-full bg-[#18181B] text-[#C5A059] text-[8px] sm:text-[9px] font-extrabold shadow-xs">{{ __('مختار') }}</span>
  <span>{{ __('مختارات مميزة') }}</span>
  </a>
 
@@ -404,7 +403,7 @@ $waConciergeUrl = "https://wa.me/{$storePhone}?text=" . urlencode("مرحباً 
  <span class="px-1.5 py-0.5 rounded-full bg-rose-600 text-white text-[9px] font-bold">{{ __('خصومات') }}</span>
  </a>
  <a href="{{ route('product.shop', ['featured' => 1]) }}" @click="mobileOpen = false" class="flex items-center justify-between p-2.5 rounded-xl hover:bg-white/10 text-amber-300">
- <span>⭐ {{ __('مختارات مميزة') }}</span>
+ <span>{{ __('مختارات مميزة') }}</span>
  </a>
  <a href="{{ route('wishlist.index') }}" @click="mobileOpen = false" class="flex items-center justify-between p-2.5 rounded-xl hover:bg-white/10 text-white">
  <span> {{ __('قائمة المفضلة') }}</span>
@@ -516,7 +515,7 @@ $waConciergeUrl = "https://wa.me/{$storePhone}?text=" . urlencode("مرحباً 
  <span> {{ __('متابعة إتمام الطلب') }} &larr;</span>
  </a>
 
- <a href="{{ route('cart') }}" class="w-full py-2.5 rounded-full bg-white border border-[#EADBCC] hover:bg-[#FAF8F5] text-[#18181B] font-semibold text-xs flex items-center justify-center gap-1 transition-all">
+ <a href="{{ route('cart') }}" class="w-full py-2.5 rounded-full bg-white border border-surface-border hover:bg-[#FAF8F5] text-[#18181B] font-semibold text-xs flex items-center justify-center gap-1 transition-all">
  <span>{{ __('عرض وتعديل محتويات السلة') }}</span>
  </a>
  </div>

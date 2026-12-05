@@ -1,14 +1,14 @@
 {{-- resources/views/storefront/contact.blade.php --}}
 @extends('layouts.storefront')
 
-@section('title', 'تواصل مع مؤسسة حورس للتوريدات والتشطيبات')
+@section('title', 'تواصل مع ' . settings('site_name', 'حورس للأزياء'))
 
 @section('content')
 @php
     $contactPhone = $settings['store_phone'] ?? '01002527072';
     $contactWhatsApp = preg_replace('/[^0-9]/', '', $settings['store_whatsapp'] ?? '201002527072');
 @endphp
-<div class="bg-gray-50/50 min-h-screen py-8">
+<div class="bg-canvas-base min-h-screen py-8">
  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
 
  <!-- Breadcrumbs -->
@@ -19,18 +19,18 @@
  </nav>
 
  <!-- Hero Header -->
- <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-primary-900 via-primary-800 to-emerald-950 text-white p-6 sm:p-12 shadow-xl text-center space-y-4">
- <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-500/20 text-accent-300 border border-accent-400/30 text-xs font-bold mx-auto">
- <svg class="w-3.5 h-3.5 text-accent-300" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+ <div class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-charcoal-heading via-primary-800 to-secondary-700 text-white p-6 sm:p-12 shadow-xl text-center space-y-4">
+ <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-300/20 text-accent-200 border border-accent-300/30 text-xs font-bold mx-auto">
+ <svg class="w-3.5 h-3.5 text-accent-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
  </svg>
  <span>نسعد بخدمتكم والاستماع لآرائكم دائماً</span>
  </div>
  <h1 class="text-2xl sm:text-4xl font-black max-w-2xl mx-auto leading-tight">
- تواصل مع مؤسسة حورس
+ تواصل مع {{ settings('site_name', 'حورس للأزياء') }}
  </h1>
- <p class="text-xs sm:text-sm text-cream-muted max-w-xl mx-auto leading-relaxed">
- للاستفسار عن المنتجات والأسعار أو خامات التشطيب، تواصل معنا وسنساعدك في اختيار المناسب.
+ <p class="text-xs sm:text-sm text-white/80 max-w-xl mx-auto leading-relaxed">
+ للاستفسار عن المقاسات والخامات أو متابعة طلبات الاستبدال والتوصيل، تواصل معنا وسنساعدك فوراً.
  </p>
  </div>
 
@@ -100,21 +100,22 @@
  </div>
  <div>
  <span class="text-[11px] text-charcoal-muted block">المنطقة والخدمة:</span>
- <a href="{{ settings('google_maps_url', 'https://maps.app.goo.gl/AL2gbPB3KYh7Y2VFA?g_st=iwb') }}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-charcoal-heading hover:text-primary-800 hover:underline block">
- 📍 ٢٢ع حدائق الأهرام، بوابة حورس (عرض على الخريطة)
+ <a href="{{ settings('google_maps_url', 'https://maps.app.goo.gl/AL2gbPB3KYh7Y2VFA?g_st=iwb') }}" target="_blank" rel="noopener noreferrer" class="text-xs font-bold text-charcoal-heading hover:text-primary-800 hover:underline inline-flex items-center gap-1.5">
+ <svg class="w-3.5 h-3.5 text-primary-600 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+ <span>{{ settings('address', '٢٢ع حدائق الأهرام، بوابة حورس') }} (عرض على الخريطة)</span>
  </a>
  </div>
  </div>
  </div>
 
  <!-- Branches Mini Directory -->
- <div class="bg-white rounded-3xl border border-cream p-6 shadow-sm space-y-4">
- <div class="flex items-center justify-between border-b border-gray-100 pb-3">
+ <div class="bg-white rounded-3xl border border-surface-border p-6 shadow-sm space-y-4">
+ <div class="flex items-center justify-between border-b border-surface-border pb-3">
  <h3 class="text-sm font-bold text-charcoal-heading flex items-center gap-2">
  <svg class="w-4 h-4 text-primary-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
  </svg>
- <span>موقع المؤسسة وبيانات التواصل</span>
+ <span>فروع {{ settings('site_name', 'حورس للأزياء') }} وبيانات التواصل</span>
  </h3>
  <a href="{{ settings('google_maps_url', 'https://maps.app.goo.gl/AL2gbPB3KYh7Y2VFA?g_st=iwb') }}" target="_blank" rel="noopener noreferrer" class="text-[11px] font-bold text-primary-800 hover:underline">
  عرض الموقع على الخريطة ←
@@ -123,13 +124,13 @@
 
  <div class="space-y-3">
  @foreach($branches as $b)
- <div class="p-3 rounded-2xl bg-gray-50 border border-gray-100 flex items-center justify-between gap-3">
+ <div class="p-3 rounded-2xl bg-canvas-base border border-surface-border flex items-center justify-between gap-3">
  <div class="space-y-0.5">
  <h4 class="text-xs font-bold text-charcoal-heading">{{ $b->name }}</h4>
  <p class="text-[10px] text-charcoal-muted line-clamp-1">{{ $b->address }}</p>
  </div>
  @if($b->phone)
- <a href="tel:{{ $b->phone }}" class="px-3 py-1.5 rounded-xl bg-white border border-gray-200 text-xs font-bold text-primary-800 hover:bg-primary-50 transition-colors flex items-center gap-1.5">
+ <a href="tel:{{ $b->phone }}" class="px-3 py-1.5 rounded-xl bg-white border border-surface-border text-xs font-bold text-primary-800 hover:bg-primary-50 transition-colors flex items-center gap-1.5">
  <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
  </svg>
@@ -156,8 +157,8 @@
  </div>
 
  @if(session('success'))
- <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 text-emerald-800 text-xs flex items-center gap-2">
- <span class="text-base"></span>
+ <div class="bg-secondary-50 border border-secondary-200 rounded-2xl p-4 text-secondary-800 text-xs flex items-center gap-2">
+ <svg class="w-4 h-4 shrink-0 text-secondary-700" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
  <span>{{ session('success') }}</span>
  </div>
  @endif
@@ -229,9 +230,9 @@
  </label>
  <select name="subject" id="subject" required class="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs text-charcoal bg-white focus:border-primary-800 focus:ring-1 focus:ring-primary-800 transition-colors">
  <option value="">اختر موضوع الرسالة...</option>
- <option value="استفسار عن منتجات وخامات التشطيب" {{ old('subject') == 'استفسار عن منتجات وخامات التشطيب' ? 'selected' : '' }}>استفسار عن المنتجات والخامات</option>
+ <option value="استفسار عن المقاسات أو الخامات" {{ old('subject') == 'استفسار عن المقاسات أو الخامات' ? 'selected' : '' }}>استفسار عن المقاسات والخامات</option>
  <option value="متابعة أو استفسار عن طلب" {{ old('subject') == 'متابعة أو استفسار عن طلب' ? 'selected' : '' }}>متابعة طلب</option>
- <option value="طلب توريدات أو أسعار كميات" {{ old('subject') == 'طلب توريدات أو أسعار كميات' ? 'selected' : '' }}>توريدات وأسعار كميات</option>
+ <option value="طلب استبدال أو استرجاع" {{ old('subject') == 'طلب استبدال أو استرجاع' ? 'selected' : '' }}>استبدال أو استرجاع</option>
  <option value="شكوى بخصوص جودة منتج أو خدمة" {{ old('subject') == 'شكوى بخصوص جودة منتج أو خدمة' ? 'selected' : '' }}>شكوى أو ملاحظة</option>
  <option value="اقتراح لتطوير خدمات حورس" {{ old('subject') == 'اقتراح لتطوير خدمات حورس' ? 'selected' : '' }}>اقتراح للتطوير</option>
  </select>
@@ -253,8 +254,8 @@
 
  <!-- Submit Button -->
  <button type="submit" 
- class="w-full py-3.5 px-6 rounded-2xl bg-primary-800 hover:bg-primary-900 text-white text-xs font-bold transition-all shadow-sm hover:shadow flex items-center justify-center gap-2 cursor-pointer">
- <span></span>
+ class="w-full py-3.5 px-6 rounded-2xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold transition-all shadow-sm hover:shadow flex items-center justify-center gap-2 cursor-pointer">
+ <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
  <span>إرسال الرسالة الآن</span>
  </button>
  </form>

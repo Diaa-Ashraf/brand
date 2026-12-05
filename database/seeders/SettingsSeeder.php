@@ -1,9 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Database\Seeders;
 
-use Illuminate\Database\Seeder;
 use App\Models\Setting;
+use Illuminate\Database\Seeder;
 
 class SettingsSeeder extends Seeder
 {
@@ -14,14 +16,14 @@ class SettingsSeeder extends Seeder
             [
                 'group' => 'general',
                 'key' => 'site_name',
-                'value' => 'مؤسسة حورس للتوريدات والتشطيبات',
+                'value' => 'حورس للأزياء',
                 'type' => 'text',
                 'description' => 'اسم المتجر الرسمي',
             ],
             [
                 'group' => 'general',
                 'key' => 'site_tagline',
-                'value' => 'حلول متكاملة للتشطيب والديكور',
+                'value' => 'أزياء عصرية بخامات فاخرة ومقاسات تناسب الجميع',
                 'type' => 'text',
                 'description' => 'الشعار اللفظي للمتجر',
             ],
@@ -144,14 +146,14 @@ class SettingsSeeder extends Seeder
             [
                 'group' => 'payments',
                 'key' => 'instapay_name',
-                'value' => 'مؤسسة حورس للتوريدات والتشطيبات (تجريبي)',
+                'value' => 'حورس للأزياء (تجريبي)',
                 'type' => 'text',
                 'description' => 'اسم صاحب الحساب في تطبيق إنستاباي',
             ],
             [
                 'group' => 'payments',
                 'key' => 'instapay_instructions',
-                'value' => 'بيانات تجريبية للعرض فقط: لا تحوّل أي مبالغ قبل تأكيد رقم الحساب الرسمي من المؤسسة.',
+                'value' => 'بيانات تجريبية للعرض فقط: يرجى التأكد من رقم الحساب الرسمي قبل التحويل.',
                 'type' => 'textarea',
                 'description' => 'تعليمات الدفع الموضحة للعميل في صفحة الدفع',
             ],
@@ -232,7 +234,7 @@ class SettingsSeeder extends Seeder
             [
                 'group' => 'announcements',
                 'key' => 'announcement_bar_text',
-                'value' => 'كل احتياجات التشطيب والديكور في مكان واحد • حدائق الأهرام، بوابة حورس',
+                'value' => 'تشكيلة حورس للأزياء الجديدة متوفرة الآن • حدائق الأهرام، بوابة حورس',
                 'type' => 'text',
                 'description' => 'نص الإعلان أو العرض الترويجي في الشريط العلوي',
             ],
@@ -278,21 +280,21 @@ class SettingsSeeder extends Seeder
             [
                 'group' => 'seo',
                 'key' => 'meta_title',
-                'value' => 'مؤسسة حورس للتوريدات والتشطيبات | حدائق الأهرام',
+                'value' => 'حورس للأزياء | أزياء عصرية بخامات فاخرة',
                 'type' => 'text',
                 'description' => 'عنوان المتجر الافتراضي في محركات البحث',
             ],
             [
                 'group' => 'seo',
                 'key' => 'meta_description',
-                'value' => 'خامات التشطيب والديكور، دهانات SCIB، أدوات البناء والجبسون بورد. مؤسسة حورس، حدائق الأهرام، بوابة حورس.',
+                'value' => 'حورس للأزياء — تشكيلة مختارة من الملابس الرجالي والحريمي والأطفال بأجود الخامات المصرية والمقاسات المتنوعة.',
                 'type' => 'textarea',
                 'description' => 'الوصف التعريفي للمتجر في نتائج محركات البحث',
             ],
             [
                 'group' => 'seo',
                 'key' => 'meta_keywords',
-                'value' => 'حورس للتوريدات والتشطيبات, دهانات SCIB, تشطيب, جبسون بورد, كرانيش فيوتك, دهانات, حدائق الأهرام',
+                'value' => 'حورس للأزياء, ملابس رجالي, ملابس حريمي, أزياء أطفال, لوك بوك, حدائق الأهرام',
                 'type' => 'text',
                 'description' => 'الكلمات المفتاحية للموقع',
             ],
@@ -322,14 +324,14 @@ class SettingsSeeder extends Seeder
             [
                 'group' => 'policies',
                 'key' => 'about_us_content',
-                'value' => 'مؤسسة حورس للتوريدات والتشطيبات. نوفر خامات الديكور والتشطيب، ودهانات SCIB، وأدوات ومستلزمات البناء. مقرنا ٢٢ع حدائق الأهرام، بوابة حورس. خبرة أكثر من 10 سنوات.',
+                'value' => 'متجر حورس للأزياء — نقدم تشكيلات مختارة من الملابس الرجالي والحريمي والأطفال المصنوعة من الكتان والقطن المصري بخدمة استبدال خلال 14 يوماً.',
                 'type' => 'textarea',
-                'description' => 'نبذة تعريفية عن مؤسسة حورس للتوريدات والتشطيبات',
+                'description' => 'نبذة تعريفية عن حورس للأزياء',
             ],
             [
                 'group' => 'policies',
                 'key' => 'about_us_short',
-                'value' => 'نوفر خامات التشطيب والديكور، دهانات SCIB، أدوات ومستلزمات البناء، وحلولاً عملية من التأسيس حتى اللمسة الأخيرة.',
+                'value' => 'متجر حورس للأزياء — قطع عصرية بخامات فاخرة ومقاسات واضحة لجميع أفراد الأسرة.',
                 'type' => 'textarea',
                 'description' => 'نبذة مختصرة لفوتر الموقع',
             ],

@@ -8,24 +8,24 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <meta name="csrf-token" content="{{ csrf_token() }}">
 
-    <title>@yield('title', settings('site_name', 'مؤسسة حورس للتوريدات والتشطيبات'))</title>
-    <meta name="description" content="@yield('meta_description', 'مؤسسة حورس للتوريدات والتشطيبات. دهانات SCIB، مواد البناء، أدوات التشطيب والديكور في حدائق الأهرام.')">
-    <meta name="keywords" content="@yield('meta_keywords', 'حورس للتوريدات والتشطيبات, دهانات SCIB, مواد التشطيب, جبسون بورد, كرانيش فيوتك, حدائق الأهرام')">
+    <title>@yield('title', settings('site_name', 'حورس للأزياء'))</title>
+    <meta name="description" content="@yield('meta_description', 'حورس للأزياء — تشكيلة مختارة من الملابس الرجالي والحريمي والأطفال، بأجود الخامات المصرية والمقاسات المتنوعة.')">
+    <meta name="keywords" content="@yield('meta_keywords', 'حورس للأزياء, ملابس رجالي, ملابس حريمي, أزياء أطفال, لوك بوك, حدائق الأهرام')">
     <link rel="canonical" href="{{ url()->current() }}" />
 
     <!-- Open Graph / Facebook / WhatsApp -->
     <meta property="og:type" content="website" />
     <meta property="og:locale" content="ar_EG" />
-    <meta property="og:site_name" content="مؤسسة حورس للتوريدات والتشطيبات" />
+    <meta property="og:site_name" content="{{ settings('site_name', 'حورس للأزياء') }}" />
     <meta property="og:url" content="{{ url()->current() }}" />
-    <meta property="og:title" content="@yield('title', settings('site_name', 'مؤسسة حورس للتوريدات والتشطيبات'))" />
-    <meta property="og:description" content="@yield('meta_description', 'كل احتياجات التشطيب والديكور في مكان واحد. حدائق الأهرام، بوابة حورس.')" />
+    <meta property="og:title" content="@yield('title', settings('site_name', 'حورس للأزياء'))" />
+    <meta property="og:description" content="@yield('meta_description', 'حورس للأزياء — إطلالات عصرية وخامات مختارة بعناية لجميع أفراد الأسرة.')" />
     <meta property="og:image" content="@yield('og_image', asset('assets/site/img/horus-cover.svg'))" />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="@yield('title', settings('site_name', 'مؤسسة حورس للتوريدات والتشطيبات'))" />
-    <meta name="twitter:description" content="@yield('meta_description', 'كل احتياجات التشطيب والديكور في مكان واحد. حدائق الأهرام، بوابة حورس.')" />
+    <meta name="twitter:title" content="@yield('title', settings('site_name', 'حورس للأزياء'))" />
+    <meta name="twitter:description" content="@yield('meta_description', 'حورس للأزياء — إطلالات عصرية وخامات مختارة بعناية لجميع أفراد الأسرة.')" />
     <meta name="twitter:image" content="@yield('og_image', asset('assets/site/img/horus-cover.svg'))" />
 
     @yield('meta')
@@ -41,8 +41,8 @@
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
-        "@type": "HomeAndConstructionBusiness",
-        "name": "مؤسسة حورس للتوريدات والتشطيبات",
+        "@type": "ClothingStore",
+        "name": @json(settings('site_name', 'حورس للأزياء')),
         "image": "{{ asset('assets/site/img/horus-cover.svg') }}",
         "telephone": @json(settings('store_phone', '01002527072')),
         "address": {
@@ -83,8 +83,8 @@
     @vite(['resources/css/app.css', 'resources/js/app.js'])
 
     <style>
-        :root { --horus-ink: #073f40; --horus-green: #159b8b; --horus-mint: #82d9c7; --horus-gold: #e2bf52; }
-        .horus-brand-mark { background: linear-gradient(145deg, #159b8b, #073f40); border: 1px solid #82d9c7; box-shadow: 0 5px 16px rgba(7,63,64,.22); font-family: Georgia, serif; }
+        :root { --horus-ink: #262220; --horus-green: #B5502F; --horus-mint: #D9B98C; --horus-gold: #D9B98C; }
+        .horus-brand-mark { background: linear-gradient(145deg, #B5502F, #8A3A20); border: 1px solid #D9B98C; box-shadow: 0 5px 16px rgba(38, 34, 32, .22); font-family: 'Cairo', sans-serif; }
         [x-cloak] {
             display: none !important;
         }
@@ -95,13 +95,13 @@
             box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.15) !important;
             border-radius: 12px !important;
             font-family: 'Cairo', sans-serif !important;
-            text-align: right !important;
+            text-align: start !important;
             direction: rtl !important;
         }
         .toast-success {
-            background-color: #073f40 !important;
+            background-color: #5E6B3A !important;
         }
-        .toast-error { background-color: #7B2D2D !important; }
+        .toast-error { background-color: #8A3A20 !important; }
 
         /* Prevent unwanted iOS Safari automatic zoom on form input focus */
         @media screen and (max-width: 768px) {
@@ -143,13 +143,15 @@
 
     <!-- Storefront confirmation dialog -->
     <div id="horusModal"
-         class="fixed inset-0 z-[99999] bg-charcoal-heading/60 backdrop-blur-xs flex items-center justify-center p-4 opacity-0 pointer-events-none transition-all duration-300"
+         class="fixed inset-0 z-[99999] bg-charcoal-heading/60 backdrop-blur-sm flex items-center justify-center p-4 opacity-0 pointer-events-none transition-all duration-300"
          dir="rtl">
         <div id="horusModalCard"
              class="bg-white rounded-2xl max-w-sm w-full p-6 text-center shadow-2xl border border-cream transform scale-95 transition-all duration-300 space-y-4">
 
-            <div id="horusModalIcon" class="w-12 h-12 rounded-2xl bg-primary-50 text-primary-800 border border-primary-200 flex items-center justify-center text-xl mx-auto shadow-inner">
-                🔔
+            <div id="horusModalIcon" class="w-12 h-12 rounded-2xl bg-primary-50 text-primary-700 border border-primary-200 flex items-center justify-center mx-auto shadow-inner">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/>
+                </svg>
             </div>
 
             <div class="space-y-1.5">
@@ -359,6 +361,8 @@
             });
         };
     </script>
+
+    <x-storefront.quick-view />
 
     @stack('scripts')
 </body>

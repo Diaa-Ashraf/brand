@@ -1,16 +1,16 @@
 {{-- resources/views/storefront/cart.blade.php --}}
 @extends('layouts.storefront')
 
-@section('title', 'سلة مشترياتك | مؤسسة حورس للتوريدات والتشطيبات')
+@section('title', 'سلة مشترياتك | ' . settings('site_name', 'حورس للأزياء'))
 
 @section('content')
 <div class="py-6 sm:py-10 bg-gradient-to-b from-canvas-subtle via-canvas-base to-canvas-base min-h-screen" 
      x-data="{
-         items: {{ json_encode($items) }},
-         totals: {{ json_encode($totals) }},
+         items: {{ json_encode($items, JSON_UNESCAPED_UNICODE) }},
+         totals: {{ json_encode($totals, JSON_UNESCAPED_UNICODE) }},
          deliveryType: '{{ $deliveryType }}',
          updating: false,
-         branches: {{ json_encode($branches) }},
+         branches: {{ json_encode($branches, JSON_UNESCAPED_UNICODE) }},
          
          // WhatsApp Modal State
          whatsappModalOpen: false,
@@ -80,7 +80,7 @@
                      this.updating = false;
                      toastr.error('حدث خطأ أثناء الحذف');
                  });
-             }, null, { confirmText: 'نعم، احذف', cancelText: 'تراجع', icon: '🗑️' });
+             }, null, { confirmText: 'نعم، احذف', cancelText: 'تراجع' });
          },
 
          clearAll() {
@@ -105,7 +105,7 @@
                      this.updating = false;
                      toastr.error('حدث خطأ أثناء تفريغ السلة');
                  });
-             }, null, { confirmText: 'تفريغ السلة', cancelText: 'إلغاء', icon: '⚠️' });
+             }, null, { confirmText: 'تفريغ السلة', cancelText: 'إلغاء' });
          },
 
          fetchTotals() {
@@ -282,7 +282,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-surface-border">
             <div class="space-y-1">
                 <div class="flex items-center gap-3">
-                    <div class="w-10 h-10 rounded-2xl bg-primary-50 text-primary-800 border border-primary-200 flex items-center justify-center shadow-xs">
+                    <div class="w-10 h-10 rounded-2xl bg-primary-50 text-primary-800 border border-primary-200 flex items-center justify-center shadow-sm">
                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
                         </svg>
@@ -290,11 +290,11 @@
                     <div>
                         <h1 class="text-2xl sm:text-3xl font-black text-charcoal-heading flex items-center gap-2.5">
                             <span>سلة المشتريات</span>
-                            <span class="text-xs font-black px-2.5 py-1 rounded-full bg-primary-100 text-primary-900 border border-primary-200" x-show="items.length > 0">
+                            <span class="text-xs font-black px-2.5 py-1 rounded-full bg-primary-100 text-primary-900 border border-primary-200 tabular-nums" x-show="items.length > 0">
                                 <span x-text="items.length"></span> أصناف
                             </span>
                         </h1>
-                        <p class="text-xs text-charcoal-muted">خامات ومواد التشطيب والديكور المعتمدة من مؤسسة حورس</p>
+                        <p class="text-xs text-charcoal-muted">القطع المختارة من تشكيلة حورس للأزياء جاهزة لإتمام الطلب</p>
                     </div>
                 </div>
             </div>
@@ -341,16 +341,29 @@
                                     <div class="flex-1 min-w-0 space-y-1">
                                         <template x-if="item.type === 'bundle'">
                                             <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black bg-accent-100 text-accent-700 border border-accent-300">
-                                                عرض مجمع توفيري ✨
+                                                عرض مجمع توفيري
                                             </span>
                                         </template>
 
                                         <h3 class="font-black text-sm sm:text-base text-charcoal-heading truncate" x-text="item.name"></h3>
 
-                                        <!-- Weight / Portion Badge -->
-                                        <template x-if="item.portion_label">
-                                            <div class="flex items-center gap-1.5">
-                                                <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-black bg-primary-50 text-primary-800 border border-primary-200" x-text="item.portion_label"></span>
+                                        <!-- Color / Size Variant or Portion Badge -->
+                                        <template x-if="item.color_name || item.size_name || item.portion_label">
+                                            <div class="flex items-center flex-wrap gap-1.5">
+                                                <template x-if="item.color_name">
+                                                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-lg text-[10px] font-bold bg-canvas-subtle text-charcoal-heading border border-surface-border">
+                                                        <template x-if="item.variant_hex">
+                                                            <span class="w-2.5 h-2.5 rounded-full border border-black/15" :style="'background-color:' + item.variant_hex"></span>
+                                                        </template>
+                                                        <span x-text="item.color_name"></span>
+                                                    </span>
+                                                </template>
+                                                <template x-if="item.size_name">
+                                                    <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-black bg-primary-50 text-primary-800 border border-primary-200" x-text="'المقاس: ' + item.size_name"></span>
+                                                </template>
+                                                <template x-if="!item.color_name && !item.size_name && item.portion_label">
+                                                    <span class="inline-flex items-center px-2 py-0.5 rounded-lg text-[10px] font-black bg-primary-50 text-primary-800 border border-primary-200" x-text="item.portion_label"></span>
+                                                </template>
                                             </div>
                                         </template>
 
@@ -494,18 +507,18 @@
                                         <span class="text-[11px] font-bold text-gray-500 block">أو اختر كوبون متوفر للتطبيق بنقرة واحدة:</span>
                                         <div class="space-y-1.5">
                                             @foreach($availableCoupons as $avail)
-                                                <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-amber-50/50 border border-amber-200/70 text-xs hover:border-[#C8A635] transition-all">
+                                                <div class="flex items-center justify-between gap-2 p-2 rounded-xl bg-accent-50/70 border border-accent-200 text-xs hover:border-accent-400 transition-all">
                                                     <div class="min-w-0">
                                                         <div class="flex items-center gap-1.5">
-                                                            <span class="font-mono font-black px-1.5 py-0.5 rounded bg-[#073F40] text-[#E2BF52] text-[10px]">{{ $avail->code }}</span>
-                                                            <span class="font-black text-[#073F40] text-xs">{{ $avail->formatted_discount }} خصم</span>
+                                                            <span class="font-mono font-black px-1.5 py-0.5 rounded bg-charcoal-heading text-accent-300 text-[10px]">{{ $avail->code }}</span>
+                                                            <span class="font-black text-primary-700 text-xs">{{ $avail->formatted_discount }} خصم</span>
                                                         </div>
                                                         <p class="text-[10px] text-gray-600 truncate mt-0.5">{{ $avail->title ?? $avail->description }}</p>
                                                     </div>
                                                     <button type="button" 
                                                             @click="applySpecificCoupon('{{ $avail->code }}')"
                                                             :disabled="couponApplying"
-                                                            class="px-3 py-1 rounded-lg bg-[#C8A635] hover:bg-[#B38F24] text-[#073F40] text-[11px] font-black shrink-0 transition-all cursor-pointer shadow-2xs">
+                                                            class="px-3 py-1 rounded-lg bg-accent-300 hover:bg-accent-400 text-charcoal-heading text-[11px] font-black shrink-0 transition-all cursor-pointer shadow-2xs">
                                                         تطبيق
                                                     </button>
                                                 </div>
@@ -520,7 +533,9 @@
                         <template x-if="totals.has_coupon">
                             <div class="flex items-center justify-between p-3 rounded-2xl bg-emerald-50 border border-emerald-200">
                                 <div class="flex items-center gap-2">
-                                    <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-black">✓</span>
+                                    <span class="w-6 h-6 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-black">
+                                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>
+                                    </span>
                                     <div>
                                         <div class="text-xs font-black text-emerald-900 flex items-center gap-1.5">
                                             <span>كود:</span>
@@ -534,8 +549,9 @@
                                 <button type="button" 
                                         @click="removeCoupon()" 
                                         class="text-xs text-red-600 hover:text-red-800 font-bold p-1 cursor-pointer"
-                                        title="إلغاء الكوبون">
-                                    ✕
+                                        title="إلغاء الكوبون"
+                                        aria-label="إلغاء الكوبون">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                                 </button>
                             </div>
                         </template>
@@ -606,7 +622,7 @@
 
                         <div class="pt-2 flex flex-col gap-1 text-[11px] text-charcoal-muted text-center border-t border-gray-100">
                             <span class="flex items-center justify-center gap-1.5">
-                                <span>🔒</span>
+                                <svg class="w-3.5 h-3.5 text-secondary-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
                                 <span>تسجيل رسمي في النظام • خصم المخزون فورياً • دفع عند الاستلام</span>
                             </span>
                         </div>
@@ -629,7 +645,7 @@
                 <div class="space-y-1.5">
                     <h2 class="text-xl sm:text-2xl font-black text-charcoal-heading">سلة المشتريات فارغة</h2>
                     <p class="text-xs sm:text-sm text-charcoal-muted leading-relaxed">
-                        سلتك فارغة حالياً. تصفح أقسام التشطيب والدهانات والديكور وأضف ما تحتاجه لمشروعك.
+                        سلتك فارغة حالياً. تصفح أقسام الأزياء والمجموعات الجديدة وأضف ما يناسبك.
                     </p>
                 </div>
 
@@ -675,19 +691,20 @@
                 </div>
                 <button type="button" 
                         @click="if (!waSubmitting) whatsappModalOpen = false" 
-                        class="p-1.5 rounded-xl text-charcoal-muted hover:text-charcoal hover:bg-gray-100 transition-colors cursor-pointer">
-                    ✕
+                        class="p-1.5 rounded-xl text-charcoal-muted hover:text-charcoal hover:bg-gray-100 transition-colors cursor-pointer"
+                        aria-label="إغلاق">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                 </button>
             </div>
 
             <!-- Notice Banner -->
             <div class="p-3 rounded-2xl bg-primary-50 border border-primary-200 text-xs text-primary-900 space-y-1">
                 <div class="font-bold flex items-center gap-1.5">
-                    <span>⚡</span>
+                    <svg class="w-4 h-4 text-primary-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                     <span>كيف يعمل هذا الخيار؟</span>
                 </div>
                 <p class="text-[11px] text-charcoal-secondary leading-relaxed">
-                    يتم تسجيل الطلب في نظام مؤسسة حورس برقم رسمي وخصم المنتجات من المخزون فوراً لضمان عدم نفادها، ثم فتح محادثة واتساب بتفاصيل طلبك لمتابعة التوصيل.
+                    يتم تسجيل الطلب في نظام حورس للأزياء برقم رسمي وخصم المنتجات من المخزون فوراً لضمان عدم نفادها، ثم فتح محادثة واتساب بتفاصيل طلبك لمتابعة التوصيل.
                 </p>
             </div>
 

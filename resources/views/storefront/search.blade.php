@@ -1,7 +1,7 @@
 {{-- resources/views/storefront/search.blade.php --}}
 @extends('layouts.storefront')
 
-@section('title', 'نتائج البحث عن: ' . ($queryText ?: 'كل المنتجات') . ' | حورس للتوريدات والتشطيبات')
+@section('title', 'نتائج البحث عن: ' . ($queryText ?: 'كل الأزياء') . ' | ' . settings('site_name', 'حورس للأزياء'))
 
 @section('content')
 <div class="py-8 bg-canvas-base min-h-screen">
@@ -20,7 +20,7 @@
  @if($queryText)
  نتائج البحث عن: <span class="text-primary-800">"{{ $queryText }}"</span>
  @else
- البحث في منتجات حورس للتوريدات والتشطيبات
+ البحث في تشكيلة {{ settings('site_name', 'حورس للأزياء') }}
  @endif
  </h1>
 
@@ -29,9 +29,9 @@
  <input type="text"
  name="q"
  value="{{ $queryText }}"
- placeholder="ابحث عن دهانات، أدوات تشطيب، ديكور..."
- class="w-full bg-canvas-base border border-cream focus:border-primary-600 focus:ring-2 focus:ring-primary-100 rounded-full py-3 pr-12 pl-4 text-xs sm:text-sm text-charcoal outline-none">
- <button type="submit" class="absolute right-3.5 top-1/2 -translate-y-1/2 text-charcoal-muted hover:text-primary-700" aria-label="بحث">
+ placeholder="ابحث عن قميص، بنطلون، فستان، ماركة..."
+ class="w-full bg-canvas-base border border-surface-border focus:border-primary-600 focus:ring-2 focus:ring-primary-100 rounded-full py-3 ps-12 pe-4 text-xs sm:text-sm text-charcoal outline-none">
+ <button type="submit" class="absolute start-3.5 top-1/2 -translate-y-1/2 text-charcoal-muted hover:text-primary-700 cursor-pointer" aria-label="بحث">
  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
  </svg>
@@ -57,8 +57,10 @@
  </div>
  @endif
  @else
- <div class="bg-white rounded-3xl p-12 border border-cream text-center space-y-3 shadow-sm max-w-md mx-auto">
- <span class="text-5xl block"></span>
+ <div class="bg-white rounded-3xl p-12 border border-surface-border text-center space-y-3 shadow-sm max-w-md mx-auto">
+ <div class="w-12 h-12 rounded-2xl bg-canvas-subtle text-primary-700 flex items-center justify-center mx-auto">
+ <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+ </div>
  <h3 class="text-base font-bold text-charcoal-heading">لم نجد أي نتائج مطابقة لبحثك</h3>
  <p class="text-xs text-charcoal-muted leading-relaxed">
  تأكد من كتابة الكلمات بشكل صحيح، أو تصفح الأقسام الرئيسية مباشرة.

@@ -1,50 +1,70 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Services;
 
 use App\Models\Setting;
-use Illuminate\Support\Facades\Cache;
+use App\Support\CacheVersion;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Cache;
 
 class SettingsService
 {
     protected const CACHE_KEY = 'global_settings_all';
+
     protected const CACHE_TTL = 86400; // 24 hours
 
     /**
-     * Get a setting by key with optional default
+     * In-request memoized settings array to avoid repeated cache reads.
+     *
+     * @var array<string, mixed>|null
+     */
+    private ?array $cachedAll = null;
+
+    /**
+     * Get a setting by key with optional default.
      */
     public function get(string $key, mixed $default = null): mixed
     {
         $settings = $this->all();
 
-        if (isset($settings[$key])) {
-            return $settings[$key];
-        }
-
-        return $default;
+        return $settings[$key] ?? $default;
     }
 
     /**
-     * Get all settings as key => formatted_value array (cached)
+     * Get all settings as key => formatted_value array (cached + memoized).
+     *
+     * @return array<string, mixed>
      */
     public function all(): array
     {
-        return Setting::all()->mapWithKeys(function ($item) {
-            return [$item->key => $item->formatted_value];
-        })->toArray();
+        if ($this->cachedAll !== null) {
+            return $this->cachedAll;
+        }
+
+        return $this->cachedAll = CacheVersion::remember('settings', 'all', [], self::CACHE_TTL, static function (): array {
+            return Setting::select(['key', 'value', 'type'])
+                ->get()
+                ->mapWithKeys(static fn (Setting $item): array => [$item->key => $item->formatted_value])
+                ->toArray();
+        });
     }
 
     /**
-     * Get settings by group
+     * Get settings by group.
      */
     public function getGroup(string $group): Collection
     {
-        return Setting::where('group', $group)->get();
+        return CacheVersion::remember('settings', 'group', ['group' => $group], self::CACHE_TTL, static function () use ($group): Collection {
+            return Setting::select(['id', 'group', 'key', 'value', 'type', 'description'])
+                ->where('group', $group)
+                ->get();
+        });
     }
 
     /**
-     * Set/update a setting value
+     * Set/update a setting value.
      */
     public function set(string $key, mixed $value, string $group = 'general', string $type = 'text'): Setting
     {
@@ -63,7 +83,7 @@ class SettingsService
     }
 
     /**
-     * Check if a feature flag is enabled
+     * Check if a feature flag is enabled.
      */
     public function isFeatureEnabled(string $featureKey): bool
     {
@@ -71,10 +91,12 @@ class SettingsService
     }
 
     /**
-     * Clear settings cache
+     * Clear settings cache and in-request memoization.
      */
     public function clearCache(): void
     {
+        $this->cachedAll = null;
         Cache::forget(self::CACHE_KEY);
+        CacheVersion::bump('settings');
     }
 }

@@ -1,10 +1,11 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Storefront;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Storefront\StoreJobApplicationRequest;
-use App\Models\Branch;
 use App\Services\JobApplicationService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\View\View;
@@ -20,17 +21,8 @@ class CareerController extends Controller
      */
     public function index(): View
     {
-        $branches = Branch::select(['id', 'name'])
-            ->where('is_active', true)
-            ->orderBy('sort_order', 'asc')
-            ->get();
-
-        $openPositions = [[
-            'title' => 'طلبات توظيف عامة',
-            'department' => 'التوريدات والتشطيبات والديكور',
-            'type' => 'تسجيل اهتمام',
-            'description' => 'أرسل خبراتك في مجال البناء أو التشطيب أو المبيعات. سنتواصل عند توفر فرصة مناسبة.',
-        ]];
+        $branches = $this->jobApplicationService->getActiveBranches();
+        $openPositions = $this->jobApplicationService->getOpenPositions();
 
         return view('storefront.careers.index', compact('branches', 'openPositions'));
     }

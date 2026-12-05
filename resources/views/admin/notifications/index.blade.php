@@ -53,8 +53,8 @@
             @php
                 $typeBg = match($item->type) {
                     'order' => 'bg-red-50 text-red-600 border-red-100',
-                    'message' => 'bg-blue-50 text-blue-600 border-blue-100',
-                    'job' => 'bg-purple-50 text-purple-600 border-purple-100',
+                    'message' => 'bg-secondary-50 text-secondary-700 border-secondary-200',
+                    'job' => 'bg-accent-50 text-charcoal-800 border-accent-200',
                     'review' => 'bg-amber-50 text-amber-600 border-amber-100',
                     default => 'bg-gray-50 text-gray-600 border-gray-100',
                 };

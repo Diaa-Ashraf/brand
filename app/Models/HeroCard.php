@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Traits\FlushesModuleCache;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -10,7 +11,7 @@ use Illuminate\Support\Facades\Storage;
 
 class HeroCard extends Model
 {
-    use HasFactory;
+    use FlushesModuleCache, HasFactory;
 
     protected $fillable = [
         'title',
@@ -78,8 +79,8 @@ class HeroCard extends Model
             return Storage::disk('public')->url($this->image);
         }
 
-        if (Storage::disk('public')->exists('hero-cards/' . $this->image)) {
-            return Storage::disk('public')->url('hero-cards/' . $this->image);
+        if (Storage::disk('public')->exists('hero-cards/'.$this->image)) {
+            return Storage::disk('public')->url('hero-cards/'.$this->image);
         }
 
         // Check if file exists in public directory directly
@@ -87,7 +88,6 @@ class HeroCard extends Model
             return asset($this->image);
         }
 
-        return asset('storage/' . $this->image);
+        return asset('storage/'.$this->image);
     }
 }
-

@@ -4,22 +4,24 @@ namespace App\Http\Controllers\Storefront;
 
 use App\Http\Controllers\Controller;
 use App\Models\Branch;
-use App\Models\Setting;
-use Illuminate\Http\Request;
+use App\Services\SettingsService;
+use App\Support\CacheVersion;
+use Illuminate\Support\Collection;
 use Illuminate\View\View;
 
 class PageController extends Controller
 {
+    public function __construct(
+        private readonly SettingsService $settingsService
+    ) {}
+
     /**
-     * Display the Horus Group about page and active branch overview.
+     * Display the Horus Fashion about page and active branch overview.
      */
     public function about(): View
     {
-        $branches = Branch::where('is_active', true)
-            ->orderBy('sort_order', 'asc')
-            ->get();
-
-        $settings = Setting::all()->pluck('formatted_value', 'key');
+        $branches = $this->getActiveBranches();
+        $settings = collect($this->settingsService->all());
 
         return view('storefront.about', compact('branches', 'settings'));
     }
@@ -29,11 +31,33 @@ class PageController extends Controller
      */
     public function branches(): View
     {
-        $branches = Branch::where('is_active', true)
-            ->orderBy('sort_order', 'asc')
-            ->get();
+        $branches = $this->getActiveBranches();
 
         return view('storefront.branches.index', compact('branches'));
+    }
+
+    private function getActiveBranches(): Collection
+    {
+        return CacheVersion::remember('branches', 'active_list', [], 900, static function (): Collection {
+            return Branch::select([
+                'id',
+                'name',
+                'slug',
+                'address',
+                'phone',
+                'whatsapp',
+                'working_hours',
+                'lat',
+                'lng',
+                'image',
+                'google_maps_url',
+                'is_active',
+                'sort_order',
+            ])
+                ->where('is_active', true)
+                ->orderBy('sort_order', 'asc')
+                ->get();
+        });
     }
 
     /**

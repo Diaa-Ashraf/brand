@@ -3,10 +3,10 @@
 @section('title', __('تعديل كارت الهيرو: ') . $hero_card->title)
 
 @section('content')
-<div class="max-w-4xl mx-auto space-y-6 text-right" dir="rtl">
+<div class="max-w-4xl mx-auto space-y-6 text-start" dir="rtl">
     
     <!-- Header -->
-    <div class="bg-white border border-[#EADBCC] rounded-2xl p-6 sm:p-8 shadow-sm flex items-center justify-between gap-4">
+    <div class="bg-white border border-surface-border rounded-2xl p-6 sm:p-8 shadow-sm flex items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 mb-1">
                 <a href="{{ route('admin.hero-cards.index') }}" class="text-xs font-bold text-[#C5A059] hover:underline">
@@ -14,7 +14,7 @@
                 </a>
             </div>
             <h1 class="font-sans text-2xl font-bold text-[#18181B]">
-                {{ __('تعديل كارت الهيرو: ') }} <span class="text-[#073F40]">{{ $hero_card->title }}</span>
+                {{ __('تعديل كارت الهيرو: ') }} <span class="text-primary-700">{{ $hero_card->title }}</span>
             </h1>
             <p class="text-xs sm:text-sm text-gray-500 mt-1">
                 {{ __('تعديل النصوص، الرابط، الصورة، وترتيب ظهور الكارت في واجهة الموقع.') }}
@@ -34,7 +34,7 @@
     @endif
 
     <!-- Form -->
-    <form action="{{ route('admin.hero-cards.update', $hero_card->id) }}" method="POST" enctype="multipart/form-data" class="bg-white border border-[#EADBCC] rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
+    <form action="{{ route('admin.hero-cards.update', $hero_card->id) }}" method="POST" enctype="multipart/form-data" class="bg-white border border-surface-border rounded-2xl p-6 sm:p-8 shadow-sm space-y-6">
         @csrf
         @method('PUT')
 
@@ -50,8 +50,8 @@
                        name="title" 
                        value="{{ old('title', $hero_card->title) }}" 
                        required 
-                       placeholder="مثال: دهانات SCIB العالمية"
-                       class="w-full bg-gray-50 border border-gray-200 focus:border-[#073F40] focus:bg-white rounded-xl px-4 py-2.5 text-xs text-gray-900 outline-none transition-all">
+                       placeholder="مثال: تشكيلة الكتان الجديدة"
+                       class="w-full bg-gray-50 border border-gray-200 focus:border-primary-600 focus:bg-white rounded-xl px-4 py-2.5 text-xs text-gray-900 outline-none transition-all">
             </div>
 
             <!-- Subtitle -->
@@ -63,8 +63,8 @@
                        id="subtitle" 
                        name="subtitle" 
                        value="{{ old('subtitle', $hero_card->subtitle) }}" 
-                       placeholder="مثال: خلط كمبيوتر فوري لأحدث درجات 2026"
-                       class="w-full bg-gray-50 border border-gray-200 focus:border-[#073F40] focus:bg-white rounded-xl px-4 py-2.5 text-xs text-gray-900 outline-none transition-all">
+                       placeholder="مثال: تخفيضات الربيع على جميع المقاسات"
+                       class="w-full bg-gray-50 border border-gray-200 focus:border-primary-600 focus:bg-white rounded-xl px-4 py-2.5 text-xs text-gray-900 outline-none transition-all">
             </div>
 
             <!-- Current Image & Upload New -->
@@ -83,7 +83,7 @@
                                name="image" 
                                accept="image/*"
                                @change="preview = URL.createObjectURL($event.target.files[0])"
-                               class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-700 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#073F40] file:text-white cursor-pointer">
+                               class="w-full bg-gray-50 border border-gray-200 rounded-xl px-3 py-2 text-xs text-gray-700 file:mr-4 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-primary-600 file:text-white cursor-pointer">
                         <span class="text-[11px] text-gray-400 block mt-1">صيغ JPG, PNG, WEBP حتى 10MB</span>
                     </div>
                 </div>
@@ -99,7 +99,7 @@
                        name="url" 
                        value="{{ old('url', $hero_card->url) }}" 
                        placeholder="مثال: /product/category/33 أو رابط واتساب"
-                       class="w-full bg-gray-50 border border-gray-200 focus:border-[#073F40] focus:bg-white rounded-xl px-4 py-2.5 text-xs text-gray-900 outline-none transition-all text-left" dir="ltr">
+                       class="w-full bg-gray-50 border border-gray-200 focus:border-primary-600 focus:bg-white rounded-xl px-4 py-2.5 text-xs text-gray-900 outline-none transition-all text-left" dir="ltr">
             </div>
 
             <!-- Link Text -->
@@ -111,8 +111,8 @@
                        id="link_text" 
                        name="link_text" 
                        value="{{ old('link_text', $hero_card->link_text) }}" 
-                       placeholder="مثال: تسوق دهانات SCIB ←"
-                       class="w-full bg-gray-50 border border-gray-200 focus:border-[#073F40] focus:bg-white rounded-xl px-4 py-2.5 text-xs text-gray-900 outline-none transition-all">
+                       placeholder="مثال: تسوق التشكيلة ←"
+                       class="w-full bg-gray-50 border border-gray-200 focus:border-primary-600 focus:bg-white rounded-xl px-4 py-2.5 text-xs text-gray-900 outline-none transition-all">
             </div>
 
             <!-- Badge Text (Optional) -->
@@ -125,7 +125,7 @@
                        name="badge_text" 
                        value="{{ old('badge_text', $hero_card->badge_text) }}" 
                        placeholder="مثال: خصم 20% أو وكيل معتمد"
-                       class="w-full bg-gray-50 border border-gray-200 focus:border-[#073F40] focus:bg-white rounded-xl px-4 py-2.5 text-xs text-gray-900 outline-none transition-all">
+                       class="w-full bg-gray-50 border border-gray-200 focus:border-primary-600 focus:bg-white rounded-xl px-4 py-2.5 text-xs text-gray-900 outline-none transition-all">
             </div>
 
             <!-- Display Order -->
@@ -138,7 +138,7 @@
                        name="order" 
                        value="{{ old('order', $hero_card->order) }}" 
                        min="0"
-                       class="w-full bg-gray-50 border border-gray-200 focus:border-[#073F40] focus:bg-white rounded-xl px-4 py-2.5 text-xs text-gray-900 outline-none transition-all">
+                       class="w-full bg-gray-50 border border-gray-200 focus:border-primary-600 focus:bg-white rounded-xl px-4 py-2.5 text-xs text-gray-900 outline-none transition-all">
             </div>
 
             <!-- Is Active -->
@@ -148,7 +148,7 @@
                            name="is_active" 
                            value="1" 
                            {{ old('is_active', $hero_card->is_active) ? 'checked' : '' }}
-                           class="w-4 h-4 rounded text-[#073F40] border-gray-300 focus:ring-[#073F40]">
+                           class="w-4 h-4 rounded text-primary-600 border-gray-300 focus:ring-primary-600">
                     <span class="font-bold text-xs text-gray-900">{{ __('تفعيل وعرض الكارت في الصفحة الرئيسية مباشرة') }}</span>
                 </label>
             </div>
@@ -159,7 +159,7 @@
             <a href="{{ route('admin.hero-cards.index') }}" class="px-5 py-2.5 rounded-xl border border-gray-300 text-gray-700 font-bold text-xs hover:bg-gray-50 transition-colors">
                 {{ __('إلغاء') }}
             </a>
-            <button type="submit" class="px-6 py-2.5 rounded-xl bg-[#073F40] hover:bg-[#0B5759] text-white font-black text-xs shadow-md transition-all cursor-pointer">
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white font-black text-xs shadow-md transition-all cursor-pointer">
                 {{ __('تحديث الكارت') }}
             </button>
         </div>

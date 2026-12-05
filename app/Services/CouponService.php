@@ -14,10 +14,10 @@ class CouponService
     public function validateCoupon(string $code, float $subtotal, ?int $userId = null, ?string $phone = null, ?array $cartItems = null): array
     {
         $code = trim(strtoupper($code));
-        
+
         $coupon = Coupon::with(['product', 'category'])->where('code', $code)->first();
 
-        if (!$coupon) {
+        if (! $coupon) {
             return [
                 'valid' => false,
                 'message' => 'كود الكوبون غير صحيح، يرجى التأكد من الرمز وإعادة المحاولة.',
@@ -26,7 +26,7 @@ class CouponService
             ];
         }
 
-        if (!$coupon->is_active) {
+        if (! $coupon->is_active) {
             return [
                 'valid' => false,
                 'message' => 'هذا الكوبون غير متاح أو متوقف مؤقتاً حالياً.',
@@ -40,7 +40,7 @@ class CouponService
         if ($coupon->starts_at && $now->lt($coupon->starts_at)) {
             return [
                 'valid' => false,
-                'message' => 'هذا الكوبون سيبدأ سريانه قريباً في ' . $coupon->starts_at->format('Y-m-d') . '.',
+                'message' => 'هذا الكوبون سيبدأ سريانه قريباً في '.$coupon->starts_at->format('Y-m-d').'.',
                 'coupon' => null,
                 'discount' => 0.00,
             ];
@@ -74,16 +74,17 @@ class CouponService
         }
 
         // Check if coupon is restricted to a specific product
-        if ($coupon->product_id && !empty($cartItems)) {
+        if ($coupon->product_id && ! empty($cartItems)) {
             $hasTargetProduct = false;
             foreach ($cartItems as $item) {
-                if ((int)($item['product_id'] ?? 0) === (int)$coupon->product_id) {
+                if ((int) ($item['product_id'] ?? 0) === (int) $coupon->product_id) {
                     $hasTargetProduct = true;
                     break;
                 }
             }
-            if (!$hasTargetProduct) {
+            if (! $hasTargetProduct) {
                 $productName = $coupon->product?->name ?? 'منتج محدد';
+
                 return [
                     'valid' => false,
                     'message' => "هذا الكوبون مخصص لمنتج ({$productName})، يرجى إضافة هذا الصنف أولاً إلى سلة المشتريات للاستفادة من الخصم.",
@@ -124,7 +125,7 @@ class CouponService
 
         return [
             'valid' => true,
-            'message' => "تم تفعيل كود الخصم ({$coupon->code}) بنجاح! وفرت " . number_format($discount, 2) . ' ج.م.',
+            'message' => "تم تفعيل كود الخصم ({$coupon->code}) بنجاح! وفرت ".number_format($discount, 2).' ج.م.',
             'coupon' => $coupon,
             'discount' => $discount,
         ];
@@ -135,12 +136,20 @@ class CouponService
      */
     public function getAvailableCoupons(?float $subtotal = null): Collection
     {
-        return Coupon::active()
-            ->with(['product:id,name,image', 'category:id,name'])
-            ->orderByRaw('CASE WHEN product_id IS NULL THEN 0 ELSE 1 END')
-            ->orderBy('created_at', 'desc')
-            ->take(6)
-            ->get();
+        return \App\Support\CacheVersion::remember(
+            'coupons',
+            'active_list',
+            [],
+            300,
+            static function (): Collection {
+                return Coupon::active()
+                    ->with(['product:id,name,image', 'category:id,name'])
+                    ->orderByRaw('CASE WHEN product_id IS NULL THEN 0 ELSE 1 END')
+                    ->orderBy('created_at', 'desc')
+                    ->take(6)
+                    ->get();
+            }
+        );
     }
 
     /**
@@ -148,17 +157,26 @@ class CouponService
      */
     public function getActiveCouponsForProduct(int $productId, ?int $categoryId = null): Collection
     {
-        return Coupon::active()
-            ->where(function ($q) use ($productId, $categoryId) {
-                $q->where('product_id', $productId)
-                  ->orWhereNull('product_id');
-                if ($categoryId) {
-                    $q->orWhere('category_id', $categoryId);
-                }
-            })
-            ->orderByRaw('CASE WHEN product_id = ? THEN 0 WHEN category_id = ? THEN 1 ELSE 2 END', [$productId, $categoryId ?? 0])
-            ->take(3)
-            ->get();
+        return \App\Support\CacheVersion::remember(
+            'coupons',
+            'active_for_product',
+            ['product_id' => $productId, 'category_id' => $categoryId ?? 0],
+            600,
+            static function () use ($productId, $categoryId): Collection {
+                return Coupon::active()
+                    ->with(['product:id,name', 'category:id,name'])
+                    ->where(function ($q) use ($productId, $categoryId) {
+                        $q->where('product_id', $productId)
+                            ->orWhereNull('product_id');
+                        if ($categoryId) {
+                            $q->orWhere('category_id', $categoryId);
+                        }
+                    })
+                    ->orderByRaw('CASE WHEN product_id = ? THEN 0 WHEN category_id = ? THEN 1 ELSE 2 END', [$productId, $categoryId ?? 0])
+                    ->take(3)
+                    ->get();
+            }
+        );
     }
 
     /**
@@ -180,6 +198,7 @@ class CouponService
 
             return true;
         }
+
         return false;
     }
 }

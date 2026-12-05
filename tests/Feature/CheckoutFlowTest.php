@@ -1,23 +1,25 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Feature;
 
-use Tests\TestCase;
-use App\Models\Product;
+use App\Models\Branch;
 use App\Models\Category;
 use App\Models\Order;
-use App\Models\User;
-use App\Models\Branch;
+use App\Models\Product;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
-use Illuminate\Support\Facades\Storage;
+use Tests\TestCase;
 
 class CheckoutFlowTest extends TestCase
 {
     use RefreshDatabase;
 
     protected Category $category;
+
     protected Product $product;
+
     protected Branch $branch;
 
     protected function setUp(): void
@@ -25,28 +27,26 @@ class CheckoutFlowTest extends TestCase
         parent::setUp();
 
         $this->category = Category::create([
-            'name' => 'الأجبان الطبيعية',
-            'slug' => 'natural-cheeses',
+            'name' => 'القمصان والبولو',
+            'slug' => 'shirts-polo',
             'image' => 'default-cat.jpg',
-            'is_active' => true,
         ]);
 
         $this->product = Product::create([
-            'name' => 'جبن قريش فلاحي',
-            'slug' => 'cottage-cheese-baladi',
+            'name' => 'قميص كتان كلاسيك',
+            'slug' => 'classic-linen-shirt',
             'category_id' => $this->category->id,
-            'price' => 80.00,
+            'price' => 640.00,
             'stock_quantity' => 25,
             'quantity' => 25,
             'is_active' => true,
             'is_available' => true,
-            'is_weighted' => true,
         ]);
 
         $this->branch = Branch::create([
-            'name' => 'فرع العامرية الرئيسي',
-            'slug' => 'ameriya-main-branch',
-            'address' => 'شارع المستشفى بجوار الإسعاف',
+            'name' => 'فرع حدائق الأهرام الرئيسي',
+            'slug' => 'hadayek-ahram-main',
+            'address' => '٢٢ع حدائق الأهرام، بوابة حورس',
             'phone' => '01011112222',
             'is_active' => true,
         ]);
@@ -54,10 +54,9 @@ class CheckoutFlowTest extends TestCase
 
     public function test_complete_checkout_flow_with_cash_on_delivery(): void
     {
-        // 1. Add product to cart (500g half kg -> 40 EGP)
+        // 1. Add product to cart
         $this->postJson(route('AddToCart', $this->product->id), [
             'quantity' => 1,
-            'portion_type' => '500g',
         ])->assertOk();
 
         // 2. Submit checkout order with Cash on Delivery
@@ -65,7 +64,7 @@ class CheckoutFlowTest extends TestCase
             'name' => 'محمد إبراهيم',
             'phone' => '01012345678',
             'branch_id' => $this->branch->id,
-            'address' => 'العامرية، شارع المركز التجاري',
+            'address' => 'حدائق الأهرام، بوابة حورس',
             'delivery_type' => Order::DELIVERY_TYPE_DELIVERY,
             'payment_method' => Order::PAYMENT_METHOD_CASH,
             'notes' => 'يرجى الاتصال قبل الوصول بـ 10 دقائق',
@@ -85,7 +84,7 @@ class CheckoutFlowTest extends TestCase
         $order = Order::where('phone', '01012345678')->first();
         $this->assertNotNull($order);
         $this->assertCount(1, $order->orderItems);
-        $this->assertEquals(40.00, $order->orderItems->first()->price);
+        $this->assertEquals(640.00, $order->orderItems->first()->price);
 
         // Stock should be deducted
         $this->assertEquals(24, $this->product->fresh()->stock_quantity);
@@ -96,7 +95,6 @@ class CheckoutFlowTest extends TestCase
         // 1. Add product to cart
         $this->postJson(route('AddToCart', $this->product->id), [
             'quantity' => 2,
-            'portion_type' => 'piece',
         ])->assertOk();
 
         $receiptFile = UploadedFile::fake()->image('receipt.jpg', 600, 600);
@@ -136,7 +134,6 @@ class CheckoutFlowTest extends TestCase
     {
         $this->postJson(route('AddToCart', $this->product->id), [
             'quantity' => 1,
-            'portion_type' => 'piece',
         ])->assertOk();
 
         $checkoutData = [

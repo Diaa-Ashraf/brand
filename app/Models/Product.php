@@ -1,15 +1,18 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
+use App\Enums\Product\Fit;
+use App\Enums\Product\Gender;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\SoftDeletes;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
-use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Product extends Model
 {
@@ -17,20 +20,54 @@ class Product extends Model
 
     protected static function booted(): void
     {
-        static::deleting(function (Product $product) {
+        static::deleting(function (Product $product): void {
+            if ($product->isForceDeleting()) {
+                $product->deals()->delete();
+                $product->reviews()->delete();
+                $product->wishlistItems()->delete();
+                $product->images()->each(static function (ProductImage $image): void {
+                    $image->delete();
+                });
+                $product->bundles()->detach();
+                $product->variants()->withTrashed()->forceDelete();
+
+                return;
+            }
+
             $product->deals()->delete();
             $product->reviews()->delete();
             $product->wishlistItems()->delete();
-            $product->images()->delete();
             $product->bundles()->detach();
+            $product->variants()->delete();
+        });
+
+        static::saved(static function (): void {
+            self::$resolvedImageUrls = [];
+        });
+
+        static::deleted(static function (): void {
+            self::$resolvedImageUrls = [];
+        });
+
+        static::restoring(function (Product $product): void {
+            self::$resolvedImageUrls = [];
+            $product->variants()->withTrashed()->restore();
         });
     }
 
     protected $fillable = [
         'name',
+        'sku',
         'description',
         'keywords',
         'category_id',
+        'brand_id',
+        'section_id',
+        'gender',
+        'season',
+        'fit',
+        'material',
+        'care_instructions',
         'image',
         'quantity',
         'stock_quantity',
@@ -49,6 +86,8 @@ class Product extends Model
 
     protected $casts = [
         'keywords' => 'array',
+        'brand_id' => 'integer',
+        'section_id' => 'integer',
         'price' => 'decimal:2',
         'discount_price' => 'decimal:2',
         'featured' => 'boolean',
@@ -62,38 +101,75 @@ class Product extends Model
 
     protected $appends = ['image_url', 'final_price', 'has_discount', 'discount_percentage'];
 
+    /** @var array<string, string> */
+    private static array $resolvedImageUrls = [];
+
     public function getImageUrlAttribute(): ?string
     {
-        if (!$this->image) {
+        if (! array_key_exists('image', $this->attributes) || ! $this->attributes['image']) {
             return null;
         }
 
-        if (str_starts_with($this->image, 'http://') || str_starts_with($this->image, 'https://') || str_starts_with($this->image, '//')) {
-            return $this->image;
+        $image = (string) $this->attributes['image'];
+
+        if ($image === 'default.jpg') {
+            return asset('assets/site/img/horus-product-placeholder.svg');
         }
 
-        if (str_starts_with($this->image, '/storage/') || str_starts_with($this->image, 'storage/')) {
-            return asset(ltrim($this->image, '/'));
+        if (str_starts_with($image, 'http://') || str_starts_with($image, 'https://') || str_starts_with($image, '//')) {
+            return $image;
         }
 
-        if (Storage::disk('public')->exists("products/{$this->image}")) {
-            return Storage::disk('public')->url("products/{$this->image}");
+        if (str_starts_with($image, '/storage/') || str_starts_with($image, 'storage/')) {
+            return asset(ltrim($image, '/'));
         }
 
-        if (Storage::disk('public')->exists($this->image)) {
-            return Storage::disk('public')->url($this->image);
+        if (str_starts_with($image, 'assets/') || str_starts_with($image, '/assets/')) {
+            return asset(ltrim($image, '/'));
         }
 
-        if (file_exists(public_path($this->image))) {
-            return asset($this->image);
+        if (isset(self::$resolvedImageUrls[$image])) {
+            return self::$resolvedImageUrls[$image];
         }
 
-        return asset('assets/site/img/horus-product-placeholder.svg');
+        if (is_file(public_path($image))) {
+            return self::$resolvedImageUrls[$image] = asset(ltrim($image, '/'));
+        }
+
+        if (is_file(storage_path("app/public/products/{$image}"))) {
+            return self::$resolvedImageUrls[$image] = asset("storage/products/{$image}");
+        }
+
+        if (is_file(storage_path("app/public/{$image}"))) {
+            return self::$resolvedImageUrls[$image] = asset('storage/'.ltrim($image, '/'));
+        }
+
+        return self::$resolvedImageUrls[$image] = asset('assets/site/img/horus-product-placeholder.svg');
     }
 
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    public function brand(): BelongsTo
+    {
+        return $this->belongsTo(Brand::class);
+    }
+
+    public function section(): BelongsTo
+    {
+        return $this->belongsTo(Section::class);
+    }
+
+    public function variants(): HasMany
+    {
+        return $this->hasMany(ProductVariant::class);
+    }
+
+    public function activeVariants(): HasMany
+    {
+        return $this->hasMany(ProductVariant::class)->where('is_active', true);
     }
 
     public function orderItems(): HasMany
@@ -141,6 +217,17 @@ class Product extends Model
             ->withTimestamps();
     }
 
+    public function collections(): BelongsToMany
+    {
+        return $this->belongsToMany(Collection::class, 'collection_product')
+            ->withPivot('sort_order');
+    }
+
+    public function lookbookItems(): HasMany
+    {
+        return $this->hasMany(LookbookItem::class);
+    }
+
     // Scopes
     public function scopeActive(Builder $query): Builder
     {
@@ -157,7 +244,7 @@ class Product extends Model
         return $query->where('is_available', true)
             ->where(function ($q) {
                 $q->where('stock_quantity', '>', 0)
-                  ->orWhere('quantity', '>', 0);
+                    ->orWhere('quantity', '>', 0);
             });
     }
 
@@ -169,13 +256,17 @@ class Product extends Model
     // Accessors
     public function getHasDiscountAttribute(): bool
     {
-        if (!is_null($this->discount_price) && $this->discount_price > 0 && $this->discount_price < $this->price) {
+        $price = array_key_exists('price', $this->attributes) ? (float) ($this->attributes['price'] ?? 0) : 0.0;
+        $discountPrice = array_key_exists('discount_price', $this->attributes) ? $this->attributes['discount_price'] : null;
+
+        if ($discountPrice !== null && (float) $discountPrice > 0 && (float) $discountPrice < $price) {
             return true;
         }
 
         if ($this->relationLoaded('deals')) {
-            $activeDeal = $this->deals->first(fn($d) => $d->is_valid);
-            return !is_null($activeDeal);
+            $activeDeal = $this->deals->first(fn ($d) => $d->is_valid);
+
+            return ! is_null($activeDeal);
         }
 
         return $this->deals()->active()->exists();
@@ -183,12 +274,15 @@ class Product extends Model
 
     public function getFinalPriceAttribute(): float
     {
-        if (!is_null($this->discount_price) && $this->discount_price > 0 && $this->discount_price < $this->price) {
-            return (float) $this->discount_price;
+        $price = array_key_exists('price', $this->attributes) ? (float) ($this->attributes['price'] ?? 0) : 0.0;
+        $discountPrice = array_key_exists('discount_price', $this->attributes) ? $this->attributes['discount_price'] : null;
+
+        if ($discountPrice !== null && (float) $discountPrice > 0 && (float) $discountPrice < $price) {
+            return (float) $discountPrice;
         }
 
         if ($this->relationLoaded('deals')) {
-            $activeDeal = $this->deals->first(fn($d) => $d->is_valid);
+            $activeDeal = $this->deals->first(fn ($d) => $d->is_valid);
             if ($activeDeal) {
                 return (float) $activeDeal->deal_price;
             }
@@ -199,38 +293,85 @@ class Product extends Model
             }
         }
 
-        return (float) $this->price;
+        return $price;
     }
 
     public function getDiscountPercentageAttribute(): int
     {
-        if (!$this->has_discount || $this->price <= 0) {
+        $price = array_key_exists('price', $this->attributes) ? (float) ($this->attributes['price'] ?? 0) : 0.0;
+
+        if (! $this->has_discount || $price <= 0) {
             return 0;
         }
 
-        return (int) round((($this->price - $this->final_price) / $this->price) * 100);
+        return (int) round((($price - $this->final_price) / $price) * 100);
     }
 
     public function getFormattedPriceAttribute(): string
     {
-        if ((float) $this->price <= 0) {
+        $price = array_key_exists('price', $this->attributes) ? (float) ($this->attributes['price'] ?? 0) : 0.0;
+
+        if ($price <= 0) {
             return 'السعر عند الاستفسار';
         }
 
-        return number_format($this->price, 2) . ' ج.م';
+        return number_format($price, 2).' ج.م';
     }
 
     public function getFormattedFinalPriceAttribute(): string
     {
-        if ((float) $this->final_price <= 0) {
+        if ($this->final_price <= 0) {
             return 'السعر عند الاستفسار';
         }
 
-        return number_format($this->final_price, 2) . ' ج.م';
+        return number_format($this->final_price, 2).' ج.م';
     }
 
     public function getAvailableStockAttribute(): int
     {
-        return max($this->stock_quantity, $this->quantity);
+        if ($this->relationLoaded('variants') && $this->variants->isNotEmpty()) {
+            return (int) $this->variants->where('is_active', true)->sum('stock_quantity');
+        }
+
+        $stockQuantity = array_key_exists('stock_quantity', $this->attributes) ? (int) ($this->attributes['stock_quantity'] ?? 0) : 0;
+        $quantity = array_key_exists('quantity', $this->attributes) ? (int) ($this->attributes['quantity'] ?? 0) : 0;
+
+        return max($stockQuantity, $quantity);
+    }
+
+    public function getGenderEnumAttribute(): ?Gender
+    {
+        if (! array_key_exists('gender', $this->attributes) || ! $this->attributes['gender']) {
+            return null;
+        }
+
+        return Gender::tryFrom((string) $this->attributes['gender']);
+    }
+
+    public function getFitEnumAttribute(): ?Fit
+    {
+        if (! array_key_exists('fit', $this->attributes) || ! $this->attributes['fit']) {
+            return null;
+        }
+
+        return Fit::tryFrom((string) $this->attributes['fit']);
+    }
+
+    public function getGenderLabelAttribute(): ?string
+    {
+        if (! array_key_exists('gender', $this->attributes) || ! $this->attributes['gender']) {
+            return null;
+        }
+
+        return $this->gender_enum?->label() ?? (string) $this->attributes['gender'];
+    }
+
+    public function getFitLabelAttribute(): ?string
+    {
+        if (! array_key_exists('fit', $this->attributes) || ! $this->attributes['fit']) {
+            return null;
+        }
+
+        return $this->fit_enum?->label() ?? (string) $this->attributes['fit'];
     }
 }

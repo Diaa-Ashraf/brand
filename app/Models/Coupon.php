@@ -2,16 +2,25 @@
 
 namespace App\Models;
 
+use App\Traits\FlushesModuleCache;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Carbon\Carbon;
 
 class Coupon extends Model
 {
-    use HasFactory;
+    use FlushesModuleCache, HasFactory;
+
+    /**
+     * @return list<string>
+     */
+    public static function relatedCacheModules(): array
+    {
+        return ['coupons', 'catalog'];
+    }
 
     protected $fillable = [
         'code',
@@ -60,6 +69,7 @@ class Coupon extends Model
     public function scopeActive(Builder $query): Builder
     {
         $now = Carbon::now();
+
         return $query->where('is_active', true)
             ->where(function ($q) use ($now) {
                 $q->whereNull('starts_at')->orWhere('starts_at', '<=', $now);
@@ -75,25 +85,27 @@ class Coupon extends Model
     public function getFormattedDiscountAttribute(): string
     {
         if ($this->type === 'percentage') {
-            return (float)$this->value . '%';
+            return (float) $this->value.'%';
         }
-        return number_format((float)$this->value, 2) . ' ج.م';
+
+        return number_format((float) $this->value, 2).' ج.م';
     }
 
     public function getTargetLabelAttribute(): string
     {
-        if ($this->product_id && $this->product) {
-            return 'مخصص لمنتج: ' . $this->product->name;
+        if ($this->product_id && $this->relationLoaded('product') && $this->product) {
+            return 'مخصص لمنتج: '.$this->product->name;
         }
-        if ($this->category_id && $this->category) {
-            return 'مخصص لقسم: ' . $this->category->name;
+        if ($this->category_id && $this->relationLoaded('category') && $this->category) {
+            return 'مخصص لقسم: '.$this->category->name;
         }
+
         return 'شامل جميع المنتجات';
     }
 
     public function isValidForAmount(float $amount): bool
     {
-        if (!$this->is_active) {
+        if (! $this->is_active) {
             return false;
         }
 
@@ -119,18 +131,18 @@ class Coupon extends Model
 
     public function calculateDiscount(float $subtotal, ?array $cartItems = null): float
     {
-        if (!$this->isValidForAmount($subtotal)) {
+        if (! $this->isValidForAmount($subtotal)) {
             return 0.00;
         }
 
         $applicableSubtotal = $subtotal;
 
         // If coupon is targeted to a specific product
-        if ($this->product_id && !empty($cartItems)) {
+        if ($this->product_id && ! empty($cartItems)) {
             $productSubtotal = 0.0;
             foreach ($cartItems as $item) {
-                if ((int)($item['product_id'] ?? 0) === (int)$this->product_id) {
-                    $productSubtotal += (float)($item['total'] ?? 0);
+                if ((int) ($item['product_id'] ?? 0) === (int) $this->product_id) {
+                    $productSubtotal += (float) ($item['total'] ?? 0);
                 }
             }
             if ($productSubtotal <= 0) {
@@ -144,6 +156,7 @@ class Coupon extends Model
             if ($this->max_discount_amount !== null) {
                 $discount = min($discount, (float) $this->max_discount_amount);
             }
+
             return round(min($discount, $applicableSubtotal), 2);
         }
 

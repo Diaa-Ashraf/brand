@@ -1,0 +1,31 @@
+@extends('layouts.admin')
+
+@section('title', 'إضافة علامة تجارية')
+
+@section('content')
+<div class="max-w-4xl mx-auto space-y-6">
+    <div data-animate="fade-up" class="bg-white border border-surface-border rounded-2xl p-6 shadow-sm flex items-center justify-between gap-4">
+        <div class="min-w-0">
+            <h1 class="text-xl sm:text-2xl font-bold text-charcoal-heading">إضافة علامة تجارية جديدة</h1>
+            <p class="text-xs text-charcoal-muted mt-1">أضف براند جديداً لربطه بمنتجات الملابس.</p>
+        </div>
+        <a href="{{ route('admin.brands.index') }}" class="px-4 py-2 rounded-xl bg-canvas-subtle hover:bg-canvas-dark text-charcoal-heading text-xs font-bold transition-colors shrink-0">
+            رجوع
+        </a>
+    </div>
+
+    <form data-animate="fade-up" action="{{ route('admin.brands.store') }}" method="POST" enctype="multipart/form-data" class="bg-white border border-surface-border rounded-2xl p-6 shadow-sm space-y-6">
+        @csrf
+        @include('admin.brands._form', ['brand' => null])
+
+        <div class="flex items-center justify-end gap-3 pt-4 border-t border-surface-border">
+            <a href="{{ route('admin.brands.index') }}" class="px-5 py-2.5 rounded-xl bg-canvas-subtle hover:bg-canvas-dark text-charcoal-heading text-xs font-bold transition-colors">
+                إلغاء
+            </a>
+            <button type="submit" class="px-6 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold shadow-sm transition-colors cursor-pointer">
+                حفظ العلامة التجارية
+            </button>
+        </div>
+    </form>
+</div>
+@endsection

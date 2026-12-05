@@ -1,676 +1,604 @@
-{{-- resources/views/storefront/products/show.blade.php --}}
 @extends('layouts.storefront')
 
-@section('title', $product->name . ' | مؤسسة حورس للتوريدات والتشطيبات')
-@section('meta_description', Str::limit(strip_tags($product->description), 160))
+@section('title', $product->name . ' | ' . settings('site_name', 'حورس للأزياء'))
+@section('meta_description', Str::limit(strip_tags((string) $product->description), 160))
 
 @php
-    $finalPrice = $product->final_price ?? $product->discount_price ?? $product->price;
-    $isQuoteOnly = (float) $finalPrice <= 0;
-    $hasDiscount = ($product->discount_price && $product->discount_price < $product->price);
-    $discountPercent = $hasDiscount && $product->price > 0 ? round((($product->price - $product->discount_price) / $product->price) * 100) : 0;
-    $isInStock = ($product->is_available && ($product->stock_quantity > 0 || $product->quantity > 0));
-    $isWeighted = (bool)$product->is_weighted;
-    $measureUnit = match ($product->unit_type) {
-        'kg' => 'كيلوجرام',
-        'gram' => 'جرام',
-        'liter' => 'لتر',
-        'meter' => 'متر',
-        'pack' => 'عبوة',
-        default => 'قطعة',
-    };
-    $storeWhatsApp = settings('store_whatsapp', '201002527072');
-    $cleanWhatsApp = preg_replace('/[^0-9]/', '', $storeWhatsApp);
-    $storePhone = settings('store_phone', '01002527072');
+    $finalPrice = (float) ($product->final_price ?? $product->discount_price ?? $product->price);
+    $isQuoteOnly = $finalPrice <= 0;
+    $hasDiscount = (bool) ($product->has_discount ?? false);
+    $discountPercent = (int) ($product->discount_percentage ?? 0);
+    $availableStock = (int) ($product->available_stock ?? 0);
+    $isInStock = (bool) $product->is_available && $availableStock > 0;
+    $defaultImage = $product->image_url ?? asset('assets/site/img/horus-product-placeholder.svg');
+    $storeWhatsApp = preg_replace('/[^0-9]/', '', (string) settings('store_whatsapp', '201002527072'));
+
+    $variantsPayload = $product->variants
+        ->where('is_active', true)
+        ->values()
+        ->map(static function ($variant) use ($finalPrice): array {
+            $override = $variant->price !== null && (float) $variant->price > 0
+                ? (float) $variant->price
+                : $finalPrice;
+
+            return [
+                'id' => $variant->id,
+                'color_id' => $variant->color_id,
+                'color_name' => $variant->color?->name,
+                'color_hex' => $variant->color?->hex,
+                'size_id' => $variant->size_id,
+                'size_name' => $variant->size?->name,
+                'sku' => $variant->sku,
+                'price' => $override,
+                'stock_quantity' => (int) $variant->stock_quantity,
+            ];
+        })
+        ->all();
+
+    $imagesPayload = $product->images
+        ->values()
+        ->map(static fn ($img): array => [
+            'id' => $img->id,
+            'color_id' => $img->color_id,
+            'url' => $img->image_url,
+        ])
+        ->all();
+
+    $reviewsCount = $product->reviews->count();
+    $avgRating = $reviewsCount > 0 ? round((float) $product->reviews->avg('rating'), 1) : 0.0;
+
+    $fitFeedbackOptions = \App\Enums\Product\FitFeedback::options();
+    $fitReviews = $product->reviews->filter(static fn ($r): bool => ! empty($r->fit_feedback));
+    $fitTotal = $fitReviews->count();
+    $fitCounts = [
+        'runs_small' => $fitReviews->where('fit_feedback', 'runs_small')->count(),
+        'true_to_size' => $fitReviews->where('fit_feedback', 'true_to_size')->count(),
+        'runs_large' => $fitReviews->where('fit_feedback', 'runs_large')->count(),
+    ];
+
     $productSchema = [
         '@context' => 'https://schema.org/',
         '@type' => 'Product',
         'name' => $product->name,
-        'image' => $product->image_url,
-        'description' => strip_tags($product->description ?? ''),
-        'brand' => ['@type' => 'Brand', 'name' => 'مؤسسة حورس للتوريدات والتشطيبات'],
+        'image' => $defaultImage,
+        'description' => strip_tags((string) ($product->description ?? '')),
+        'brand' => ['@type' => 'Brand', 'name' => $product->brand?->name ?? settings('site_name', 'حورس للأزياء')],
     ];
-    if (!$isQuoteOnly) {
+    if (! $isQuoteOnly) {
         $productSchema['offers'] = [
             '@type' => 'Offer',
             'priceCurrency' => 'EGP',
-            'price' => number_format((float) $finalPrice, 2, '.', ''),
+            'price' => number_format($finalPrice, 2, '.', ''),
             'availability' => $isInStock ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
             'itemCondition' => 'https://schema.org/NewCondition',
         ];
     }
-    $reviewsCount = $product->reviews->count();
-    $avgRating = $reviewsCount > 0 ? round($product->reviews->avg('rating'), 1) : 4.8;
 @endphp
 
 @push('styles')
-<!-- Schema.org JSON-LD Structured Data for Store Product -->
 <script type="application/ld+json">
 {!! json_encode($productSchema, JSON_HEX_TAG | JSON_HEX_APOS | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE) !!}
 </script>
 @endpush
 
 @section('content')
-<div class="bg-[#EAEDED] py-4 sm:py-6 font-sans text-right" dir="rtl"
-     x-data="{
-         basePrice: {{ (float)$finalPrice }},
-         isWeighted: {{ $isWeighted && in_array($product->unit_type, ['kg', 'gram', 'liter', 'meter'], true) ? 'true' : 'false' }},
-         portionType: 'piece',
-         customAmount: 50,
-         notes: '',
-         quantity: 1,
-         maxStock: {{ $product->stock_quantity ?: 99 }},
-         adding: false,
+<div class="bg-canvas-base min-h-screen py-6 sm:py-8"
+     dir="rtl"
+     x-data="productDetail({
+         productId: {{ $product->id }},
+         basePrice: {{ $finalPrice }},
+         comparePrice: {{ (float) $product->price }},
+         defaultImage: @js($defaultImage),
+         addUrl: @js(route('AddToCart', $product->id)),
+         checkoutUrl: @js(route('checkout.index')),
+         variants: @js($variantsPayload),
+         images: @js($imagesPayload),
+         fallbackStock: {{ $isInStock ? $availableStock : 0 }},
+     })">
 
-         get unitPrice() {
-             if (!this.isWeighted || this.portionType === 'piece') {
-                 return this.basePrice;
-             }
-             if (this.portionType === '125g') return Math.round(this.basePrice * 0.125 * 100) / 100;
-             if (this.portionType === '250g') return Math.round(this.basePrice * 0.25 * 100) / 100;
-             if (this.portionType === '500g') return Math.round(this.basePrice * 0.5 * 100) / 100;
-             if (this.portionType === '1000g' || this.portionType === '1kg') return this.basePrice;
-             if (this.portionType === 'custom_price') return parseFloat(this.customAmount) || 0;
-             return this.basePrice;
-         },
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
 
-         get totalPrice() {
-             return (this.unitPrice * this.quantity).toFixed(2);
-         },
-
-         increase() { if (this.quantity < this.maxStock) this.quantity++ },
-         decrease() { if (this.quantity > 1) this.quantity-- },
-
-         addToCart(redirectCheckout = false) {
-             this.adding = true;
-             fetch('{{ route('AddToCart', $product->id) }}', {
-                 method: 'POST',
-                 headers: {
-                     'Content-Type': 'application/json',
-                     'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
-                     'Accept': 'application/json'
-                 },
-                 body: JSON.stringify({
-                     quantity: this.quantity,
-                     portion_type: this.portionType,
-                     custom_amount: this.portionType === 'custom_price' ? parseFloat(this.customAmount) : null,
-                     notes: this.notes
-                 })
-             })
-             .then(res => res.json())
-             .then(data => {
-                 this.adding = false;
-                 if (data.success || data.status) {
-                     toastr.success(data.message || 'تمت إضافة المنتج إلى عربة التسوق بنجاح');
-                     window.dispatchEvent(new CustomEvent('cart-updated', { detail: { count: data.cart_count ?? data.count } }));
-                     if (redirectCheckout) {
-                         window.location.href = '{{ route('checkout.index') }}';
-                     }
-                 } else {
-                     toastr.error(data.message || 'حدث خطأ أثناء الإضافة');
-                 }
-             })
-             .catch(err => {
-                 this.adding = false;
-                 toastr.error('حدث خطأ أثناء الإضافة بالسلة');
-             });
-         }
-     }">
-
-    <div class="max-w-[1500px] mx-auto px-2 sm:px-4 space-y-4">
-
-        <!-- Amazon Egypt Breadcrumb Navigation -->
-        <nav class="flex items-center gap-1.5 text-xs text-gray-500 font-medium py-1 px-1 flex-wrap" aria-label="Breadcrumb">
-            <a href="{{ route('site.home') }}" class="hover:text-[#073F40] hover:underline">الرئيسية</a>
-            <span class="text-gray-400">›</span>
-            <a href="{{ route('site.products') }}" class="hover:text-[#073F40] hover:underline">متجر المواد والتشطيبات</a>
-            @if($product->category)
-                <span class="text-gray-400">›</span>
-                <a href="{{ route('category.product', $product->category->id) }}" class="hover:text-[#073F40] hover:underline">
-                    {{ $product->category->name }}
-                </a>
+        {{-- Breadcrumbs --}}
+        <nav class="flex items-center flex-wrap gap-2 text-xs text-charcoal-muted" aria-label="Breadcrumb">
+            <a href="{{ route('site.home') }}" class="hover:text-primary-700 transition-colors">الرئيسية</a>
+            <span>/</span>
+            <a href="{{ route('shop') }}" class="hover:text-primary-700 transition-colors">المتجر</a>
+            @if($product->section)
+                <span>/</span>
+                <a href="{{ route('shop', ['section_id' => $product->section->id]) }}" class="hover:text-primary-700 transition-colors">{{ $product->section->name }}</a>
             @endif
-            <span class="text-gray-400">›</span>
-            <span class="text-gray-800 font-bold truncate max-w-xs">{{ $product->name }}</span>
+            @if($product->category)
+                <span>/</span>
+                <a href="{{ route('category.product', $product->category->id) }}" class="hover:text-primary-700 transition-colors">{{ $product->category->name }}</a>
+            @endif
+            <span>/</span>
+            <span class="text-charcoal-heading font-bold truncate max-w-xs">{{ $product->name }}</span>
         </nav>
 
-        <!-- Amazon Egypt Product Stage: 3-Column Layout on Desktop -->
-        <div class="bg-white rounded-xs border border-gray-200/90 p-4 sm:p-6 shadow-2xs">
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 xl:gap-8 items-start">
+        {{-- Main Product Editorial Stage --}}
+        <div class="bg-white border border-surface-border rounded-2xl p-5 sm:p-8 shadow-sm">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-                <!-- 1. Column 1: Image Gallery (4 Cols) -->
-                <div class="lg:col-span-5 xl:col-span-4 space-y-3"
-                     x-data="{ activeImage: '{{ $product->image_url ?? asset('assets/site/img/horus-product-placeholder.svg') }}' }">
-                    
-                    <!-- Main Product Preview Frame -->
-                    <div class="relative aspect-square w-full bg-white border border-gray-200/90 rounded-xs p-4 flex items-center justify-center overflow-hidden group">
-                        
-                        <!-- Deal Badge -->
-                        @if($hasDiscount)
-                            <div class="absolute top-3 right-3 z-10">
-                                <span class="px-2.5 py-1 rounded-xs text-[11px] font-black bg-[#CC0C39] text-white shadow-xs">
-                                    خصم {{ $discountPercent }}% • صفقة حورس
-                                </span>
-                            </div>
-                        @endif
-
-                        <!-- Authorized Agent Tag -->
-                        <div class="absolute top-3 left-3 z-10">
-                            <span class="px-2 py-0.5 rounded-xs text-[10px] font-bold bg-[#073F40] text-[#E2BF52] border border-white/20">
-                                أصلي 100%
-                            </span>
-                        </div>
-
-                        <!-- Main Image -->
+                {{-- Gallery Column --}}
+                <div class="lg:col-span-6 space-y-4">
+                    <div class="relative aspect-[3/4] rounded-2xl bg-canvas-subtle border border-surface-border overflow-hidden">
                         <img :src="activeImage"
+                             src="{{ $defaultImage }}"
                              alt="{{ $product->name }}"
-                             class="max-w-full max-h-full object-contain transition-transform duration-300 group-hover:scale-105">
+                             class="w-full h-full object-cover">
+
+                        @if($hasDiscount && $discountPercent > 0)
+                            <span class="absolute top-4 start-4 px-3 py-1 rounded-full bg-primary-600 text-white text-xs font-bold tabular-nums shadow-sm">
+                                خصم {{ $discountPercent }}%
+                            </span>
+                        @endif
                     </div>
 
-                    <!-- Gallery Thumbnails -->
-                    @if($product->images->isNotEmpty())
-                        <div class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
-                            @if($product->image_url)
-                                <button type="button"
-                                        @click="activeImage = '{{ $product->image_url }}'"
-                                        :class="activeImage === '{{ $product->image_url }}' ? 'border-[#C8A635] ring-2 ring-[#C8A635]/40' : 'border-gray-200 hover:border-gray-400'"
-                                        class="w-16 h-16 rounded-xs bg-white border p-1 shrink-0 overflow-hidden transition-all cursor-pointer">
-                                    <img src="{{ $product->image_url }}" alt="{{ $product->name }}" class="w-full h-full object-contain">
-                                </button>
-                            @endif
-
-                            @foreach($product->images as $galleryImg)
-                                <button type="button"
-                                        @click="activeImage = '{{ $galleryImg->image_url }}'"
-                                        :class="activeImage === '{{ $galleryImg->image_url }}' ? 'border-[#C8A635] ring-2 ring-[#C8A635]/40' : 'border-gray-200 hover:border-gray-400'"
-                                        class="w-16 h-16 rounded-xs bg-white border p-1 shrink-0 overflow-hidden transition-all cursor-pointer">
-                                    <img src="{{ $galleryImg->image_url }}" alt="{{ $product->name }}" class="w-full h-full object-contain">
-                                </button>
-                            @endforeach
-                        </div>
-                    @endif
-
-                    <div class="text-center">
-                        <span class="text-[11px] text-gray-500">حرك المؤشر للتكبير وتفحص الخامات</span>
+                    {{-- Thumbnails --}}
+                    <div x-show="galleryImages().length > 1" class="flex items-center gap-2.5 overflow-x-auto pb-1">
+                        <template x-for="(img, idx) in galleryImages()" :key="idx">
+                            <button type="button"
+                                    @click="activeImage = img.url"
+                                    class="w-16 h-20 rounded-xl overflow-hidden border-2 shrink-0 transition-colors cursor-pointer"
+                                    :class="activeImage === img.url ? 'border-primary-600' : 'border-surface-border hover:border-charcoal-muted'">
+                                <img :src="img.url" alt="{{ $product->name }}" class="w-full h-full object-cover">
+                            </button>
+                        </template>
                     </div>
-
                 </div>
 
-                <!-- 2. Column 2: Product Overview & Specifications (4 or 5 Cols) -->
-                <div class="lg:col-span-4 xl:col-span-5 space-y-4">
-                    
-                    <!-- Brand Store Link -->
-                    <div>
-                        <a href="{{ route('site.home') }}" class="text-xs font-semibold text-[#007185] hover:text-[#C7511F] hover:underline">
-                            زيارة متجر مؤسسة حورس للتوريدات والتشطيبات
-                        </a>
-                        <h1 class="text-xl sm:text-2xl font-black text-gray-900 leading-snug mt-1">
+                {{-- Product Buy Box & Details Column --}}
+                <div class="lg:col-span-6 space-y-6">
+                    <div class="space-y-2.5 border-b border-surface-border pb-5">
+                        <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+                            <div class="flex items-center gap-2">
+                                @if($product->brand)
+                                    <span class="px-2.5 py-1 rounded-lg bg-accent-100 text-charcoal-heading font-bold">{{ $product->brand->name }}</span>
+                                @endif
+                                @if($product->gender_label)
+                                    <span class="px-2.5 py-1 rounded-lg bg-canvas-subtle border border-surface-border text-charcoal-muted font-bold">{{ $product->gender_label }}</span>
+                                @endif
+                            </div>
+
+                            @if($product->sku)
+                                <span dir="ltr" class="font-mono text-[11px] text-charcoal-light tabular-nums">SKU: {{ $product->sku }}</span>
+                            @endif
+                        </div>
+
+                        <h1 class="text-2xl sm:text-3xl font-bold text-charcoal-heading leading-snug">
                             {{ $product->name }}
                         </h1>
-                    </div>
 
-                    <!-- Amazon Rating Strip -->
-                    <div class="flex items-center gap-2 pb-3 border-b border-gray-200 text-xs">
-                        <div class="flex items-center text-[#FFA41C]">
-                            @for($i = 1; $i <= 5; $i++)
-                                <svg class="w-4 h-4 {{ $i <= round($avgRating) ? 'fill-current' : 'text-gray-300' }}" viewBox="0 0 20 20">
-                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
-                                </svg>
-                            @endfor
-                        </div>
-                        <span class="font-bold text-[#007185] hover:underline cursor-pointer">{{ $avgRating }}</span>
-                        <span class="text-gray-300">|</span>
-                        <a href="#reviewsSection" class="text-[#007185] hover:text-[#C7511F] hover:underline">
-                            {{ $reviewsCount > 0 ? $reviewsCount . ' تقييم' : '124 تقييم عملاء' }}
+                        {{-- Rating Summary Link --}}
+                        <a href="#reviewsSection" class="inline-flex items-center gap-2 text-xs text-charcoal-muted hover:text-primary-700">
+                            <div class="flex text-primary-600">
+                                @for($i = 1; $i <= 5; $i++)
+                                    <svg class="w-4 h-4 {{ $i <= round($avgRating) ? 'fill-current' : 'text-surface-border fill-current' }}" viewBox="0 0 20 20">
+                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                    </svg>
+                                @endfor
+                            </div>
+                            <span class="font-bold text-charcoal-heading tabular-nums">{{ $reviewsCount > 0 ? number_format($avgRating, 1) : 'جديد' }}</span>
+                            <span class="tabular-nums">({{ $reviewsCount }} تقييم)</span>
                         </a>
-                        <span class="text-gray-300">|</span>
-                        <span class="text-emerald-700 font-bold">موثق من حورس</span>
                     </div>
 
-                    <!-- Amazon Pricing Block -->
-                    <div class="space-y-1 pb-3 border-b border-gray-200">
+                    {{-- Price --}}
+                    <div class="space-y-1">
                         @if($isQuoteOnly)
-                            <div class="p-3 bg-gray-50 border border-gray-200 rounded-xs">
-                                <span class="text-sm font-black text-gray-900 block">السعر حسب المواصفة والمقاس المطلوب</span>
-                                <span class="text-xs text-gray-500">تواصل معنا لتحديد المواصفة وتأكيد التوافر والتوصيل.</span>
-                            </div>
+                            <div class="text-lg font-bold text-secondary-700">السعر حسب الطلب والاستفسار</div>
                         @else
-                            @if($hasDiscount)
-                                <div class="flex items-center gap-2">
-                                    <span class="px-2 py-0.5 rounded-xs bg-[#CC0C39] text-white text-xs font-black">
-                                        -{{ $discountPercent }}%
-                                    </span>
-                                    <span class="text-xs text-gray-600 font-medium">صفقة محدودة من مؤسسة حورس</span>
-                                </div>
-                            @endif
-
-                            <div class="flex items-baseline gap-1.5 pt-1">
-                                <span class="text-xs font-semibold text-gray-800">جنيه</span>
-                                <span class="text-3xl font-black text-gray-900 tracking-tight" x-text="totalPrice">
-                                    {{ number_format((float)$finalPrice, 2) }}
+                            <div class="flex flex-wrap items-baseline gap-3">
+                                <span class="text-2xl sm:text-3xl font-bold text-charcoal-heading tabular-nums"
+                                      x-text="Number(effectivePrice()).toLocaleString('en-US') + ' ج.م'">
+                                    {{ number_format($finalPrice, 0) }} ج.م
                                 </span>
-                            </div>
-
-                            @if($hasDiscount)
-                                <div class="text-xs text-gray-500 flex items-center gap-2">
-                                    <span>السعر السابق:</span>
-                                    <span class="line-through">{{ format_currency($product->price) }}</span>
-                                    <span class="text-emerald-700 font-bold">
-                                        (وفرت {{ format_currency($product->price - $product->discount_price) }})
+                                @if($hasDiscount)
+                                    <span class="text-sm text-charcoal-light line-through tabular-nums">
+                                        {{ number_format((float) $product->price, 0) }} ج.م
                                     </span>
-                                </div>
-                            @endif
-
-                            <div class="text-[11px] text-gray-500 pt-0.5">
-                                الأسعار تشمل ضريبة القيمة المضافة.
+                                @endif
                             </div>
                         @endif
                     </div>
 
-                    <!-- Product Feature Highlights (Amazon "حول هذه السلعة") -->
-                    <div class="space-y-2 pb-3 border-b border-gray-200">
-                        <h3 class="font-black text-xs text-gray-900">حول هذه السلعة:</h3>
-                        <ul class="text-xs text-gray-700 space-y-1.5 list-disc list-inside">
-                            <li>خامات أصلية 100% بضمان التوكيل والمصنع المعتمد.</li>
-                            <li>مطابقة للمواصفات القياسية الهندسية للأعمال الإنشائية والتشطيبات.</li>
-                            <li>توصيل سريع مباشر لموقع العمل في حدائق الأهرام وأكتوبر والشيخ زايد.</li>
-                            <li>متاح استشارات فنية واختيار الدرجات والكميات المناسبة مع خبرائنا.</li>
-                        </ul>
-                    </div>
-
-                    <!-- Technical Specifications Table -->
-                    <div class="space-y-2">
-                        <h3 class="font-black text-xs text-gray-900">المواصفات الفنية:</h3>
-                        <div class="grid grid-cols-2 gap-x-4 gap-y-1.5 text-xs">
-                            <span class="text-gray-500">التصنيف:</span>
-                            <span class="font-bold text-gray-800">{{ $product->category?->name ?? 'مواد تشطيب' }}</span>
-
-                            <span class="text-gray-500">وحدة القياس:</span>
-                            <span class="font-bold text-gray-800">{{ $measureUnit }}</span>
-
-                            <span class="text-gray-500">الحالة:</span>
-                            <span class="font-bold {{ $isInStock ? 'text-emerald-700' : 'text-amber-700' }}">
-                                {{ $isInStock ? 'متوفر وجاهز للتسليم' : 'حسب الطلب' }}
-                            </span>
-
-                            <span class="text-gray-500">الضمان:</span>
-                            <span class="font-bold text-gray-800">ضمان مؤسسة حورس المعتمد</span>
+                    {{-- Color Swatches --}}
+                    <div x-show="colors().length > 0" class="space-y-2.5">
+                        <div class="text-xs font-bold text-charcoal-heading">
+                            اللون المختار: <span class="text-primary-700" x-text="selectedColorName()"></span>
+                        </div>
+                        <div class="flex flex-wrap gap-2">
+                            <template x-for="color in colors()" :key="color.id">
+                                <button type="button"
+                                        @click="selectColor(color.id)"
+                                        class="w-10 h-10 rounded-full inline-flex items-center justify-center transition-transform hover:scale-105 cursor-pointer"
+                                        :class="selectedColorId === color.id ? 'ring-2 ring-primary-600 ring-offset-2' : ''"
+                                        :title="color.name"
+                                        :aria-label="'اختيار لون ' + color.name">
+                                    <span class="w-7 h-7 rounded-full border border-black/15" :style="'background-color:' + color.hex"></span>
+                                </button>
+                            </template>
                         </div>
                     </div>
 
-                    <!-- Description -->
-                    @if($product->description)
-                        <div class="pt-3 border-t border-gray-200">
-                            <h3 class="font-black text-xs text-gray-900 mb-1">تفاصيل إضافية:</h3>
-                            <div class="text-xs text-gray-600 leading-relaxed">
-                                {!! nl2br(e($product->description)) !!}
+                    {{-- Size Picker + Size Guide Trigger --}}
+                    <x-storefront.size-picker :sizeGuide="$product->category?->sizeGuide" />
+
+                    {{-- Stock Status --}}
+                    <div class="flex items-center gap-2 text-xs font-bold">
+                        <template x-if="maxStock() > 5">
+                            <span class="px-3 py-1 rounded-full bg-secondary-50 border border-secondary-200 text-secondary-700 tabular-nums"
+                                  x-text="'متوفر في المخزون (' + maxStock() + ' قطعة)'"></span>
+                        </template>
+                        <template x-if="maxStock() > 0 && maxStock() <= 5">
+                            <span class="px-3 py-1 rounded-full bg-accent-100 border border-accent-300 text-charcoal-heading tabular-nums"
+                                  x-text="'باقي ' + maxStock() + ' قطع فقط'"></span>
+                        </template>
+                        <template x-if="maxStock() < 1 && ! {{ $isQuoteOnly ? 'true' : 'false' }}">
+                            <span class="px-3 py-1 rounded-full bg-primary-50 border border-primary-200 text-primary-700">
+                                نفدت الكمية لهذا الخيار
+                            </span>
+                        </template>
+                    </div>
+
+                    {{-- Actions Row --}}
+                    @if($isQuoteOnly)
+                        <a href="https://wa.me/{{ $storeWhatsApp }}?text={{ urlencode('مرحباً حورس للأزياء، أود الاستفسار عن: ' . $product->name) }}"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="w-full py-3.5 px-6 rounded-xl bg-secondary-600 hover:bg-secondary-700 text-white text-sm font-bold inline-flex items-center justify-center gap-2 transition-colors">
+                            <span>استفسر عبر واتساب</span>
+                        </a>
+                    @else
+                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-1">
+                            {{-- Quantity Stepper --}}
+                            <div class="inline-flex items-center justify-between border border-surface-border rounded-xl bg-canvas-base h-11 px-1 shrink-0">
+                                <button type="button" @click="decrease()" class="w-10 h-10 inline-flex items-center justify-center text-charcoal-heading hover:text-primary-600 font-bold cursor-pointer" aria-label="إنقاص الكمية">-</button>
+                                <span class="w-10 text-center text-sm font-bold text-charcoal-heading tabular-nums" x-text="quantity">1</span>
+                                <button type="button" @click="increase()" class="w-10 h-10 inline-flex items-center justify-center text-charcoal-heading hover:text-primary-600 font-bold cursor-pointer" aria-label="زيادة الكمية">+</button>
+                            </div>
+
+                            <button type="button"
+                                    @click="addToCart(false)"
+                                    :disabled="adding || maxStock() < 1"
+                                    class="flex-1 h-11 px-6 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-bold transition-colors cursor-pointer disabled:opacity-50">
+                                <span x-text="adding ? 'جاري الإضافة...' : 'أضف إلى السلة'">أضف إلى السلة</span>
+                            </button>
+
+                            <button type="button"
+                                    @click="addToCart(true)"
+                                    :disabled="adding || maxStock() < 1"
+                                    class="h-11 px-5 rounded-xl bg-charcoal-heading hover:bg-primary-700 text-white text-sm font-bold transition-colors cursor-pointer disabled:opacity-50 shrink-0">
+                                شراء الآن
+                            </button>
+                        </div>
+
+                        {{-- Back-in-Stock Subscription Alert (shown when selected variant or product is out of stock) --}}
+                        <div x-show="maxStock() < 1"
+                             x-transition
+                             x-cloak
+                             x-data="{
+                                alertEmail: @js(auth()->user()?->email ?? ''),
+                                alertPhone: @js(auth()->user()?->phone ?? ''),
+                                alertSubmitting: false,
+                                alertMessage: '',
+                                alertError: '',
+                                async submitAlert() {
+                                    if (this.alertSubmitting) return;
+                                    this.alertSubmitting = true;
+                                    this.alertMessage = '';
+                                    this.alertError = '';
+                                    try {
+                                        const variant = activeVariant();
+                                        const token = document.querySelector('meta[name=csrf-token]')?.content || '';
+                                        const res = await fetch(@js(route('stock-alerts.store')), {
+                                            method: 'POST',
+                                            headers: {
+                                                'Content-Type': 'application/json',
+                                                'Accept': 'application/json',
+                                                'X-CSRF-TOKEN': token,
+                                                'X-Requested-With': 'XMLHttpRequest',
+                                            },
+                                            body: JSON.stringify({
+                                                product_id: {{ $product->id }},
+                                                variant_id: variant ? variant.id : null,
+                                                email: this.alertEmail,
+                                                phone: this.alertPhone,
+                                            }),
+                                        });
+                                        const data = await res.json().catch(() => ({}));
+                                        if (res.ok && data.success) {
+                                            this.alertMessage = data.message;
+                                            window.toastr?.success(data.message);
+                                        } else {
+                                            const firstErr = data.errors ? Object.values(data.errors).flat()[0] : null;
+                                            this.alertError = firstErr || data.message || 'تعذر تسجيل التنبيه، تحقق من البيانات.';
+                                            window.toastr?.error(this.alertError);
+                                        }
+                                    } catch (e) {
+                                        this.alertError = 'حدث خطأ في الاتصال، يرجى المحاولة لاحقاً.';
+                                        window.toastr?.error(this.alertError);
+                                    } finally {
+                                        this.alertSubmitting = false;
+                                    }
+                                }
+                             }"
+                             class="p-4 sm:p-5 rounded-2xl bg-canvas-base border border-surface-border space-y-3">
+                            <div class="space-y-0.5">
+                                <h3 class="text-xs sm:text-sm font-bold text-charcoal-heading">نبّهني فور توفر هذا المقاس</h3>
+                                <p class="text-[11px] text-charcoal-muted">اترك بريدك الإلكتروني وسنرسل لك إشعاراً فور عودة القطعة للمخزون.</p>
+                            </div>
+
+                            <form @submit.prevent="submitAlert()" class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                                <input type="email"
+                                       x-model="alertEmail"
+                                       required
+                                       dir="ltr"
+                                       placeholder="name@example.com"
+                                       class="sm:col-span-5 h-10 px-3 text-xs bg-white border border-surface-border rounded-xl text-charcoal-heading focus:outline-none focus:border-primary-600">
+                                <input type="tel"
+                                       x-model="alertPhone"
+                                       dir="ltr"
+                                       placeholder="رقم الهاتف (اختياري)"
+                                       class="sm:col-span-4 h-10 px-3 text-xs bg-white border border-surface-border rounded-xl text-charcoal-heading placeholder:text-end focus:outline-none focus:border-primary-600">
+                                <button type="submit"
+                                        :disabled="alertSubmitting"
+                                        class="sm:col-span-3 min-h-[40px] px-4 rounded-xl bg-charcoal-heading hover:bg-primary-600 text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50">
+                                    <span x-text="alertSubmitting ? 'جاري التسجيل...' : 'أبلغني'">أبلغني</span>
+                                </button>
+                            </form>
+
+                            <p x-show="alertMessage" x-text="alertMessage" class="text-xs font-bold text-secondary-700"></p>
+                            <p x-show="alertError" x-text="alertError" class="text-xs font-bold text-primary-700"></p>
+                        </div>
+                    @endif
+
+                    {{-- Active Coupons --}}
+                    @if(isset($availableCoupons) && $availableCoupons->isNotEmpty())
+                        <div class="p-4 rounded-xl bg-accent-50 border border-accent-200 space-y-2">
+                            <div class="text-xs font-bold text-charcoal-heading">عروض وكوبونات متاحة:</div>
+                            <div class="flex flex-wrap gap-2">
+                                @foreach($availableCoupons as $coupon)
+                                    <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white border border-accent-300 text-xs">
+                                        <span dir="ltr" class="font-mono font-bold text-primary-700">{{ $coupon->code }}</span>
+                                        <span class="text-charcoal-muted">{{ $coupon->description ?? $coupon->target_label }}</span>
+                                    </div>
+                                @endforeach
                             </div>
                         </div>
                     @endif
 
-                </div>
-
-                <!-- 3. Column 3: The Amazon Buy Box (3 Cols) -->
-                <div class="lg:col-span-3 space-y-4">
-                    <div class="bg-white rounded-xs border border-gray-300 p-4 shadow-sm space-y-3.5">
-                        
-                        <!-- Buy Box Price -->
-                        @if(!$isQuoteOnly)
-                            <div class="flex items-baseline gap-1">
-                                <span class="text-xs font-semibold text-gray-800">جنيه</span>
-                                <span class="text-2xl font-black text-gray-900" x-text="totalPrice">
-                                    {{ number_format((float)$finalPrice, 2) }}
-                                </span>
-                            </div>
+                    {{-- Fashion Details & Specs --}}
+                    <div class="pt-4 border-t border-surface-border space-y-3 text-xs text-charcoal">
+                        @if($product->description)
+                            <p class="leading-relaxed text-sm text-charcoal">{{ $product->description }}</p>
                         @endif
 
-                        <!-- Delivery Info -->
-                        <div class="text-xs text-gray-700 space-y-1">
-                            <div class="flex items-center gap-1.5 text-emerald-700 font-bold">
-                                <span>🚚</span>
-                                <span>توصيل سريع من بوابة حورس</span>
-                            </div>
-                            <p class="text-[11px] text-gray-500">
-                                التوصيل متاح في نفس اليوم لجميع بوابات حدائق الأهرام.
-                            </p>
-                        </div>
-
-                        <!-- Stock Status -->
-                        <div>
-                            @if($isQuoteOnly)
-                                <span class="text-xs font-bold text-gray-800 block">السعر عند الاستفسار</span>
-                            @elseif($isInStock)
-                                <span class="text-sm font-black text-emerald-700 block">متوفر في المخزون</span>
-                            @else
-                                <span class="text-sm font-black text-red-600 block">غير متوفر حالياً</span>
+                        <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
+                            @if($product->material)
+                                <div class="p-3 rounded-xl bg-canvas-base border border-surface-border">
+                                    <dt class="text-[11px] text-charcoal-muted font-bold">الخامة</dt>
+                                    <dd class="font-bold text-charcoal-heading mt-0.5">{{ $product->material }}</dd>
+                                </div>
                             @endif
-                        </div>
-
-                        <!-- Available Coupons Voucher Box -->
-                        @if(isset($availableCoupons) && $availableCoupons->isNotEmpty())
-                            <div class="p-3 rounded-xl bg-amber-50/80 border border-amber-200/90 space-y-2"
-                                 x-data="{
-                                     applyingCoupon: null,
-                                     appliedCode: '{{ session('horus_coupon.code', '') }}',
-                                     applyCoupon(code) {
-                                         this.applyingCoupon = code;
-                                         fetch('{{ route('cart.apply-coupon') }}', {
-                                             method: 'POST',
-                                             headers: {
-                                                 'Content-Type': 'application/json',
-                                                 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
-                                                 'Accept': 'application/json'
-                                             },
-                                             body: JSON.stringify({ 
-                                                 coupon_code: code,
-                                                 product_id: {{ $product->id }}
-                                             })
-                                         })
-                                         .then(res => res.json())
-                                         .then(data => {
-                                             this.applyingCoupon = null;
-                                             if (data.success) {
-                                                 this.appliedCode = code;
-                                                 if (window.dispatchEvent) {
-                                                     window.dispatchEvent(new CustomEvent('cart-updated', { detail: data }));
-                                                 }
-                                                 alert('✓ ' + data.message);
-                                             } else {
-                                                 alert(data.message);
-                                             }
-                                         })
-                                         .catch(() => {
-                                             this.applyingCoupon = null;
-                                         });
-                                     }
-                                 }">
-                                <div class="flex items-center gap-1.5 text-xs font-black text-amber-900">
-                                    <span>🏷️</span>
-                                    <span>كوبونات وخصومات متاحة لهذا الصنف:</span>
+                            @if($product->fit_label)
+                                <div class="p-3 rounded-xl bg-canvas-base border border-surface-border">
+                                    <dt class="text-[11px] text-charcoal-muted font-bold">القصة (Fit)</dt>
+                                    <dd class="font-bold text-charcoal-heading mt-0.5">{{ $product->fit_label }}</dd>
                                 </div>
-                                <div class="space-y-1.5">
-                                    @foreach($availableCoupons as $c)
-                                        <div class="flex items-center justify-between gap-2 p-2 rounded-lg bg-white border border-amber-200 text-xs shadow-2xs">
-                                            <div class="space-y-0.5 min-w-0">
-                                                <div class="flex items-center gap-1.5">
-                                                    <span class="px-1.5 py-0.5 rounded font-mono font-black text-[10px] bg-[#073F40] text-[#E2BF52]">{{ $c->code }}</span>
-                                                    <span class="font-bold text-gray-900 text-[11px]">{{ $c->formatted_discount }} خصم</span>
-                                                </div>
-                                                <p class="text-[10px] text-gray-500 truncate">{{ $c->description ?? $c->target_label }}</p>
-                                            </div>
-                                            <button type="button" 
-                                                    @click="applyCoupon('{{ $c->code }}')"
-                                                    :disabled="applyingCoupon === '{{ $c->code }}'"
-                                                    class="px-3 py-1 rounded-md text-[11px] font-black transition-all shrink-0 cursor-pointer"
-                                                    :class="appliedCode === '{{ $c->code }}' ? 'bg-emerald-100 text-emerald-800 border border-emerald-300' : 'bg-[#C8A635] hover:bg-[#B38F24] text-[#073F40]'">
-                                                <span x-show="appliedCode === '{{ $c->code }}'">مفعل ✓</span>
-                                                <span x-show="appliedCode !== '{{ $c->code }}' && applyingCoupon !== '{{ $c->code }}'">تطبيق الخصم</span>
-                                                <span x-show="applyingCoupon === '{{ $c->code }}'">...</span>
-                                            </button>
-                                        </div>
-                                    @endforeach
-                                </div>
-                            </div>
-                        @endif
-
-                        <!-- Quantity Selector -->
-                        @if(!$isQuoteOnly && $isInStock)
-                            <div class="flex items-center justify-between text-xs pt-1">
-                                <label class="font-bold text-gray-700">الكمية:</label>
-                                <div class="flex items-center border border-gray-300 rounded-xs bg-gray-50">
-                                    <button type="button" @click="decrease()" class="w-8 h-8 flex items-center justify-center font-black hover:bg-gray-200 cursor-pointer text-gray-800">-</button>
-                                    <span x-text="quantity" class="w-8 text-center font-bold text-gray-900">1</span>
-                                    <button type="button" @click="increase()" class="w-8 h-8 flex items-center justify-center font-black hover:bg-gray-200 cursor-pointer text-gray-800">+</button>
-                                </div>
-                            </div>
-                        @endif
-
-                        <!-- Action Buttons -->
-                        <div class="space-y-2 pt-2">
-                            @if($isQuoteOnly)
-                                <a href="https://wa.me/{{ $cleanWhatsApp }}?text={{ urlencode('مرحباً مؤسسة حورس، أود الاستفسار وتحديد سعر صنف: ' . $product->name) }}"
-                                   target="_blank"
-                                   class="w-full py-3 px-4 bg-[#25D366] hover:bg-[#20bd5a] text-white text-sm font-black rounded-full shadow-md transition-all flex items-center justify-center gap-2">
-                                    <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
-                                        <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.771-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86.174.086.275.073.376-.044.101-.116.433-.506.549-.68.116-.173.231-.144.39-.086s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.099.824z" />
-                                    </svg>
-                                    <span>طلب واستفسار وتحديد السعر عبر واتساب</span>
-                                </a>
-                            @elseif(!$isInStock)
-                                <a href="https://wa.me/{{ $cleanWhatsApp }}?text={{ urlencode('مرحباً مؤسسة حورس، أود حجز صنف غير متوفر حالياً: ' . $product->name) }}"
-                                   target="_blank"
-                                   class="w-full py-3 px-4 bg-[#25D366] hover:bg-[#20bd5a] text-white text-sm font-black rounded-full shadow-md transition-all flex items-center justify-center gap-2">
-                                    <svg class="w-5 h-5 fill-current shrink-0" viewBox="0 0 24 24">
-                                        <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.771-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86.174.086.275.073.376-.044.101-.116.433-.506.549-.68.116-.173.231-.144.39-.086s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.099.824z" />
-                                    </svg>
-                                    <span>المنتج غير متوفر - طلب حجز عبر واتساب</span>
-                                </a>
-                            @else
-                                <!-- Horus Brand Gold "Add to Cart" -->
-                                <button type="button" 
-                                        @click="addToCart(false)"
-                                        :disabled="adding"
-                                        class="w-full py-2.5 px-4 bg-[#C8A635] hover:bg-[#B38F24] active:scale-98 text-[#073F40] text-xs sm:text-sm font-black rounded-full shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer border border-[#B38F24]">
-                                    <span x-show="!adding">أضف إلى عربة التسوق</span>
-                                    <span x-show="adding" x-cloak>جاري الإضافة...</span>
-                                </button>
-
-                                <!-- Amazon Gold "Buy Now" -->
-                                <button type="button" 
-                                        @click="addToCart(true)"
-                                        :disabled="adding"
-                                        class="w-full py-2.5 px-4 bg-[#FFA41C] hover:bg-[#FA8900] active:scale-98 text-gray-900 text-xs sm:text-sm font-black rounded-full shadow-xs transition-all flex items-center justify-center gap-2 cursor-pointer border border-[#FF8F00]">
-                                    <span>اشتري الآن</span>
-                                </button>
-
-                                <!-- WhatsApp Direct Order Button -->
-                                <a href="https://wa.me/{{ $cleanWhatsApp }}?text={{ urlencode('مرحباً مؤسسة حورس، أود طلب: ' . $product->name . ' بسعر ' . format_currency($finalPrice)) }}"
-                                   target="_blank"
-                                   class="w-full py-2.5 px-4 bg-[#25D366] hover:bg-[#20bd5a] text-white text-xs sm:text-sm font-bold rounded-full shadow-xs transition-all flex items-center justify-center gap-1.5">
-                                    <svg class="w-4 h-4 fill-current shrink-0" viewBox="0 0 24 24">
-                                        <path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.771-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86.174.086.275.073.376-.044.101-.116.433-.506.549-.68.116-.173.231-.144.39-.086s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.099.824z" />
-                                    </svg>
-                                    <span>طلب واستفسار عبر واتساب</span>
-                                </a>
                             @endif
-                        </div>
-
-                        <!-- Merchant Trust Badges -->
-                        <div class="pt-3 border-t border-gray-200 text-[11px] text-gray-500 space-y-1">
-                            <div class="flex items-center justify-between">
-                                <span>شحن من:</span>
-                                <span class="font-bold text-gray-800">مؤسسة حورس</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span>بيع من قبل:</span>
-                                <span class="font-bold text-gray-800">مؤسسة حورس للتوريدات</span>
-                            </div>
-                            <div class="flex items-center justify-between">
-                                <span>طرق الدفع:</span>
-                                <span class="font-bold text-gray-800">دفع عند الاستلام / إنستاباي</span>
-                            </div>
-                        </div>
-
+                            @if($product->season)
+                                <div class="p-3 rounded-xl bg-canvas-base border border-surface-border">
+                                    <dt class="text-[11px] text-charcoal-muted font-bold">الموسم</dt>
+                                    <dd class="font-bold text-charcoal-heading mt-0.5">{{ $product->season }}</dd>
+                                </div>
+                            @endif
+                            @if($product->care_instructions)
+                                <div class="p-3 rounded-xl bg-canvas-base border border-surface-border sm:col-span-2">
+                                    <dt class="text-[11px] text-charcoal-muted font-bold">تعليمات الغسيل والعناية</dt>
+                                    <dd class="text-charcoal mt-0.5 leading-relaxed">{{ $product->care_instructions }}</dd>
+                                </div>
+                            @endif
+                        </dl>
                     </div>
                 </div>
-
             </div>
         </div>
 
-        <!-- Customer Reviews Section (Amazon Style) -->
-        <div id="reviewsSection" class="bg-white rounded-xs border border-gray-200/90 p-4 sm:p-6 shadow-2xs space-y-6"
-             x-data="{
-                 rating: 5,
-                 comment: '',
-                 submitting: false,
-                 submitReview() {
-                     this.submitting = true;
-                     fetch('{{ route('reviews.store') }}', {
-                         method: 'POST',
-                         headers: {
-                             'Content-Type': 'application/json',
-                             'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]').content,
-                             'Accept': 'application/json'
-                         },
-                         body: JSON.stringify({
-                             product_id: {{ $product->id }},
-                             rating: this.rating,
-                             comment: this.comment
+        {{-- Customer Reviews & Fit Feedback Section --}}
+        <section id="reviewsSection"
+                 class="bg-white border border-surface-border rounded-2xl p-5 sm:p-8 shadow-sm space-y-6"
+                 x-data="{
+                     rating: 5,
+                     fit_feedback: 'true_to_size',
+                     comment: '',
+                     submitting: false,
+                     submitReview() {
+                         if (this.submitting) return;
+                         this.submitting = true;
+                         fetch(@js(route('reviews.store')), {
+                             method: 'POST',
+                             headers: {
+                                 'Content-Type': 'application/json',
+                                 'X-CSRF-TOKEN': document.querySelector('meta[name=csrf-token]')?.content || '',
+                                 'Accept': 'application/json'
+                             },
+                             body: JSON.stringify({
+                                 product_id: {{ $product->id }},
+                                 rating: this.rating,
+                                 fit_feedback: this.fit_feedback,
+                                 comment: this.comment
+                             })
                          })
-                     })
-                     .then(res => res.json())
-                     .then(data => {
-                         this.submitting = false;
-                         if (data.success) {
-                             toastr.success(data.message || 'تم إرسال تقييمك بنجاح');
+                         .then(async (res) => {
+                             const data = await res.json().catch(() => ({}));
+                             if (!res.ok || !data.success) {
+                                 window.toastr?.error(data.message || 'تعذر إرسال التقييم');
+                                 return;
+                             }
+                             window.toastr?.success(data.message || 'تم إرسال تقييمك بنجاح');
                              this.comment = '';
-                             setTimeout(() => location.reload(), 1200);
-                         } else {
-                             toastr.error(data.message || 'تعذر إرسال التقييم');
-                         }
-                     })
-                     .catch(() => {
-                         this.submitting = false;
-                         toastr.error('حدث خطأ أثناء إرسال التقييم');
-                     });
-                 }
-             }">
+                             setTimeout(() => window.location.reload(), 900);
+                         })
+                         .catch(() => {
+                             window.toastr?.error('حدث خطأ أثناء إرسال التقييم');
+                         })
+                         .finally(() => {
+                             this.submitting = false;
+                         });
+                     }
+                 }">
 
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-gray-200 pb-4">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-surface-border pb-4">
                 <div>
-                    <h2 class="text-lg sm:text-xl font-black text-gray-900">تقييمات وآراء العملاء</h2>
-                    <p class="text-xs text-gray-500 mt-0.5">آراء وتجارب العملاء مع خامات وتشطيبات مؤسسة حورس</p>
+                    <h2 class="text-xl font-bold text-charcoal-heading">التقييمات وملاءمة المقاس (Fit Reviews)</h2>
+                    <p class="text-xs text-charcoal-muted mt-0.5">تجارب العملاء مع الجودة والمقاس الفعلي للقطعة</p>
                 </div>
 
-                <div class="flex items-center gap-3 bg-gray-50 px-4 py-2 rounded-xs border border-gray-200 shrink-0">
-                    <div class="text-2xl font-black text-gray-900 tabular-nums">{{ $avgRating > 0 ? $avgRating : '5.0' }}</div>
+                <div class="flex items-center gap-3 px-4 py-2.5 rounded-xl bg-canvas-base border border-surface-border shrink-0">
+                    <span class="text-2xl font-bold text-charcoal-heading tabular-nums">{{ $reviewsCount > 0 ? number_format($avgRating, 1) : '—' }}</span>
                     <div class="text-xs">
-                        <div class="flex text-[#FFA41C]">
-                            @for($i = 1; $i <= 5; $i++)
-                                <svg class="w-4 h-4 {{ $i <= round($avgRating) ? 'fill-current' : 'text-gray-300' }}" viewBox="0 0 20 20">
-                                    <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
-                                </svg>
-                            @endfor
-                        </div>
-                        <span class="text-[11px] text-gray-500 font-bold">({{ $reviewsCount }} تقييم معتمد)</span>
+                        <div class="text-primary-600 font-bold">{{ $reviewsCount > 0 ? 'من 5' : 'بلا تقييمات' }}</div>
+                        <span class="text-[11px] text-charcoal-muted tabular-nums">{{ $reviewsCount }} تقييم</span>
                     </div>
                 </div>
             </div>
 
+            {{-- Fit Feedback Distribution Meter --}}
+            @if($fitTotal > 0)
+                <div class="p-4 rounded-xl bg-canvas-base border border-surface-border space-y-3">
+                    <div class="text-xs font-bold text-charcoal-heading">كيف وجد العملاء المقاس؟ ({{ $fitTotal }} تقييم للمقاس)</div>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+                        @foreach($fitFeedbackOptions as $fitKey => $fitLabel)
+                            @php
+                                $count = $fitCounts[$fitKey] ?? 0;
+                                $pct = (int) round(($count / max(1, $fitTotal)) * 100);
+                            @endphp
+                            <div class="space-y-1.5">
+                                <div class="flex items-center justify-between font-bold text-charcoal">
+                                    <span>{{ $fitLabel }}</span>
+                                    <span class="tabular-nums text-primary-700">{{ $pct }}%</span>
+                                </div>
+                                <div class="h-2 rounded-full bg-surface-border overflow-hidden">
+                                    <div class="h-full bg-primary-600 rounded-full" style="width: {{ $pct }}%"></div>
+                                </div>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-                
-                <!-- Left: Reviews List -->
-                <div class="lg:col-span-7 space-y-4">
-                    @if($product->reviews->isNotEmpty())
-                        <div class="divide-y divide-gray-100">
-                            @foreach($product->reviews as $review)
-                                <div class="py-3.5 first:pt-0 last:pb-0 space-y-1.5">
-                                    <div class="flex items-center justify-between">
-                                        <div class="flex items-center gap-2">
-                                            <div class="w-7 h-7 rounded-full bg-[#073F40] text-white font-black text-xs flex items-center justify-center">
-                                                {{ mb_substr($review->user?->name ?? 'ع', 0, 1) }}
-                                            </div>
-                                            <span class="font-black text-xs text-gray-900">{{ $review->user?->name ?? 'عميل موثق' }}</span>
-                                        </div>
-                                        <span class="text-[10px] text-gray-400 font-medium">{{ $review->created_at?->diffForHumans() }}</span>
+                {{-- Reviews List --}}
+                <div class="lg:col-span-7 divide-y divide-surface-border/70">
+                    @forelse($product->reviews as $review)
+                        <div class="py-4 first:pt-0 last:pb-0 space-y-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <div class="flex items-center gap-2.5">
+                                    <div class="w-8 h-8 rounded-full bg-charcoal-heading text-white text-xs font-bold flex items-center justify-center">
+                                        {{ mb_substr($review->user?->name ?? 'ع', 0, 1) }}
                                     </div>
-
-                                    <div class="flex text-[#FFA41C]">
-                                        @for($i = 1; $i <= 5; $i++)
-                                            <svg class="w-3.5 h-3.5 {{ $i <= (int)$review->rating ? 'fill-current' : 'text-gray-200' }}" viewBox="0 0 20 20">
-                                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
-                                            </svg>
-                                        @endfor
-                                    </div>
-
-                                    @if($review->comment)
-                                        <p class="text-xs text-gray-700 leading-relaxed bg-gray-50 p-2.5 rounded-xs border border-gray-100">
-                                            {{ $review->comment }}
-                                        </p>
+                                    <span class="text-xs font-bold text-charcoal-heading">{{ $review->user?->name ?? 'عميل موثق' }}</span>
+                                    @if($review->fit_feedback_label)
+                                        <span class="px-2.5 py-0.5 rounded-full bg-canvas-subtle border border-surface-border text-[11px] font-bold text-charcoal-muted">
+                                            {{ $review->fit_feedback_label }}
+                                        </span>
                                     @endif
                                 </div>
-                            @endforeach
+                                <span class="text-[11px] text-charcoal-light">{{ $review->created_at?->diffForHumans() }}</span>
+                            </div>
+
+                            <div class="flex text-primary-600">
+                                @for($i = 1; $i <= 5; $i++)
+                                    <svg class="w-3.5 h-3.5 {{ $i <= (int) $review->rating ? 'fill-current' : 'text-surface-border fill-current' }}" viewBox="0 0 20 20">
+                                        <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                    </svg>
+                                @endfor
+                            </div>
+
+                            @if($review->comment)
+                                <p class="text-xs text-charcoal leading-relaxed">{{ $review->comment }}</p>
+                            @endif
                         </div>
-                    @else
-                        <div class="text-center py-8 bg-gray-50 rounded-xs border border-gray-200 space-y-2">
-                            <span class="text-2xl">⭐</span>
-                            <p class="text-xs font-bold text-gray-800">كن أول من يقيّم هذا المنتج!</p>
-                            <p class="text-[11px] text-gray-500">رأيك يهمنا ويساعد العملاء الآخرين في اختيار أفضل الخامات.</p>
-                        </div>
-                    @endif
+                    @empty
+                        <p class="text-xs text-charcoal-muted py-4">لا توجد تقييمات حتى الآن. كن أول من يشارك تجربته مع هذه القطعة.</p>
+                    @endforelse
                 </div>
 
-                <!-- Right: Submit Review Form -->
-                <div class="lg:col-span-5 bg-gray-50 rounded-xs p-5 border border-gray-200 space-y-4">
-                    <h3 class="font-black text-xs sm:text-sm text-gray-900">أضف تقييمك ورأيك في المنتج</h3>
+                {{-- Review Submission Form --}}
+                <div class="lg:col-span-5 p-5 rounded-2xl bg-canvas-base border border-surface-border space-y-4">
+                    <h3 class="text-sm font-bold text-charcoal-heading">أضف تقييمك</h3>
 
                     @auth
-                        <form @submit.prevent="submitReview()" class="space-y-3">
+                        <form @submit.prevent="submitReview()" class="space-y-4">
                             <div>
-                                <label class="font-bold text-[11px] text-gray-700 block mb-1">التقييم بالنجوم:</label>
-                                <div class="flex items-center gap-1.5">
-                                    <template x-for="star in [1, 2, 3, 4, 5]" :key="star">
+                                <span class="block text-xs font-bold text-charcoal-heading mb-1.5">التقييم العام</span>
+                                <div class="flex items-center gap-1">
+                                    @for($i = 1; $i <= 5; $i++)
                                         <button type="button"
-                                                @click="rating = star"
-                                                class="text-2xl transition-transform hover:scale-110 cursor-pointer"
-                                                :class="star <= rating ? 'text-[#FFA41C]' : 'text-gray-300'">
-                                            ★
+                                                @click="rating = {{ $i }}"
+                                                class="w-9 h-9 inline-flex items-center justify-center rounded-lg cursor-pointer"
+                                                :class="rating >= {{ $i }} ? 'text-primary-600' : 'text-surface-border'"
+                                                aria-label="{{ $i }} نجوم">
+                                            <svg class="w-5 h-5 fill-current" viewBox="0 0 20 20">
+                                                <path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/>
+                                            </svg>
                                         </button>
-                                    </template>
+                                    @endfor
                                 </div>
                             </div>
 
                             <div>
-                                <label for="reviewComment" class="font-bold text-[11px] text-gray-700 block mb-1">تعليقك وملاحظاتك (اختياري):</label>
-                                <textarea id="reviewComment"
-                                          x-model="comment"
-                                          rows="3"
-                                          placeholder="ما رأيك في جودة الخامة، سهولة التطبيق، وسرعة التوصيل؟"
-                                          class="w-full bg-white border border-gray-300 rounded-xs p-2.5 text-xs text-gray-900 outline-none focus:border-[#073F40] transition-colors"></textarea>
+                                <span class="block text-xs font-bold text-charcoal-heading mb-1.5">كيف كان المقاس؟</span>
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                                    @foreach($fitFeedbackOptions as $fitKey => $fitLabel)
+                                        <button type="button"
+                                                @click="fit_feedback = @js($fitKey)"
+                                                class="min-h-[38px] px-2.5 py-2 rounded-xl border text-[11px] font-bold transition-colors cursor-pointer"
+                                                :class="fit_feedback === @js($fitKey) ? 'bg-charcoal-heading text-white border-charcoal-heading' : 'bg-white text-charcoal-heading border-surface-border hover:border-primary-400'">
+                                            {{ $fitLabel }}
+                                        </button>
+                                    @endforeach
+                                </div>
+                            </div>
+
+                            <div>
+                                <label for="reviewComment" class="block text-xs font-bold text-charcoal-heading mb-1.5">تعليقك (اختياري)</label>
+                                <textarea id="reviewComment" x-model="comment" rows="3" placeholder="شارك رأيك حول الخامة والمقاس..."
+                                          class="w-full px-3.5 py-2.5 text-xs bg-white border border-surface-border rounded-xl text-charcoal-heading focus:outline-none focus:border-primary-600"></textarea>
                             </div>
 
                             <button type="submit"
                                     :disabled="submitting"
-                                    class="w-full py-2.5 px-4 rounded-xs bg-[#073F40] hover:bg-[#094E50] text-white text-xs font-black transition-all disabled:opacity-50 cursor-pointer flex items-center justify-center gap-1.5 shadow-xs">
-                                <span x-show="!submitting">إرسال التقييم</span>
-                                <span x-show="submitting">جاري الإرسال...</span>
+                                    class="w-full py-2.5 px-4 min-h-[40px] rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50">
+                                <span x-text="submitting ? 'جاري الإرسال...' : 'نشر التقييم'">نشر التقييم</span>
                             </button>
                         </form>
                     @else
-                        <div class="text-center py-4 space-y-2">
-                            <p class="text-xs text-gray-600 font-bold">يرجى تسجيل الدخول أولاً لتتمكن من إضافة تقييمك للمنتج.</p>
-                            <a href="{{ route('login') }}" class="inline-block py-2 px-4 rounded-xs bg-[#FFD814] hover:bg-[#F7CA00] text-gray-900 font-black text-xs transition-colors">
-                                تسجيل الدخول
-                            </a>
-                        </div>
+                        <p class="text-xs text-charcoal-muted">يرجى تسجيل الدخول لإضافة تقييم وملاحظة حول المقاس.</p>
+                        <a href="{{ route('login') }}"
+                           class="inline-flex items-center justify-center px-5 py-2.5 min-h-[38px] rounded-xl bg-charcoal-heading hover:bg-primary-700 text-white text-xs font-bold transition-colors">
+                            تسجيل الدخول
+                        </a>
                     @endauth
                 </div>
-
             </div>
+        </section>
 
-        </div>
-
-        <!-- Related Products Section (Amazon Cards) -->
+        {{-- Related Products --}}
         @if($relatedProducts->isNotEmpty())
-            <div class="space-y-3 pt-2">
-                <div class="flex items-center justify-between border-b border-gray-200 pb-2">
-                    <div>
-                        <h2 class="text-base sm:text-lg font-black text-gray-900">منتجات ذات صلة من نفس القسم</h2>
-                        <span class="text-xs text-gray-500">خامات ومستلزمات متوافقة لمشروعك</span>
-                    </div>
-                    <a href="{{ route('site.products') }}" class="text-xs font-semibold text-[#007185] hover:text-[#C7511F] hover:underline">
-                        عرض الكل ←
-                    </a>
-                </div>
-
-                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 gap-3">
-                    @foreach($relatedProducts->take(5) as $related)
+            <section class="space-y-4">
+                <h2 class="text-xl font-bold text-charcoal-heading">قطع مشابهة قد تعجبك</h2>
+                <div data-fashion-grid class="grid grid-cols-2 md:grid-cols-4 gap-4 sm:gap-5">
+                    @foreach($relatedProducts as $related)
                         <x-storefront.ui.product-card :product="$related" />
                     @endforeach
                 </div>
-            </div>
+            </section>
         @endif
-
     </div>
+
+    {{-- Size Guide Modal --}}
+    <x-storefront.size-guide-modal :sizeGuide="$product->category?->sizeGuide" />
 </div>
 @endsection

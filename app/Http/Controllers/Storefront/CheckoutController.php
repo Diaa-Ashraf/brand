@@ -3,19 +3,19 @@
 namespace App\Http\Controllers\Storefront;
 
 use App\Http\Controllers\Controller;
-use App\Services\CartService;
-use App\Services\OrderService;
-use App\Services\AbandonedCartService;
-use App\Services\WhatsappService;
 use App\Http\Requests\Storefront\PlaceOrderRequest;
 use App\Http\Requests\Storefront\PlaceWhatsAppOrderRequest;
 use App\Models\Branch;
 use App\Models\Order;
-use Illuminate\Http\Request;
-use Illuminate\View\View;
-use Illuminate\Http\RedirectResponse;
+use App\Services\AbandonedCartService;
+use App\Services\CartService;
+use App\Services\OrderService;
+use App\Services\WhatsappService;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\View\View;
 use Throwable;
 
 class CheckoutController extends Controller
@@ -38,9 +38,11 @@ class CheckoutController extends Controller
             return redirect()->route('cart')->with('error', __('سلة الشراء فارغة، يرجى إضافة منتجات أولاً للمتابعة.'));
         }
 
-        $deliveryType = $request->query('delivery_type', 'delivery');
+        $deliveryType = $this->scalarQuery($request, 'delivery_type', 'delivery');
         $totals = $this->cartService->getTotals($deliveryType);
-        $branches = Branch::select(['id', 'name', 'address', 'phone', 'working_hours'])->active()->ordered()->get();
+        $branches = \App\Support\CacheVersion::remember('branches', 'checkout_detail_list', [], 1800, static function () {
+            return Branch::select(['id', 'name', 'address', 'phone', 'working_hours', 'image'])->active()->ordered()->get();
+        });
         $user = auth()->user();
 
         $paymentMethods = [
@@ -73,9 +75,10 @@ class CheckoutController extends Controller
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json([
                     'success' => false,
-                    'message' => __('سلة الشراء فارغة، يرجى إضافة منتجات أولاً.')
+                    'message' => __('سلة الشراء فارغة، يرجى إضافة منتجات أولاً.'),
                 ], 422);
             }
+
             return redirect()->route('cart')->with('error', __('سلة الشراء فارغة.'));
         }
 
@@ -87,7 +90,7 @@ class CheckoutController extends Controller
             Order::PAYMENT_METHOD_WHATSAPP, 'whatsapp', 'whatsapp_checkout' => true,
             default => false,
         };
-        if (!$paymentEnabled) {
+        if (! $paymentEnabled) {
             return back()->withInput()->withErrors(['payment_method' => 'طريقة الدفع دي مش متاحة حالياً، اختار وسيلة دفع متاحة.']);
         }
         $deliveryType = $customerData['delivery_type'] ?? 'delivery';
@@ -117,13 +120,13 @@ class CheckoutController extends Controller
             $this->abandonedCartService->markRecoveredForUserOrSession($user);
 
             // 4. Record coupon usage if applied
-            if (!empty($totals['coupon_code'])) {
+            if (! empty($totals['coupon_code'])) {
                 app(\App\Services\CouponService::class)->recordUsage(
                     $totals['coupon_code'],
                     $user?->id,
                     $order->id,
                     $order->phone,
-                    (float)($totals['discount_amount'] ?? 0)
+                    (float) ($totals['discount_amount'] ?? 0)
                 );
                 $this->cartService->removeCoupon();
             }
@@ -131,7 +134,7 @@ class CheckoutController extends Controller
             $isWhatsAppOrder = in_array($customerData['payment_method'] ?? '', [
                 Order::PAYMENT_METHOD_WHATSAPP,
                 'whatsapp',
-                'whatsapp_checkout'
+                'whatsapp_checkout',
             ], true);
 
             $whatsappUrl = null;
@@ -167,14 +170,14 @@ class CheckoutController extends Controller
 
         } catch (Throwable $e) {
             // Delete uploaded receipt file on failure
-            if (!empty($customerData['payment_proof_image'])) {
+            if (! empty($customerData['payment_proof_image'])) {
                 Storage::disk('public')->delete($customerData['payment_proof_image']);
             }
 
             if ($request->expectsJson() || $request->ajax()) {
                 return response()->json([
                     'success' => false,
-                    'message' => $e->getMessage()
+                    'message' => $e->getMessage(),
                 ], 422);
             }
 
@@ -192,7 +195,7 @@ class CheckoutController extends Controller
         if (empty($items)) {
             return response()->json([
                 'success' => false,
-                'message' => __('سلة الشراء فارغة، يرجى إضافة منتجات أولاً للمتابعة.')
+                'message' => __('سلة الشراء فارغة، يرجى إضافة منتجات أولاً للمتابعة.'),
             ], 422);
         }
 
@@ -217,13 +220,13 @@ class CheckoutController extends Controller
             $this->abandonedCartService->markRecoveredForUserOrSession($user);
 
             // 4. Record coupon usage if applied
-            if (!empty($totals['coupon_code'])) {
+            if (! empty($totals['coupon_code'])) {
                 app(\App\Services\CouponService::class)->recordUsage(
                     $totals['coupon_code'],
                     $user?->id,
                     $order->id,
                     $order->phone,
-                    (float)($totals['discount_amount'] ?? 0)
+                    (float) ($totals['discount_amount'] ?? 0)
                 );
                 $this->cartService->removeCoupon();
             }
@@ -252,7 +255,7 @@ class CheckoutController extends Controller
         } catch (Throwable $e) {
             return response()->json([
                 'success' => false,
-                'message' => $e->getMessage()
+                'message' => $e->getMessage(),
             ], 422);
         }
     }

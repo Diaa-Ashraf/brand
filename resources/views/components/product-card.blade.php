@@ -5,10 +5,10 @@
  $productUrl = route('product.details', $product->slug ?? $product->id);
 @endphp
 
-<div class="group relative flex flex-col justify-between h-full bg-white hover:bg-[#FAF8F5] border border-transparent hover:border-[#EADBCC] rounded-2xl p-2.5 sm:p-3 text-center transition-all duration-500 ease-out hover:-translate-y-1.5 hover:shadow-xl select-none" data-product-id="{{ $product->id }}">
+<div class="group relative flex flex-col justify-between h-full bg-white hover:bg-canvas-base border border-transparent hover:border-surface-border rounded-2xl p-2.5 sm:p-3 text-center transition-all duration-500 ease-out hover:-translate-y-1.5 hover:shadow-xl select-none" data-product-id="{{ $product->id }}">
  
- {{-- Product Image Container: Marketchino 1:1 ratio with gentle smooth zoom on hover --}}
- <div class="relative w-full aspect-square bg-[#F8F9FA] group-hover:bg-white rounded-2xl overflow-hidden mb-2.5 flex items-center justify-center p-1.5 border border-transparent group-hover:border-[#EADBCC]/60 transition-all duration-500">
+ {{-- Product Image Container: 1:1 ratio with smooth zoom on hover --}}
+ <div class="relative w-full aspect-square bg-canvas-subtle group-hover:bg-white rounded-2xl overflow-hidden mb-2.5 flex items-center justify-center p-1.5 border border-transparent group-hover:border-surface-border transition-all duration-500">
  <a href="{{ $productUrl }}" class="block w-full h-full flex items-center justify-center overflow-hidden rounded-xl">
  <img src="{{ $product->image_url ?? asset('assets/site/img/product/product-1.jpg') }}" 
  alt="{{ $product->name }}" 
@@ -77,7 +77,7 @@
  <div class="mt-2 w-full flex items-center gap-1.5">
      <button type="button" 
              onclick="event.stopPropagation(); event.preventDefault(); window.addToCart({{ $product->id }}, this);"
-             class="js-add-to-cart flex-1 py-2 px-3 rounded-full bg-[#C8A635] hover:bg-[#B38F24] active:scale-95 text-[#073F40] text-xs font-black transition-colors duration-200 shadow-2xs border border-[#B38F24] flex items-center justify-center gap-1.5 cursor-pointer" 
+             class="js-add-to-cart flex-1 py-2 px-3 rounded-full bg-accent-300 hover:bg-accent-400 active:scale-95 text-charcoal-heading text-xs font-black transition-colors duration-200 shadow-2xs border border-accent-400 flex items-center justify-center gap-1.5 cursor-pointer" 
              data-id="{{ $product->id }}">
          <svg class="w-3.5 h-3.5 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
              <path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
@@ -85,7 +85,7 @@
          <span>{{ __('أضف للسلة') }}</span>
      </button>
 
-     <a href="https://wa.me/{{ $storeWhatsApp }}?text={{ urlencode('مرحباً مؤسسة حورس، أود الاستفسار عن المنتج: ' . $product->name . ' بسعر ' . $displayPrice) }}"
+     <a href="https://wa.me/{{ $storeWhatsApp }}?text={{ urlencode('مرحباً حورس للأزياء، أود الاستفسار عن القطعة: ' . $product->name . ' بسعر ' . $displayPrice) }}"
         target="_blank"
         rel="noopener noreferrer"
         onclick="event.stopPropagation();"

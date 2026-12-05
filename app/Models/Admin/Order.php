@@ -2,14 +2,16 @@
 
 namespace App\Models\Admin;
 
+use App\Models\Branch;
+use App\Models\OrderItem;
+use App\Models\ReturnRequest;
+use App\Models\User;
+use App\Support\CacheVersion;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use App\Models\User;
-use App\Models\OrderItem;
-use App\Models\Branch;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\Storage;
 
 class Order extends Model
@@ -18,24 +20,37 @@ class Order extends Model
 
     // Order Statuses
     public const STATUS_PENDING = 'pending';
+
     public const STATUS_UNDER_REVIEW = 'under_review';
+
     public const STATUS_CONFIRMED = 'confirmed';
+
     public const STATUS_PROCESSING = 'processing';
+
     public const STATUS_READY_FOR_PICKUP = 'ready_for_pickup';
+
     public const STATUS_ON_THE_WAY = 'on_the_way';
+
     public const STATUS_SHIPPED = 'shipped';
+
     public const STATUS_DELIVERED = 'delivered';
+
     public const STATUS_CANCELLED = 'cancelled';
 
     // Delivery Types
     public const DELIVERY_TYPE_DELIVERY = 'delivery';
+
     public const DELIVERY_TYPE_PICKUP = 'pickup';
 
     // Payment Methods
     public const PAYMENT_METHOD_CASH = 'cash_on_delivery';
+
     public const PAYMENT_METHOD_INSTAPAY = 'instapay';
+
     public const PAYMENT_METHOD_VODAFONE_CASH = 'vodafone_cash';
+
     public const PAYMENT_METHOD_BRANCH = 'cash_in_branch';
+
     public const PAYMENT_METHOD_WHATSAPP = 'whatsapp_checkout';
 
     protected $fillable = [
@@ -122,16 +137,16 @@ class Order extends Model
     // Accessors
     public function getFormattedTotalAttribute(): string
     {
-        return number_format($this->total_price, 2) . ' ج.م';
+        return number_format($this->total_price, 2).' ج.م';
     }
 
     public function getCustomerDisplayNameAttribute(): string
     {
-        if (!empty($this->customer_name)) {
+        if (! empty($this->customer_name)) {
             return $this->customer_name;
         }
 
-        if ($this->user && !empty($this->user->name)) {
+        if ($this->user && ! empty($this->user->name)) {
             return $this->user->name;
         }
 
@@ -140,7 +155,7 @@ class Order extends Model
 
     public function getPaymentProofUrlAttribute(): ?string
     {
-        if (!$this->payment_proof_image) {
+        if (! $this->payment_proof_image) {
             return null;
         }
 
@@ -164,6 +179,33 @@ class Order extends Model
             self::STATUS_DELIVERED => 'تم التوصيل بنجاح',
             self::STATUS_CANCELLED => 'ملغي',
             default => $this->status,
+        };
+    }
+
+    protected static function booted(): void
+    {
+        parent::booted();
+
+        static::saved(static fn () => CacheVersion::bump('orders', 'return_requests'));
+        static::deleted(static fn () => CacheVersion::bump('orders', 'return_requests'));
+    }
+
+    public function returnRequests(): HasMany
+    {
+        return $this->hasMany(ReturnRequest::class, 'order_id');
+    }
+
+    public function getStatusBadgeClassAttribute(): string
+    {
+        return match ($this->status) {
+            self::STATUS_PENDING => 'bg-accent-100 text-charcoal-heading border border-accent-300',
+            self::STATUS_UNDER_REVIEW => 'bg-amber-50 text-amber-800 border border-amber-200',
+            self::STATUS_CONFIRMED => 'bg-secondary-50 text-secondary-700 border border-secondary-200',
+            self::STATUS_PROCESSING, self::STATUS_READY_FOR_PICKUP => 'bg-accent-100 text-charcoal-heading border border-accent-300',
+            self::STATUS_ON_THE_WAY, self::STATUS_SHIPPED => 'bg-primary-50 text-primary-700 border border-primary-200',
+            self::STATUS_DELIVERED => 'bg-secondary-50 text-secondary-700 border border-secondary-200',
+            self::STATUS_CANCELLED => 'bg-primary-50 text-primary-800 border border-primary-300',
+            default => 'bg-canvas-subtle text-charcoal border border-surface-border',
         };
     }
 

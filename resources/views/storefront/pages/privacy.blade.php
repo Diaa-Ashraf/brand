@@ -1,7 +1,7 @@
 {{-- resources/views/storefront/pages/privacy.blade.php --}}
 @extends('layouts.storefront')
 
-@section('title', 'سياسة الخصوصية | ' . settings('site_name', 'مؤسسة حورس للتوريدات والتشطيبات'))
+@section('title', 'سياسة الخصوصية | ' . settings('site_name', 'حورس للأزياء'))
 
 @section('content')
 @php

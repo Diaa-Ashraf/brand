@@ -1,140 +1,126 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
-use App\Models\Category;
-use App\Models\Product;
+use App\Enums\Product\Fit;
+use App\Enums\Product\Gender;
 use App\Http\Requests\StoreProductRequest;
 use App\Http\Requests\UpdateProductRequest;
+use App\Services\Admin\Attribute\AttributeService;
+use App\Services\Admin\Brand\BrandService;
+use App\Services\Admin\Category\CategoryService;
+use App\Services\Admin\Product\ProductService;
+use App\Services\Admin\Section\SectionService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
-use Illuminate\Support\Str;
-use Illuminate\Support\Facades\Storage;
 
 class ProductController extends Controller
 {
+    public function __construct(
+        private readonly ProductService $productService,
+        private readonly CategoryService $categoryService,
+        private readonly SectionService $sectionService,
+        private readonly BrandService $brandService,
+        private readonly AttributeService $attributeService,
+    ) {}
+
     public function index(Request $request): View
     {
-        $query = Product::query()
-            ->select([
-                'id',
-                'name',
-                'category_id',
-                'image',
-                'price',
-                'discount_price',
-                'stock_quantity',
-                'featured',
-                'is_active',
-                'is_available',
-                'is_weighted',
-                'unit_type',
-                'created_at',
-            ])
-            ->with(['category'])
-            ->latest();
+        $filters = [
+            'category_id' => $request->filled('category_id') ? (int) $request->input('category_id') : null,
+            'section_id' => $request->filled('section_id') ? (int) $request->input('section_id') : null,
+            'brand_id' => $request->filled('brand_id') ? (int) $request->input('brand_id') : null,
+            'featured' => $request->filled('featured') ? $request->boolean('featured') : null,
+            'search' => $request->filled('search') ? (string) $request->input('search') : null,
+        ];
 
-        if ($request->filled('category_id')) {
-            $query->where('category_id', $request->category_id);
-        }
+        $products = $this->productService->paginate($filters, (int) $request->integer('page', 1));
+        $categories = $this->categoryService->listActive();
+        $sections = $this->sectionService->listActive();
+        $brands = $this->brandService->listActive();
 
-        if ($request->filled('featured')) {
-            $query->where('featured', $request->boolean('featured'));
-        }
-
-        if ($request->filled('search')) {
-            $search = trim($request->search);
-            $query->where('name', 'LIKE', "%{$search}%");
-        }
-
-        $products = $query->paginate(12)->withQueryString();
-        $categories = Category::all();
-
-        return view('admin.products.index', compact('products', 'categories'));
+        return view('admin.products.index', compact('products', 'categories', 'sections', 'brands'));
     }
 
     public function create(): View
     {
-        $categories = Category::all();
-        return view('admin.products.create', compact('categories'));
+        return view('admin.products.create', $this->formLookups());
     }
 
-    public function store(StoreProductRequest $request, \App\Services\ImageService $imageService): RedirectResponse
+    public function store(StoreProductRequest $request): RedirectResponse
     {
-        $data = $request->validated();
+        $validated = $request->validated();
 
-        if ($request->hasFile('image')) {
-            $data['image'] = $imageService->uploadAsWebp($request->file('image'), 'products');
-        } else {
-            $data['image'] = 'default.jpg';
-        }
+        $this->productService->create(
+            $validated,
+            $request->file('image'),
+            is_array($validated['variants'] ?? null) ? $validated['variants'] : [],
+            $request->file('color_images', [])
+        );
 
-        $data['slug'] = Str::slug($request->input('name') ?? 'product-' . time()) . '-' . time();
-        $data['stock_quantity'] = (int)($data['stock_quantity'] ?? $data['quantity'] ?? 0);
-        $data['quantity'] = $data['stock_quantity'];
-        $data['is_available'] = (float) $data['price'] > 0 && $data['stock_quantity'] > 0;
-        $data['featured'] = $request->boolean('featured', false);
-        $data['is_active'] = $request->boolean('is_active', true);
-        $data['is_weighted'] = $request->boolean('is_weighted', false);
-        $data['unit_type'] = $request->input('unit_type', 'piece');
-        $data['created_by'] = auth()->id();
-
-        Product::create($data);
-
-        return redirect()->route('admin.products.index')->with('success', __('تمت إضافة المنتج بنجاح.'));
+        return redirect()->route('admin.products.index')->with('success', 'تمت إضافة المنتج والمتغيرات بنجاح.');
     }
 
     public function edit(int $id): View
     {
-        $product = Product::with(['category'])->findOrFail($id);
-        $categories = Category::all();
+        $product = $this->productService->findForEdit($id);
 
-        return view('admin.products.edit', compact('product', 'categories'));
+        return view('admin.products.edit', array_merge(['product' => $product], $this->formLookups()));
     }
 
-    public function update(UpdateProductRequest $request, int $id, \App\Services\ImageService $imageService): RedirectResponse
+    public function update(UpdateProductRequest $request, int $id): RedirectResponse
     {
-        $product = Product::findOrFail($id);
-        $data = $request->validated();
+        $validated = $request->validated();
 
-        if ($request->hasFile('image')) {
-            $imageService->deleteImage($product->image);
-            $data['image'] = $imageService->uploadAsWebp($request->file('image'), 'products');
-        }
+        $variants = ($validated['variants_submitted'] ?? false) || array_key_exists('variants', $validated)
+            ? (is_array($validated['variants'] ?? null) ? $validated['variants'] : [])
+            : null;
 
-        $stock = (int)($data['stock_quantity'] ?? $data['quantity'] ?? $product->stock_quantity);
-        $data['stock_quantity'] = $stock;
-        $data['quantity'] = $stock;
-        $data['is_available'] = (float) $data['price'] > 0 && $stock > 0;
-        $data['featured'] = $request->boolean('featured', $product->featured);
-        $data['is_active'] = $request->boolean('is_active', $product->is_active);
-        $data['is_weighted'] = $request->boolean('is_weighted', false);
-        $data['unit_type'] = $request->input('unit_type', 'piece');
-        $data['updated_by'] = auth()->id();
+        $this->productService->update(
+            $id,
+            $validated,
+            $request->file('image'),
+            $variants,
+            $request->file('color_images', []),
+            array_map('intval', is_array($validated['delete_image_ids'] ?? null) ? $validated['delete_image_ids'] : [])
+        );
 
-        $product->update($data);
-
-        return redirect()->route('admin.products.index')->with('success', __('تم تحديث بيانات المنتج بنجاح.'));
+        return redirect()->route('admin.products.index')->with('success', 'تم تحديث بيانات المنتج والمتغيرات بنجاح.');
     }
 
     public function toggleFeatured(int $id): RedirectResponse
     {
-        $product = Product::findOrFail($id);
-        $product->update(['featured' => !$product->featured]);
+        $product = $this->productService->toggleFeatured($id);
+        $message = $product->featured
+            ? 'تم تمييز المنتج لعرضه في الصفحة الرئيسية.'
+            : 'تم إلغاء تمييز المنتج.';
 
-        $msg = $product->featured ? __('تم تمييز المنتج لعرضه في الصفحة الرئيسية.') : __('تم إلغاء تمييز المنتج.');
-        return redirect()->back()->with('success', $msg);
+        return redirect()->back()->with('success', $message);
     }
 
     public function destroy(int $id): RedirectResponse
     {
-        $product = Product::findOrFail($id);
-        if ($product->image && Storage::disk('public')->exists($product->image)) {
-            Storage::disk('public')->delete($product->image);
-        }
-        $product->delete();
+        $this->productService->delete($id);
 
-        return redirect()->route('admin.products.index')->with('success', __('تم حذف المنتج بنجاح.'));
+        return redirect()->route('admin.products.index')->with('success', 'تم أرشفة المنتج بنجاح.');
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function formLookups(): array
+    {
+        return [
+            'categories' => $this->categoryService->listActive(),
+            'sections' => $this->sectionService->listActive(),
+            'brands' => $this->brandService->listActive(),
+            'colors' => $this->attributeService->listActiveColors(),
+            'sizes' => $this->attributeService->listActiveSizes(),
+            'genders' => Gender::options(),
+            'fits' => Fit::options(),
+        ];
     }
 }

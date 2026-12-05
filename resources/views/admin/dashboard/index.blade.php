@@ -5,42 +5,40 @@
 @section('content')
 <div class="space-y-6">
     {{-- Header --}}
-    <div class="bg-white border border-orange-100 rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+    <div class="bg-white border border-surface-border rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 mb-1.5">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-orange-100 text-orange-700">
-                    <span class="w-2 h-2 rounded-full bg-red-600 animate-pulse"></span>
-                    <span>لوحة تحكم مؤسسة حورس للتوريدات والتشطيبات</span>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-accent-100 text-primary-700">
+                    <span class="w-2 h-2 rounded-full bg-primary-600 animate-pulse"></span>
+                    <span>لوحة تحكم حورس للأزياء</span>
                 </span>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">
+            <h1 class="text-2xl sm:text-3xl font-black text-charcoal-heading tracking-tight">
                 إحصائيات المبيعات والطلبات اليومية
             </h1>
-            <p class="text-xs sm:text-sm text-gray-500 font-medium mt-1">
-                نظرة شاملة على المبيعات، الطلبات، المخزون، ونشاط المؤسسة.
+            <p class="text-xs sm:text-sm text-charcoal-muted font-medium mt-1">
+                نظرة شاملة على المبيعات، الطلبات، المخزون، ونشاط المتجر.
             </p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2.5 shrink-0">
             <a href="{{ route('admin.orders.index') }}" 
-               class="px-4 py-2.5 rounded-xl border border-orange-200 bg-orange-50 hover:bg-orange-100 text-red-700 text-xs font-bold transition-all shadow-xs flex items-center gap-2">
+               class="px-4 py-2.5 rounded-xl border border-surface-border bg-accent-50 hover:bg-accent-100 text-primary-700 text-xs font-bold transition-all shadow-xs flex items-center gap-2">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-3 7h3m-3 4h3m-6-4h.01M9 16h.01"/>
                 </svg>
                 <span>الطلبات ({{ $metrics['pending_orders'] ?? 0 }} قيد الانتظار)</span>
             </a>
             <a href="{{ route('admin.categories.create') }}" 
-               class="px-4 py-2.5 rounded-xl border border-orange-200 bg-white hover:bg-orange-50 text-gray-800 text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer">
-                <span>🏷️</span>
+               class="px-4 py-2.5 rounded-xl border border-surface-border bg-white hover:bg-canvas-base text-charcoal-heading text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer">
                 <span>+ قسم جديد</span>
             </a>
             <a href="{{ route('admin.deals.create') }}" 
-               class="px-4 py-2.5 rounded-xl border border-red-200 bg-red-50 hover:bg-red-100 text-red-700 text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer">
-                <span>🔥</span>
+               class="px-4 py-2.5 rounded-xl border border-primary-200 bg-primary-50 hover:bg-primary-100 text-primary-700 text-xs font-bold transition-all shadow-xs flex items-center gap-1.5 cursor-pointer">
                 <span>+ عرض وتخفيض</span>
             </a>
             <a href="{{ route('admin.products.create') }}" 
-               class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-red-600 to-orange-500 hover:from-red-700 hover:to-orange-600 text-white text-xs font-black shadow-md shadow-red-500/20 transition-all flex items-center gap-1.5 cursor-pointer">
+               class="px-5 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-black shadow-md transition-all flex items-center gap-1.5 cursor-pointer">
                 <span>+</span>
                 <span>إضافة صنف جديد</span>
             </a>
@@ -50,15 +48,15 @@
     {{-- 4 Stat Metric Cards --}}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {{-- Total Orders --}}
-        <div class="bg-white border border-orange-100 rounded-2xl p-5 shadow-xs flex items-center justify-between hover:shadow-md transition-all">
+        <div class="bg-white border border-surface-border rounded-2xl p-5 shadow-xs flex items-center justify-between hover:shadow-md transition-all">
             <div class="space-y-1">
-                <span class="text-xs font-bold text-gray-500">إجمالي الطلبات</span>
-                <h3 class="text-2xl font-black text-gray-900 tabular-nums">{{ number_format($metrics['total_orders'] ?? 0) }}</h3>
-                <span class="inline-block text-[11px] font-bold text-orange-600 bg-orange-50 px-2 py-0.5 rounded-md">
+                <span class="text-xs font-bold text-charcoal-muted">إجمالي الطلبات</span>
+                <h3 class="text-2xl font-black text-charcoal-heading tabular-nums">{{ number_format($metrics['total_orders'] ?? 0) }}</h3>
+                <span class="inline-block text-[11px] font-bold text-primary-700 bg-primary-50 px-2 py-0.5 rounded-md">
                     طلبات اليوم: {{ $metrics['today_orders'] ?? 0 }}
                 </span>
             </div>
-            <div class="w-12 h-12 rounded-2xl bg-orange-50 text-orange-600 border border-orange-200 flex items-center justify-center shrink-0">
+            <div class="w-12 h-12 rounded-2xl bg-primary-50 text-primary-600 border border-primary-200 flex items-center justify-center shrink-0">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
                 </svg>
@@ -66,17 +64,17 @@
         </div>
 
         {{-- Total Revenue --}}
-        <div class="bg-white border border-orange-100 rounded-2xl p-5 shadow-xs flex items-center justify-between hover:shadow-md transition-all">
+        <div class="bg-white border border-surface-border rounded-2xl p-5 shadow-xs flex items-center justify-between hover:shadow-md transition-all">
             <div class="space-y-1">
-                <span class="text-xs font-bold text-gray-500">إجمالي المبيعات</span>
-                <h3 class="text-2xl font-black text-red-600 tabular-nums">
+                <span class="text-xs font-bold text-charcoal-muted">إجمالي المبيعات</span>
+                <h3 class="text-2xl font-black text-primary-700 tabular-nums">
                     {{ format_currency($metrics['total_revenue'] ?? 0) }}
                 </h3>
                 <span class="inline-block text-[11px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md">
                     مبيعات معتمدة
                 </span>
             </div>
-            <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-600 border border-red-200 flex items-center justify-center shrink-0">
+            <div class="w-12 h-12 rounded-2xl bg-primary-50 text-primary-700 border border-primary-200 flex items-center justify-center shrink-0">
                 <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/>
                 </svg>
@@ -84,7 +82,7 @@
         </div>
 
         {{-- WhatsApp Checkout Clicks --}}
-        <div class="bg-white border border-orange-100 rounded-2xl p-5 shadow-xs flex items-center justify-between hover:shadow-md transition-all">
+        <div class="bg-white border border-surface-border rounded-2xl p-5 shadow-xs flex items-center justify-between hover:shadow-md transition-all">
             <div class="space-y-1">
                 <span class="text-xs font-bold text-gray-500">نقرات طلبات واتساب</span>
                 <h3 class="text-2xl font-black text-gray-900 tabular-nums">{{ number_format($metrics['checkout_clicks'] ?? 0) }}</h3>
@@ -100,7 +98,7 @@
         </div>
 
         {{-- Abandoned Carts --}}
-        <div class="bg-white border border-orange-100 rounded-2xl p-5 shadow-xs flex items-center justify-between hover:shadow-md transition-all">
+        <div class="bg-white border border-surface-border rounded-2xl p-5 shadow-xs flex items-center justify-between hover:shadow-md transition-all">
             <div class="space-y-1">
                 <span class="text-xs font-bold text-gray-500">سلات تسوق متروكة</span>
                 <h3 class="text-2xl font-black text-rose-600 tabular-nums">{{ number_format($metrics['abandoned_carts_count'] ?? 0) }}</h3>
@@ -119,13 +117,13 @@
     {{-- Content Row: Top Products & Quick Links --}}
     <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         {{-- Top Products --}}
-        <div class="lg:col-span-8 bg-white border border-orange-100 rounded-3xl p-6 shadow-xs">
+        <div class="lg:col-span-8 bg-white border border-surface-border rounded-3xl p-6 shadow-xs">
             <div class="flex items-center justify-between mb-5">
                 <div>
                     <h2 class="text-base font-black text-gray-900">الأصناف والمنتجات الأكثر مبيعاً</h2>
-                    <p class="text-xs text-gray-500">المنتجات الأكثر طلباً في مؤسسة حورس</p>
+                    <p class="text-xs text-gray-500">المنتجات الأكثر طلباً في حورس للأزياء</p>
                 </div>
-                <a href="{{ route('admin.products.index') }}" class="text-xs font-bold text-red-600 hover:text-orange-600 transition-colors">
+                <a href="{{ route('admin.products.index') }}" class="text-xs font-bold text-primary-700 hover:text-primary-800 transition-colors">
                     عرض كل المنتجات ←
                 </a>
             </div>
@@ -134,35 +132,35 @@
                 <div class="overflow-x-auto">
                     <table class="w-full text-right text-xs">
                         <thead>
-                            <tr class="border-b border-orange-100 text-gray-400 font-bold">
+                            <tr class="border-b border-surface-border text-gray-400 font-bold">
                                 <th class="pb-3 text-right">المنتج</th>
                                 <th class="pb-3 text-center">الكمية المباعة</th>
                                 <th class="pb-3 text-center">إجمالي الإيراد</th>
                                 <th class="pb-3 text-left">إجراء</th>
                             </tr>
                         </thead>
-                        <tbody class="divide-y divide-orange-50">
+                        <tbody class="divide-y divide-surface-border">
                             @foreach($topProducts as $item)
-                                <tr class="hover:bg-orange-50/40 transition-colors">
+                                <tr class="hover:bg-canvas-base transition-colors">
                                     <td class="py-3">
                                         <div class="flex items-center gap-3">
                                             <img src="{{ $item['image'] ?? asset('assets/site/img/product/product-1.jpg') }}" 
                                                  alt="{{ $item['name'] }}" 
-                                                 class="w-10 h-10 object-cover rounded-xl border border-orange-100 bg-canvas-base p-0.5">
+                                                 class="w-10 h-10 object-cover rounded-xl border border-surface-border bg-canvas-base p-0.5">
                                             <span class="font-bold text-gray-900">{{ $item['name'] }}</span>
                                         </div>
                                     </td>
                                     <td class="py-3 text-center">
-                                        <span class="px-2.5 py-1 rounded-full bg-orange-100 text-orange-800 font-black text-[11px]">
+                                        <span class="px-2.5 py-1 rounded-full bg-accent-100 text-charcoal-heading font-black text-[11px]">
                                             {{ $item['total_sold'] }} صنف
                                         </span>
                                     </td>
-                                    <td class="py-3 text-center font-black text-red-600 tabular-nums">
+                                    <td class="py-3 text-center font-black text-primary-700 tabular-nums">
                                         {{ format_currency($item['total_revenue']) }}
                                     </td>
                                     <td class="py-3 text-left">
                                         <a href="{{ route('admin.products.edit', $item['product_id']) }}" 
-                                           class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-orange-100 text-gray-700 hover:text-red-700 font-bold text-[11px] transition-colors">
+                                           class="px-3 py-1.5 rounded-lg bg-gray-100 hover:bg-accent-100 text-gray-700 hover:text-primary-700 font-bold text-[11px] transition-colors">
                                             تعديل
                                         </a>
                                     </td>
@@ -179,32 +177,34 @@
         </div>
 
         {{-- Quick Management Tools --}}
-        <div class="lg:col-span-4 bg-white border border-orange-100 rounded-3xl p-6 shadow-xs flex flex-col justify-between">
+        <div class="lg:col-span-4 bg-white border border-surface-border rounded-3xl p-6 shadow-xs flex flex-col justify-between">
             <div>
                 <h2 class="text-base font-black text-gray-900 mb-1">إجراءات سريعة</h2>
                 <p class="text-xs text-gray-500 mb-4">أدوات الإدارة والتحكم الأكثر استخداماً</p>
                 
                 <div class="space-y-2.5">
                     <a href="{{ route('admin.hero-cards.index') }}" 
-                       class="flex items-start gap-3 p-3 rounded-2xl bg-[#073F40]/10 hover:bg-[#073F40]/20 border border-[#073F40]/20 transition-all group">
-                        <div class="w-9 h-9 rounded-xl bg-[#073F40] text-[#E2BF52] flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
-                            <span>🃏</span>
+                       class="flex items-start gap-3 p-3 rounded-2xl bg-primary-50/70 hover:bg-primary-100/80 border border-primary-200 transition-all group">
+                        <div class="w-9 h-9 rounded-xl bg-primary-700 text-accent-300 flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 5a1 1 0 011-1h14a1 1 0 011 1v2a1 1 0 01-1 1H5a1 1 0 01-1-1V5zM4 13a1 1 0 011-1h6a1 1 0 011 1v6a1 1 0 01-1 1H5a1 1 0 01-1-1v-6zM16 13a1 1 0 011-1h2a1 1 0 011 1v6a1 1 0 01-1 1h-2a1 1 0 01-1-1v-6z"/>
+                            </svg>
                         </div>
                         <div>
-                            <strong class="text-xs font-bold text-gray-900 block group-hover:text-[#073F40] transition-colors">كروت واجهة الهيرو (Amazon)</strong>
+                            <strong class="text-xs font-bold text-gray-900 block group-hover:text-primary-700 transition-colors">كروت واجهة الهيرو</strong>
                             <span class="text-[11px] text-gray-500 font-medium">تخصيص البطاقات العائمة بالصور والأقسام.</span>
                         </div>
                     </a>
 
                     <a href="{{ route('admin.deals.create') }}" 
-                       class="flex items-start gap-3 p-3 rounded-2xl bg-red-50/60 hover:bg-red-100/80 border border-red-200/70 transition-all group">
-                        <div class="w-9 h-9 rounded-xl bg-red-600 text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
+                       class="flex items-start gap-3 p-3 rounded-2xl bg-primary-50/60 hover:bg-primary-100/80 border border-primary-200/70 transition-all group">
+                        <div class="w-9 h-9 rounded-xl bg-primary-600 text-white flex items-center justify-center shrink-0 shadow-sm group-hover:scale-105 transition-transform">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v13m0-13V6a2 2 0 112 2h-2zm0 0V5.5A2.5 2.5 0 109.5 8H12zm-7 4h14M5 12a2 2 0 110-4h14a2 2 0 110 4M5 12v7a2 2 0 002 2h10a2 2 0 002-2v-7"/>
                             </svg>
                         </div>
                         <div>
-                            <strong class="text-xs font-bold text-gray-900 block group-hover:text-red-600 transition-colors">إضافة خصم أو عرض اليوم</strong>
+                            <strong class="text-xs font-bold text-gray-900 block group-hover:text-primary-700 transition-colors">إضافة خصم أو عرض اليوم</strong>
                             <span class="text-[11px] text-gray-500 font-medium">تحديد نسبة الخصم وتاريخ الانتهاء</span>
                         </div>
                     </a>
@@ -217,7 +217,7 @@
                             </svg>
                         </div>
                         <div>
-                            <strong class="text-xs font-bold text-gray-900 block group-hover:text-red-600 transition-colors">متابعة السلات المتروكة</strong>
+                            <strong class="text-xs font-bold text-gray-900 block group-hover:text-primary-700 transition-colors">متابعة السلات المتروكة</strong>
                             <span class="text-[11px] text-gray-500 font-medium">التواصل مع العملاء والمهتمين</span>
                         </div>
                     </a>
@@ -231,8 +231,8 @@
                             </svg>
                         </div>
                         <div>
-                            <strong class="text-xs font-bold text-gray-900 block group-hover:text-red-600 transition-colors">إعدادات المتجر العامة</strong>
-                            <span class="text-[11px] text-gray-500 font-medium">اسم المؤسسة، بيانات التواصل، وإعدادات التوصيل</span>
+                            <strong class="text-xs font-bold text-gray-900 block group-hover:text-primary-700 transition-colors">إعدادات المتجر العامة</strong>
+                            <span class="text-[11px] text-gray-500 font-medium">اسم المتجر، بيانات التواصل، وإعدادات التوصيل</span>
                         </div>
                     </a>
                 </div>

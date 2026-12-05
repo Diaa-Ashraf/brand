@@ -27,12 +27,12 @@
             </a>
 
             <a href="{{ route('account.orders', ['status' => 'processing']) }}" 
-               class="px-3.5 py-1.5 rounded-xl shrink-0 transition-colors {{ $status === 'processing' ? 'bg-blue-600 text-white' : 'bg-canvas-base text-charcoal hover:bg-canvas-subtle' }}">
+               class="px-3.5 py-1.5 rounded-xl shrink-0 transition-colors {{ $status === 'processing' ? 'bg-primary-600 text-white' : 'bg-canvas-base text-charcoal hover:bg-canvas-subtle' }}">
                 جاري التجهيز
             </a>
 
             <a href="{{ route('account.orders', ['status' => 'on_the_way']) }}" 
-               class="px-3.5 py-1.5 rounded-xl shrink-0 transition-colors {{ $status === 'on_the_way' ? 'bg-indigo-600 text-white' : 'bg-canvas-base text-charcoal hover:bg-canvas-subtle' }}">
+               class="px-3.5 py-1.5 rounded-xl shrink-0 transition-colors {{ $status === 'on_the_way' ? 'bg-secondary-600 text-white' : 'bg-canvas-base text-charcoal hover:bg-canvas-subtle' }}">
                 في الطريق
             </a>
 

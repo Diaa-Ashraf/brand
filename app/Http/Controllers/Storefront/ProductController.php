@@ -1,129 +1,84 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Storefront;
 
 use App\Http\Controllers\Controller;
-use App\Models\Category;
-use App\Models\Product;
+use App\Http\Resources\Storefront\Product\QuickViewProductResource;
+use App\Interfaces\Product\ProductCatalogRepositoryInterface;
+use App\Services\CouponService;
 use Illuminate\Contracts\View\View;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 
 class ProductController extends Controller
 {
+    public function __construct(
+        private readonly ProductCatalogRepositoryInterface $catalogRepository,
+        private readonly CouponService $couponService,
+    ) {}
+
     /**
-     * Display the full supermarket shop catalog with multi-filters and pagination.
+     * Display the shop catalog with fashion multi-filters, sorting, and pagination.
      */
     public function shop(Request $request): View
     {
-        $query = Product::select([
-            'id',
-            'name',
-            'slug',
-            'description',
-            'image',
-            'price',
-            'discount_price',
-            'featured',
-            'is_available',
-            'stock_quantity',
-            'quantity',
-            'category_id',
-            'is_weighted',
-            'unit_type',
-            'created_at',
-        ])
-        ->active()
-        ->with(['category:id,name']);
+        $sort = $this->scalarQuery($request, 'sort', 'latest');
 
-        // Filter: Category
-        if ($request->filled('category_id')) {
-            $query->where('category_id', (int) $request->category_id);
-        }
+        $filters = [
+            'section_id' => $request->input('section_id'),
+            'section' => $request->input('section'),
+            'category_id' => $request->input('category_id'),
+            'category_ids' => $request->input('categories'),
+            'category' => $request->input('category'),
+            'brand_id' => $request->input('brand_id'),
+            'brand_ids' => $request->input('brands'),
+            'brand' => $request->input('brand'),
+            'color_id' => $request->input('color_id'),
+            'color_ids' => $request->input('colors'),
+            'size_id' => $request->input('size_id'),
+            'size_ids' => $request->input('sizes'),
+            'gender' => $request->input('gender'),
+            'fit' => $request->input('fit'),
+            'season' => $request->input('season'),
+            'min_price' => $request->input('min_price'),
+            'max_price' => $request->input('max_price'),
+            'deals_only' => $request->boolean('deals_only'),
+            'in_stock' => $request->boolean('in_stock'),
+            'featured' => $request->boolean('featured'),
+            'search' => $this->scalarQuery($request, 'search', $this->scalarQuery($request, 'q')),
+            'sort' => $sort,
+        ];
 
-        // Filter: Deals only
-        if ($request->boolean('deals_only')) {
-            $query->whereNotNull('discount_price')->where('discount_price', '>', 0);
-        }
+        $cachedProducts = $this->catalogRepository->filterCatalog($filters, 12, max(1, (int) $request->integer('page', 1)));
+        $products = $this->rebindPaginator($cachedProducts, $request);
 
-        // Filter: In stock only
-        if ($request->boolean('in_stock')) {
-            $query->inStock();
-        }
+        $filterOptions = $this->catalogRepository->getFilterOptions();
+        $categories = $filterOptions['categories'];
 
-        // Filter: Price range
-        if ($request->filled('min_price')) {
-            $query->where('price', '>', 0);
-            $query->where('price', '>=', (float) $request->min_price);
-        }
-        if ($request->filled('max_price')) {
-            $query->where('price', '>', 0);
-            $query->where('price', '<=', (float) $request->max_price);
-        }
-
-        // Filter: Search keyword
-        if ($request->filled('search')) {
-            $search = trim($request->search);
-            $query->where(function ($q) use ($search) {
-                $q->where('name', 'like', "%{$search}%")
-                  ->orWhere('description', 'like', "%{$search}%");
-            });
-        }
-
-        // Sorting
-        $sort = $request->query('sort', 'latest');
-        match ($sort) {
-            'price_low' => $query->orderBy('price', 'asc'),
-            'price_high' => $query->orderBy('price', 'desc'),
-            'name' => $query->orderBy('name', 'asc'),
-            default => $query->latest('id'),
-        };
-
-        $products = $query->paginate(16)->withQueryString();
-
-        $categories = Category::select(['id', 'name', 'slug'])
-            ->active()
-            ->whereIn('slug', ['scib-paints', 'gypsum-board', 'fyutec-cornices', 'wall-panels', 'construction-tools', 'finishing-materials', 'doors', 'decor'])
-            ->withCount(['products' => fn($q) => $q->active()])
-            ->ordered()
-            ->get();
-
-        return view('storefront.products.shop', compact('products', 'categories', 'sort'));
+        return view('storefront.products.shop', compact('products', 'categories', 'filterOptions', 'sort'));
     }
 
     /**
-     * Display a specific product details page.
+     * Display a specific product details page with variants and size guide.
      */
     public function show(int|string $id): View
     {
-        $product = is_numeric($id)
-            ? Product::active()->with(['category', 'images', 'reviews' => fn($q) => $q->approved()->latest()->with('user:id,name')])->findOrFail($id)
-            : Product::active()->with(['category', 'images', 'reviews' => fn($q) => $q->approved()->latest()->with('user:id,name')])->where('slug', $id)->firstOrFail();
-
-        // Related products from the same category
-        $relatedProducts = Product::select([
-            'id',
-            'name',
-            'slug',
-            'image',
-            'price',
-            'discount_price',
-            'featured',
-            'is_available',
-            'stock_quantity',
-            'quantity',
-            'category_id',
-            'is_weighted',
-            'unit_type',
-        ])
-        ->where('category_id', $product->category_id)
-        ->where('id', '!=', $product->id)
-        ->active()
-        ->with(['category:id,name'])
-        ->take(4)
-        ->get();
-
-        $availableCoupons = app(\App\Services\CouponService::class)->getActiveCouponsForProduct($product->id, $product->category_id);
+        $product = $this->catalogRepository->findActiveProduct($id);
+        $relatedProducts = $this->catalogRepository->getRelatedProducts($product, 4);
+        $availableCoupons = $this->couponService->getActiveCouponsForProduct($product->id, $product->category_id);
 
         return view('storefront.products.show', compact('product', 'relatedProducts', 'availableCoupons'));
+    }
+
+    /**
+     * Return cached product variant & gallery JSON for the quick-view modal.
+     */
+    public function quickView(int|string $id): JsonResponse
+    {
+        $product = $this->catalogRepository->findActiveProduct($id);
+
+        return QuickViewProductResource::make($product)->response();
     }
 }

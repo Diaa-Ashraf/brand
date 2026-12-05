@@ -149,7 +149,7 @@
  <span class="block text-[11px] font-mono text-gray-500 mt-1 font-bold">{{ $orderNumber }}</span>
  @endif
  @elseif($click->click_type === 'product_inquiry')
- <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-sky-50 text-sky-700 border border-sky-200">
+ <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold bg-secondary-50 text-secondary-700 border border-secondary-200">
  استفسار منتج
  </span>
  @else

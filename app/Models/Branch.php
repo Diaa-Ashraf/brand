@@ -2,9 +2,9 @@
 
 namespace App\Models;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Facades\Storage;
 
@@ -39,16 +39,18 @@ class Branch extends Model
 
     public function getImageUrlAttribute(): ?string
     {
-        if (!$this->image) {
+        if (! array_key_exists('image', $this->attributes) || ! $this->attributes['image']) {
             return null;
         }
 
-        if (Storage::disk('public')->exists($this->image)) {
-            return Storage::disk('public')->url($this->image);
+        $image = (string) $this->attributes['image'];
+
+        if (Storage::disk('public')->exists($image)) {
+            return Storage::disk('public')->url($image);
         }
 
-        if (Storage::disk('public')->exists("branches/{$this->image}")) {
-            return Storage::disk('public')->url("branches/{$this->image}");
+        if (Storage::disk('public')->exists("branches/{$image}")) {
+            return Storage::disk('public')->url("branches/{$image}");
         }
 
         return null;

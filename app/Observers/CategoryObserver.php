@@ -1,22 +1,15 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Observers;
 
 use App\Models\Category;
+use App\Support\CacheVersion;
 use Illuminate\Support\Facades\Cache;
 
 class CategoryObserver
 {
-    public function created(Category $category): void
-    {
-        $this->clearCategoryCaches();
-    }
-
-    public function updated(Category $category): void
-    {
-        $this->clearCategoryCaches();
-    }
-
     public function saved(Category $category): void
     {
         $this->clearCategoryCaches();
@@ -34,11 +27,13 @@ class CategoryObserver
 
     protected function clearCategoryCaches(): void
     {
+        CacheVersion::bump('categories', 'products', 'deals', 'collections', 'lookbooks', 'brands', 'catalog', 'size_guides');
+
         $locales = ['ar', 'en'];
         foreach ($locales as $locale) {
-            Cache::forget('site_nav_categories_' . $locale);
-            Cache::forget('site_homepage_categories_' . $locale);
-            Cache::forget('site_all_categories_' . $locale);
+            Cache::forget('site_nav_categories_'.$locale);
+            Cache::forget('site_homepage_categories_'.$locale);
+            Cache::forget('site_all_categories_'.$locale);
         }
 
         // Global and storefront cache keys
@@ -50,7 +45,7 @@ class CategoryObserver
         Cache::forget('storefront_sidebar_categories');
 
         for ($i = 1; $i <= 20; $i++) {
-            Cache::forget('storefront_all_categories_page_' . $i);
+            Cache::forget('storefront_all_categories_page_'.$i);
         }
     }
 }

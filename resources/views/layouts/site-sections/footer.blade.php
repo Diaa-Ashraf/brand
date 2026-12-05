@@ -1,5 +1,5 @@
-<!-- Horus Group site footer -->
-<footer class="bg-[#073f40] text-white border-t border-[#82d9c7]/30 pt-14 pb-10">
+<!-- Horus Fashion site footer -->
+<footer class="bg-charcoal-heading text-white/90 border-t-4 border-primary-700 pt-14 pb-10">
  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
 
  <!-- Main Footer Grid -->
@@ -12,22 +12,22 @@
  @endphp
  <a href="{{ route('site.home') }}" class="flex items-center gap-2.5 group">
  @if($footerLogo)
- <img src="{{ $footerLogo }}" alt="{{ settings('site_name', 'مؤسسة حورس للتوريدات والتشطيبات') }}" class="h-9 max-w-[45px] object-contain drop-shadow-sm rounded-lg">
+ <img src="{{ $footerLogo }}" alt="{{ settings('site_name', 'حورس للأزياء') }}" class="h-9 max-w-[45px] object-contain drop-shadow-sm rounded-lg">
  @else
                     <span class="horus-brand-mark w-10 h-10 rounded-xl text-white flex items-center justify-center font-black text-xl">ح</span>
  @endif
  <div>
- <h3 class="font-royal text-lg font-bold tracking-wider text-white group-hover:text-[#82d9c7] transition-colors">
- {{ settings('site_name', 'مؤسسة حورس للتوريدات والتشطيبات') }}
+ <h3 class="font-royal text-lg font-bold tracking-wider text-white group-hover:text-accent-300 transition-colors">
+ {{ settings('site_name', 'حورس للأزياء') }}
  </h3>
- <span class="text-[9px] tracking-[0.2em] text-[#82d9c7] uppercase block font-bold">
- {{ settings('site_tagline', 'حلول متكاملة للتشطيب والديكور') }}
+ <span class="text-[9px] tracking-[0.2em] text-accent-300 uppercase block font-bold">
+ {{ settings('site_tagline', 'أزياء عصرية بخامات فاخرة ومقاسات تناسب الجميع') }}
  </span>
  </div>
  </a>
 
  <p class="text-xs leading-relaxed text-white/75 font-medium">
- {{ settings('about_us_short', 'خامات الديكور والتشطيب ودهانات SCIB وأدوات البناء في مكان واحد.') }}
+ {{ settings('about_us_short', 'متجر حورس للأزياء — تشكيلات عصرية للملابس الرجالي والحريمي والأطفال في مكان واحد.') }}
  </p>
 
  <!-- Social Icons -->
@@ -44,18 +44,18 @@
  </svg>
  </a>
  @if($fbLink)
- <a href="{{ $fbLink }}" target="_blank" class="w-8 h-8 rounded-full bg-[#18181B] text-white hover:bg-black transition-all shadow-xs flex items-center justify-center" title="Facebook">
+ <a href="{{ $fbLink }}" target="_blank" class="w-8 h-8 rounded-full bg-white/10 text-white hover:bg-primary-600 transition-all shadow-xs flex items-center justify-center" title="Facebook">
  <span class="text-xs font-bold">f</span>
  </a>
  @endif
  @if($instaLink)
- <a href="{{ $instaLink }}" target="_blank" class="w-8 h-8 rounded-full bg-[#18181B] text-white hover:bg-black transition-all shadow-xs flex items-center justify-center" title="Instagram">
- <span class="text-xs font-bold"></span>
+ <a href="{{ $instaLink }}" target="_blank" class="w-8 h-8 rounded-full bg-white/10 text-white hover:bg-primary-600 transition-all shadow-xs flex items-center justify-center" title="Instagram">
+ <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" stroke-width="2"/><circle cx="12" cy="12" r="4" stroke-width="2"/></svg>
  </a>
  @endif
  @if($xLink)
- <a href="{{ $xLink }}" target="_blank" class="w-8 h-8 rounded-full bg-[#18181B] text-white hover:bg-black transition-all shadow-xs flex items-center justify-center" title="X">
- <span class="text-xs font-bold">𝕏</span>
+ <a href="{{ $xLink }}" target="_blank" class="w-8 h-8 rounded-full bg-white/10 text-white hover:bg-primary-600 transition-all shadow-xs flex items-center justify-center" title="X">
+ <span class="text-xs font-bold">X</span>
  </a>
  @endif
  </div>
@@ -63,14 +63,14 @@
 
  <!-- Col 2: Quick Links -->
  <div>
- <h4 class="text-xs font-black text-[#18181B] uppercase tracking-wider mb-4 flex items-center gap-1.5">
- <span class="w-1.5 h-1.5 rounded-full bg-[#18181B]"></span>
+ <h4 class="text-xs font-black text-accent-300 uppercase tracking-wider mb-4 flex items-center gap-1.5">
+ <span class="w-1.5 h-1.5 rounded-full bg-accent-300"></span>
  {{ __('استكشف المتجر') }}
  </h4>
- <ul class="space-y-2 text-xs font-bold text-[#18181B]/90">
+ <ul class="space-y-2 text-xs font-bold text-white/80">
  <li><a href="{{ route('site.home') }}" class="hover:text-white transition-colors">{{ __('الرئيسية') }}</a></li>
  <li><a href="{{ route('product.shop') }}" class="hover:text-white transition-colors">{{ __('كافة المنتجات والتشكيلات') }}</a></li>
- <li><a href="{{ route('product.shop', ['bundles_only' => 1]) }}" class="hover:text-white transition-colors flex items-center justify-between"><span>{{ __('باقات موفّرة وعروض') }}</span> <span class="text-[9px] px-1.5 py-0.2 bg-[#18181B] text-[#C5A059] rounded font-black"></span></a></li>
+ <li><a href="{{ route('product.shop', ['bundles_only' => 1]) }}" class="hover:text-white transition-colors">{{ __('باقات موفّرة وعروض') }}</a></li>
  <li><a href="{{ route('product.shop', ['discount_only' => 1]) }}" class="hover:text-white transition-colors">{{ __('عروض وتخفيضات خاصة') }}</a></li>
  <li><a href="{{ route('wishlist.index') }}" class="hover:text-white transition-colors">{{ __('قائمة المفضلة') }}</a></li>
  <li><a href="{{ route('cart') }}" class="hover:text-white transition-colors">{{ __('سلة المشتريات') }}</a></li>
@@ -78,28 +78,25 @@
  </ul>
  </div>
 
- <!-- Col 3: Contact & Syrian Delivery -->
+ <!-- Col 3: Contact & Delivery -->
  <div>
- <h4 class="text-xs font-black text-[#18181B] uppercase tracking-wider mb-4 flex items-center gap-1.5">
- <span class="w-1.5 h-1.5 rounded-full bg-[#18181B]"></span>
+ <h4 class="text-xs font-black text-accent-300 uppercase tracking-wider mb-4 flex items-center gap-1.5">
+ <span class="w-1.5 h-1.5 rounded-full bg-accent-300"></span>
  {{ __('التواصل والتوصيل') }}
  </h4>
  <ul class="space-y-2 text-xs font-semibold text-white/80">
  <li class="flex items-center gap-2">
- <span class="text-[#18181B]"></span>
                     <a href="{{ settings('google_maps_url', 'https://maps.app.goo.gl/AL2gbPB3KYh7Y2VFA?g_st=iwb') }}" target="_blank" rel="noopener noreferrer" class="hover:underline flex items-center gap-1.5">
                         <span>{{ settings('address', '٢٢ع حدائق الأهرام، بوابة حورس') }}</span>
-                        <span class="text-[10px] text-[#C5A059] font-black">📍 الخريطة</span>
+                        <span class="text-[10px] text-accent-300 font-black">الخريطة</span>
                     </a>
  </li>
  <li class="flex items-center gap-2">
- <span class="text-[#18181B]"></span>
- <a href="https://wa.me/{{ $storePhone }}" dir="ltr" class="text-[#18181B] hover:text-white font-bold transition-colors">
+ <a href="https://wa.me/{{ $storePhone }}" dir="ltr" class="text-white hover:text-accent-300 font-bold transition-colors">
                     {{ settings('store_phone', '01002527072') }}
  </a>
  </li>
  <li class="flex items-center gap-2">
- <span class="text-[#18181B]">⏰</span>
  <span>{{ settings('working_hours', __('خدمة العملاء: يومياً 10:00 ص - 11:00 م')) }}</span>
  </li>
  </ul>
@@ -109,12 +106,12 @@
  </div>
 
  <!-- Copyright -->
- <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-bold text-[#18181B]/80">
+ <div class="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs font-bold text-white/75">
  <p>
- © {{ date('Y') }} {{ settings('site_name', 'مؤسسة حورس للتوريدات والتشطيبات') }}. {{ __('جميع الحقوق محفوظة.') }}
+ © {{ date('Y') }} {{ settings('site_name', 'حورس للأزياء') }}. {{ __('جميع الحقوق محفوظة.') }}
  </p>
- <div class="text-[11px] text-[#18181B] font-black">
- {{ settings('site_tagline', 'حلول متكاملة للتشطيب والديكور') }}
+ <div class="text-[11px] text-accent-300 font-black">
+ {{ settings('site_tagline', 'أزياء عصرية بخامات فاخرة ومقاسات تناسب الجميع') }}
  </div>
  </div>
 
@@ -123,12 +120,12 @@
     <a href="https://wa.me/201202325201?text={{ urlencode('مرحباً، أود الاستفسار عن خدمات تطوير وبرمجة المواقع والمتاجر الإلكترونية من شركة STACY WAY') }}"
        target="_blank"
        rel="noopener noreferrer"
-       class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-black/40 hover:bg-black/60 border border-white/15 hover:border-[#E2BF52]/60 shadow-sm transition-all duration-200">
+       class="inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-black/40 hover:bg-black/60 border border-white/15 hover:border-accent-300/60 shadow-sm transition-all duration-200">
         <img src="{{ asset('assets/site/img/stacy-way-logo.jpg') }}" 
              alt="STACY WAY" 
-             class="w-6 h-6 rounded-full object-cover ring-1 ring-[#E2BF52]/70">
+             class="w-6 h-6 rounded-full object-cover ring-1 ring-accent-300/70">
         <span class="text-[11px] text-white/90 font-medium">
-            تطوير وتصميم بواسطة: <strong class="text-[#E2BF52] font-black">STACY WAY</strong>
+            تطوير وتصميم بواسطة: <strong class="text-accent-300 font-black">STACY WAY</strong>
         </span>
         <span class="w-1.5 h-1.5 rounded-full bg-[#25D366] animate-pulse"></span>
     </a>

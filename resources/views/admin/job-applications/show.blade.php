@@ -27,7 +27,7 @@
  قيد المراجعة
  </span>
  @elseif($application->status === 'reviewed')
- <span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold bg-blue-50 text-blue-700 border border-blue-200">
+ <span class="inline-flex items-center px-3.5 py-1.5 rounded-full text-xs font-bold bg-secondary-50 text-secondary-700 border border-secondary-200">
  تمت المراجعة
  </span>
  @elseif($application->status === 'accepted')

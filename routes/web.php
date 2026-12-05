@@ -1,16 +1,16 @@
 <?php
 
-use App\Http\Controllers\Admin\OrderController;
-use App\Http\Controllers\{UserController, StockController, ProductController, CategoryController, CartController, CheckoutController, ClientController, ProfileController, AdminController, WishlistController};
-use Illuminate\Support\Facades\Route;
-use App\Http\Controllers\site\WebsiteController;
-use Illuminate\Support\Facades\Session;
-use Illuminate\Support\Facades\App;
-use App\Http\Controllers\SiteProductController;
-use Illuminate\Http\Request;
-use App\Http\Controllers\ClientAuth\LoginController;
-use App\Http\Controllers\ClientAuth\RegisterController;
 use App\Http\Controllers\Admin\BannerController;
+use App\Http\Controllers\Admin\OrderController;
+use App\Http\Controllers\CategoryController;
+use App\Http\Controllers\ClientController;
+use App\Http\Controllers\ProductController;
+use App\Http\Controllers\StockController;
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\WishlistController;
+use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Session;
 
 // Phase 6: Static Pages & Storefront Features
 Route::get('/offers', [\App\Http\Controllers\Storefront\OfferController::class, 'index'])->name('offers.index');
@@ -40,6 +40,7 @@ Route::get('change-language/{lang}', function ($lang) {
         Session::put('locale', $lang);
         App::setLocale($lang);
     }
+
     return redirect()->back();
 })->name('change.language');
 
@@ -48,6 +49,7 @@ Route::get('change-currency/{currency}', function ($currency) {
     if (in_array(strtoupper($currency), ['EGP', 'USD'])) {
         session()->put('currency', strtoupper($currency));
     }
+
     return redirect()->back();
 })->name('change.currency');
 
@@ -59,17 +61,21 @@ Route::middleware('auth')->prefix('account')->group(function () {
     Route::get('/profile', [\App\Http\Controllers\Storefront\AccountController::class, 'profile'])->name('account.profile');
     Route::put('/profile', [\App\Http\Controllers\Storefront\AccountController::class, 'updateProfile'])->name('account.profile.update');
     Route::put('/password', [\App\Http\Controllers\Storefront\AccountController::class, 'updatePassword'])->name('account.password.update');
-    
+
     // Saved Addresses
     Route::get('/addresses', [\App\Http\Controllers\Storefront\AccountController::class, 'addresses'])->name('account.addresses');
     Route::post('/addresses', [\App\Http\Controllers\Storefront\AccountController::class, 'storeAddress'])->name('account.addresses.store');
     Route::delete('/addresses/{index}', [\App\Http\Controllers\Storefront\AccountController::class, 'deleteAddress'])->name('account.addresses.destroy');
     Route::patch('/addresses/{index}/default', [\App\Http\Controllers\Storefront\AccountController::class, 'setDefaultAddress'])->name('account.addresses.default');
 
-    // My Orders
+    // My Orders & Returns
     Route::get('/orders', [\App\Http\Controllers\Storefront\OrderController::class, 'index'])->name('account.orders');
     Route::get('/orders/{id}', [\App\Http\Controllers\Storefront\OrderController::class, 'show'])->name('account.orders.show');
     Route::post('/orders/{id}/reorder', [\App\Http\Controllers\Storefront\OrderController::class, 'reorder'])->name('account.orders.reorder');
+    Route::get('/orders/{id}/return', [\App\Http\Controllers\Storefront\ReturnRequestController::class, 'create'])->whereNumber('id')->name('account.returns.create');
+    Route::post('/orders/{id}/return', [\App\Http\Controllers\Storefront\ReturnRequestController::class, 'store'])->whereNumber('id')->name('account.returns.store');
+    Route::get('/returns', [\App\Http\Controllers\Storefront\ReturnRequestController::class, 'index'])->name('account.returns.index');
+    Route::get('/returns/{id}', [\App\Http\Controllers\Storefront\ReturnRequestController::class, 'show'])->whereNumber('id')->name('account.returns.show');
 });
 
 // Legacy Profile Routes
@@ -92,8 +98,17 @@ Route::get('/site/products', [\App\Http\Controllers\Storefront\ProductController
 Route::get('/product/shop', [\App\Http\Controllers\Storefront\ProductController::class, 'shop'])->name('product.shop');
 Route::get('/shop', [\App\Http\Controllers\Storefront\ProductController::class, 'shop'])->name('shop');
 Route::get('/products/details/{id}', [\App\Http\Controllers\Storefront\ProductController::class, 'show'])->name('product.details');
+Route::get('/products/{id}/quick-view', [\App\Http\Controllers\Storefront\ProductController::class, 'quickView'])->name('product.quick-view');
 Route::get('/product/{slug}', [\App\Http\Controllers\Storefront\ProductController::class, 'show'])->name('product.show');
 Route::get('/filter-products', [\App\Http\Controllers\Storefront\ProductController::class, 'shop'])->name('filter.products');
+
+// Fashion Discovery (Brands, Collections & Lookbook)
+Route::get('/brands', [\App\Http\Controllers\Storefront\BrandController::class, 'index'])->name('brands.index');
+Route::get('/brands/{slug}', [\App\Http\Controllers\Storefront\BrandController::class, 'show'])->name('brands.show');
+Route::get('/collections', [\App\Http\Controllers\Storefront\CollectionController::class, 'index'])->name('collections.index');
+Route::get('/collections/{slug}', [\App\Http\Controllers\Storefront\CollectionController::class, 'show'])->name('collections.show');
+Route::get('/lookbook', [\App\Http\Controllers\Storefront\LookbookController::class, 'index'])->name('lookbook.index');
+Route::get('/lookbook/{slug}', [\App\Http\Controllers\Storefront\LookbookController::class, 'show'])->name('lookbook.show');
 
 // Search & Live Autocomplete
 Route::get('/search', [\App\Http\Controllers\Storefront\SearchController::class, 'index'])->name('search.index');
@@ -106,6 +121,7 @@ Route::get('cart/count', [\App\Http\Controllers\Storefront\CartController::class
 Route::get('cart/payload', [\App\Http\Controllers\Storefront\CartController::class, 'getPayload'])->name('cart.payload');
 Route::match(['get', 'post'], 'add-to-cart/{id}', [\App\Http\Controllers\Storefront\CartController::class, 'add'])->name('AddToCart');
 Route::post('bundle/add-to-cart', [\App\Http\Controllers\Storefront\CartController::class, 'addBundle'])->name('bundle.add-to-cart');
+Route::post('lookbook/{lookbookId}/add-to-cart', [\App\Http\Controllers\Storefront\CartController::class, 'addLookbook'])->name('lookbook.add-to-cart');
 Route::post('update-cart-quantity', [\App\Http\Controllers\Storefront\CartController::class, 'updateQuantity'])->name('update.cart.quantity');
 Route::post('remove-from-cart', [\App\Http\Controllers\Storefront\CartController::class, 'removeItem'])->name('removefromcart');
 Route::post('clear-cart', [\App\Http\Controllers\Storefront\CartController::class, 'clearCart'])->name('clearcart');
@@ -120,8 +136,9 @@ Route::post('/wishlist/remove/{id}', [WishlistController::class, 'remove'])->nam
 Route::post('/wishlist/clear', [WishlistController::class, 'clear'])->name('wishlist.clear');
 Route::get('/wishlist/count', [WishlistController::class, 'count'])->name('wishlist.count');
 
-// Product Reviews
+// Product Reviews & Stock Alerts
 Route::post('/reviews', [\App\Http\Controllers\Storefront\ReviewController::class, 'store'])->middleware('auth')->name('reviews.store');
+Route::post('/stock-alerts', [\App\Http\Controllers\Storefront\StockAlertController::class, 'store'])->middleware('throttle:10,1')->name('stock-alerts.store');
 
 // Checkout Flow (Phase 4)
 Route::get('checkout', [\App\Http\Controllers\Storefront\CheckoutController::class, 'index'])->name('checkout.index');
@@ -145,15 +162,16 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     // Products & Featured toggle
     Route::post('/products/{id}/toggle-featured', [ProductController::class, 'toggleFeatured'])->name('products.toggle-featured');
     Route::post('/products/{id}/admin-toggle-featured', [ProductController::class, 'toggleFeatured'])->name('admin.products.toggle-featured');
-    Route::resource('/products', ProductController::class)->names([
-        'index' => 'admin.products.index',
-        'create' => 'admin.products.create',
-        'store' => 'admin.products.store',
-        'show' => 'admin.products.show',
-        'edit' => 'admin.products.edit',
-        'update' => 'admin.products.update',
-        'destroy' => 'admin.products.destroy',
-    ]);
+    Route::resource('/products', ProductController::class)
+        ->except(['show'])
+        ->names([
+            'index' => 'admin.products.index',
+            'create' => 'admin.products.create',
+            'store' => 'admin.products.store',
+            'edit' => 'admin.products.edit',
+            'update' => 'admin.products.update',
+            'destroy' => 'admin.products.destroy',
+        ]);
     Route::post('/products-store-alias', [ProductController::class, 'store'])->name('products.store');
     Route::put('/products-update-alias/{id}', [ProductController::class, 'update'])->name('products.update');
     Route::get('/products-edit-alias/{id}', [ProductController::class, 'edit'])->name('products.edit');
@@ -164,15 +182,9 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     Route::delete('/products-admin/{id}', [ProductController::class, 'destroy'])->name('admin.products.legacy-destroy');
 
     // Categories
-    Route::resource('/categories', CategoryController::class)->names([
-        'index' => 'admin.categories.index',
-        'create' => 'admin.categories.create',
-        'store' => 'admin.categories.store',
-        'show' => 'admin.categories.show',
-        'edit' => 'admin.categories.edit',
-        'update' => 'admin.categories.update',
-        'destroy' => 'admin.categories.destroy',
-    ]);
+    Route::resource('/categories', CategoryController::class)
+        ->except(['show'])
+        ->names('admin.categories');
     Route::get('/categories-admin', [CategoryController::class, 'index'])->name('admin.categories.legacy-index');
     Route::get('/categories-admin/create', [CategoryController::class, 'create'])->name('admin.categories.legacy-create');
 
@@ -186,6 +198,33 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
         'update' => 'admin.branches.update',
         'destroy' => 'admin.branches.destroy',
     ]);
+
+    // Fashion Taxonomy & Attributes (Sections, Brands, Colors, Sizes)
+    Route::resource('sections', \App\Http\Controllers\Admin\Section\SectionController::class)
+        ->except(['show'])
+        ->names('admin.sections');
+    Route::resource('brands', \App\Http\Controllers\Admin\Brand\BrandController::class)
+        ->except(['show'])
+        ->names('admin.brands');
+    Route::resource('colors', \App\Http\Controllers\Admin\Attribute\ColorController::class)
+        ->except(['show'])
+        ->names('admin.colors');
+    Route::resource('sizes', \App\Http\Controllers\Admin\Attribute\SizeController::class)
+        ->except(['show'])
+        ->names('admin.sizes');
+    Route::resource('size-guides', \App\Http\Controllers\Admin\SizeGuide\SizeGuideController::class)
+        ->except(['show'])
+        ->names('admin.size-guides');
+    Route::resource('collections', \App\Http\Controllers\Admin\Collection\CollectionController::class)
+        ->except(['show'])
+        ->names('admin.collections');
+    Route::resource('lookbooks', \App\Http\Controllers\Admin\Lookbook\LookbookController::class)
+        ->except(['show'])
+        ->names('admin.lookbooks');
+    Route::resource('returns', \App\Http\Controllers\Admin\Order\ReturnRequestController::class)
+        ->only(['index', 'show', 'update'])
+        ->whereNumber('return')
+        ->names('admin.returns');
 
     // Job Applications
     Route::get('/job-applications', [\App\Http\Controllers\Admin\JobApplicationController::class, 'index'])->name('admin.job-applications.index');
@@ -402,4 +441,4 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     Route::delete('/clients-destroy-alias/{client}', [ClientController::class, 'destroy'])->name('clients.destroy');
 });
 
-require __DIR__ . '/auth.php';
+require __DIR__.'/auth.php';

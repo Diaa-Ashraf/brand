@@ -15,7 +15,7 @@
 
             <div class="space-y-2">
                 <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">
-                    تم تسجيل الطلب وحجز المنتجات من المخزون بنجاح 🎉
+                    تم تسجيل الطلب وحجز القطع من المخزون بنجاح
                 </span>
                 <h1 class="text-2xl sm:text-3xl font-black text-charcoal-heading">
                     شكراً لك، تم استلام طلبك!
@@ -79,7 +79,7 @@
             @if(in_array($order->payment_method, ['instapay', 'vodafone_cash'], true))
                 <div class="p-4 rounded-2xl bg-amber-50 border border-amber-200 text-amber-900 text-xs text-right space-y-1 max-w-lg mx-auto">
                     <div class="font-bold flex items-center gap-1.5">
-                        <span>⏳</span>
+                        <svg class="w-4 h-4 text-amber-700 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
                         <span>طلبك قيد المراجعة والتحقق من الدفع الإلكتروني</span>
                     </div>
                     <p class="text-[11px] leading-relaxed text-amber-800">
@@ -105,10 +105,10 @@
                 <div class="p-3.5 rounded-2xl bg-canvas-subtle space-y-1 border border-surface-border">
                     <span class="text-[10px] text-charcoal-muted block font-bold">طريقة الاستلام:</span>
                     @if($order->delivery_type === 'pickup')
-                        <span class="font-bold text-emerald-800 block">🏪 استلام من الفرع</span>
+                        <span class="font-bold text-emerald-800 block">استلام من الفرع</span>
                         <span class="text-charcoal-muted">{{ $order->branch?->name ?: 'الفرع المحدد' }} ({{ $order->branch?->address }})</span>
                     @else
-                        <span class="font-bold text-primary-800 block">🚚 توصيل للمنزل</span>
+                        <span class="font-bold text-primary-800 block">توصيل للمنزل</span>
                         <span class="text-charcoal-muted">{{ $order->address }}</span>
                     @endif
                 </div>
@@ -143,8 +143,8 @@
                                 </span>
                                 <div>
                                     <span class="font-bold text-charcoal">{{ $item->product?->name ?: 'منتج بالطلب' }}</span>
-                                    @if($item->portion_label)
-                                        <span class="text-[10px] text-primary-700 bg-primary-50 px-1.5 py-0.5 rounded mr-1">({{ $item->portion_label }})</span>
+                                    @if($item->variant_label)
+                                        <span class="text-[10px] text-primary-700 bg-primary-50 px-1.5 py-0.5 rounded ms-1">({{ $item->variant_label }})</span>
                                     @endif
                                 </div>
                             </div>

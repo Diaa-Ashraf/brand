@@ -173,7 +173,7 @@
                                     </div>
                                 </div>
                             @else
-                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-800 border border-blue-200">
+                                <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] font-bold bg-secondary-50 text-secondary-800 border border-secondary-200">
                                     <span>🛵</span>
                                     <span>توصيل للمنزل</span>
                                 </span>
@@ -194,7 +194,7 @@
                                     @if($order->payment_proof_image)
                                         <button type="button"
                                             onclick="window.previewReceipt('{{ asset('storage/' . $order->payment_proof_image) }}', '{{ $order->public_order_id }}', '{{ $order->instapay_reference }}')"
-                                            class="text-[10px] text-blue-700 bg-blue-50 hover:bg-blue-100 px-1.5 py-0.5 rounded border border-blue-200 font-bold transition-colors cursor-pointer"
+                                            class="text-[10px] text-secondary-700 bg-secondary-50 hover:bg-secondary-100 px-1.5 py-0.5 rounded border border-secondary-200 font-bold transition-colors cursor-pointer"
                                             title="معاينة إشعار التحويل">
                                             📄 الإشعار
                                         </button>
@@ -214,11 +214,11 @@
                                 $statusColors = [
                                     'under_review' => 'bg-amber-100 text-amber-900 border-amber-300 font-bold',
                                     'pending' => 'bg-amber-100 text-amber-900 border-amber-300 font-bold',
-                                    'confirmed' => 'bg-blue-100 text-blue-900 border-blue-300 font-bold',
-                                    'processing' => 'bg-indigo-100 text-indigo-900 border-indigo-300 font-bold',
-                                    'ready_for_pickup' => 'bg-cyan-100 text-cyan-900 border-cyan-300 font-bold',
-                                    'on_the_way' => 'bg-purple-100 text-purple-900 border-purple-300 font-bold',
-                                    'shipped' => 'bg-purple-100 text-purple-900 border-purple-300 font-bold',
+                                    'confirmed' => 'bg-secondary-100 text-secondary-900 border-secondary-300 font-bold',
+                                    'processing' => 'bg-accent-100 text-charcoal-heading border-accent-300 font-bold',
+                                    'ready_for_pickup' => 'bg-accent-100 text-charcoal-900 border-accent-300 font-bold',
+                                    'on_the_way' => 'bg-primary-100 text-primary-900 border-primary-300 font-bold',
+                                    'shipped' => 'bg-primary-100 text-primary-900 border-primary-300 font-bold',
                                     'delivered' => 'bg-emerald-100 text-emerald-900 border-emerald-400 font-bold',
                                     'cancelled' => 'bg-rose-100 text-rose-900 border-rose-300 font-bold',
                                 ];

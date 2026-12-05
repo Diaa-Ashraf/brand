@@ -6,23 +6,35 @@
 
 @layer base {
     :root {
-        --primary-red: #14766E;
-        --primary-red-light: #238F82;
-        --primary-red-dark: #084B4B;
-        --accent-orange: #C8A635;
-        --accent-orange-light: #D8B744;
-        --canvas-base: #F7F8F5;
-        --canvas-subtle: #EEF2EE;
+        --atelier-primary: #B5502F;
+        --atelier-primary-light: #D8775A;
+        --atelier-primary-dark: #8A3A20;
+        --atelier-secondary: #5E6B3A;
+        --atelier-accent: #D9B98C;
+        --atelier-accent-dark: #B98D56;
+        --atelier-surface: #F6F0E6;
+        --atelier-surface-subtle: #EFE7DA;
+        --atelier-ink: #262220;
+        --atelier-ink-body: #3D3632;
+        --atelier-ink-muted: #6E655F;
+
+        --primary-red: #B5502F;
+        --primary-red-light: #D8775A;
+        --primary-red-dark: #8A3A20;
+        --accent-orange: #D9B98C;
+        --accent-orange-light: #EADCC4;
+        --canvas-base: #F6F0E6;
+        --canvas-subtle: #EFE7DA;
         --surface-card: #FFFFFF;
-        --surface-border: #E1E9E4;
-        --text-charcoal: #1F2937;
-        --text-heading: #111827;
-        --text-muted: #6B7280;
+        --surface-border: #E3D7C5;
+        --text-charcoal: #3D3632;
+        --text-heading: #262220;
+        --text-muted: #6E655F;
     }
 
     html {
         direction: rtl;
-        text-align: right;
+        text-align: start;
         scroll-behavior: smooth;
     }
 
@@ -31,15 +43,15 @@
     }
 
     body {
-        background-color: #F7F8F5;
-        color: #1F2937;
+        background-color: #F6F0E6;
+        color: #3D3632;
         font-family: 'Cairo', 'Alexandria', 'Readex Pro', sans-serif;
         -webkit-font-smoothing: antialiased;
         -moz-osx-font-smoothing: grayscale;
     }
 
     h1, h2, h3, h4, h5, h6 {
-        color: #111827;
+        color: #262220;
         font-family: 'Cairo', 'Alexandria', sans-serif;
         font-weight: 700;
     }
@@ -48,42 +60,98 @@
     .tabular-nums {
         font-variant-numeric: tabular-nums;
     }
+
+    /* Override @tailwindcss/forms default blue-600 (#2563eb) focus ring and accent */
+    [type='text'],
+    [type='email'],
+    [type='url'],
+    [type='password'],
+    [type='number'],
+    [type='date'],
+    [type='datetime-local'],
+    [type='month'],
+    [type='search'],
+    [type='tel'],
+    [type='time'],
+    [type='week'],
+    [multiple],
+    textarea,
+    select {
+        border-color: #E3D7C5;
+    }
+
+    [dir='rtl'] select {
+        padding-inline-start: 1rem;
+        padding-inline-end: 2.25rem;
+    }
+
+    [type='text']:focus,
+    [type='email']:focus,
+    [type='url']:focus,
+    [type='password']:focus,
+    [type='number']:focus,
+    [type='date']:focus,
+    [type='datetime-local']:focus,
+    [type='month']:focus,
+    [type='search']:focus,
+    [type='tel']:focus,
+    [type='time']:focus,
+    [type='week']:focus,
+    [multiple]:focus,
+    textarea:focus,
+    select:focus {
+        border-color: #B5502F;
+        --tw-ring-color: rgba(181, 80, 47, 0.25);
+        box-shadow: 0 0 0 3px rgba(181, 80, 47, 0.14);
+    }
+
+    [type='checkbox'],
+    [type='radio'] {
+        accent-color: #B5502F;
+        color: #B5502F;
+        border-color: #D9B98C;
+    }
+
+    [type='checkbox']:focus,
+    [type='radio']:focus {
+        --tw-ring-color: rgba(181, 80, 47, 0.3);
+    }
 }
 
 @layer utilities {
-    /* Horus signature deep teal gradient */
+    /* Atelier terracotta gradient */
     .bg-gradient-tawheed {
-        background: linear-gradient(135deg, #238F82 0%, #14766E 50%, #084B4B 100%);
+        background: linear-gradient(135deg, #D8775A 0%, #B5502F 50%, #8A3A20 100%);
     }
 
     .bg-gradient-maroon {
-        background: linear-gradient(135deg, #238F82 0%, #14766E 50%, #084B4B 100%);
+        background: linear-gradient(135deg, #D8775A 0%, #B5502F 50%, #8A3A20 100%);
     }
 
-    /* Horus warm gold gradient */
+    /* Atelier warm sand gradient */
     .bg-gradient-orange {
-        background: linear-gradient(135deg, #E7C65F 0%, #C8A635 50%, #A98727 100%);
+        background: linear-gradient(135deg, #EADCC4 0%, #D9B98C 50%, #B98D56 100%);
     }
 
     .bg-gradient-amber {
-        background: linear-gradient(135deg, #E7C65F 0%, #C8A635 50%, #A98727 100%);
+        background: linear-gradient(135deg, #EADCC4 0%, #D9B98C 50%, #B98D56 100%);
     }
 
-    /* Fiery Signboard Dual Gradient */
+    /* Editorial dual gradient */
     .bg-gradient-signboard {
-        background: linear-gradient(135deg, #14766E 0%, #C8A635 100%);
+        background: linear-gradient(135deg, #B5502F 0%, #D9B98C 100%);
     }
 
-    /* Signboard Text Gradient */
+    /* Editorial text gradients */
     .text-signboard-gradient {
-        background: linear-gradient(135deg, #14766E 0%, #C8A635 100%);
+        background: linear-gradient(135deg, #B5502F 0%, #8A3A20 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
     }
 
     .text-gold-gradient {
-        background: linear-gradient(135deg, #14766E 0%, #238F82 50%, #C8A635 100%);
+        background: linear-gradient(135deg, #B5502F 0%, #D8775A 50%, #B98D56 100%);
         -webkit-background-clip: text;
         -webkit-text-fill-color: transparent;
         background-clip: text;
@@ -91,20 +159,20 @@
 
     /* Soft Warm Ambient Radial Glow */
     .ambient-glow-warm {
-        background: radial-gradient(circle at 50% 0%, rgba(249, 115, 22, 0.12) 0%, transparent 70%);
+        background: radial-gradient(circle at 50% 0%, rgba(181, 80, 47, 0.10) 0%, transparent 70%);
     }
 
     .ambient-glow-red {
-        background: radial-gradient(circle at 50% 0%, rgba(220, 38, 38, 0.12) 0%, transparent 70%);
+        background: radial-gradient(circle at 50% 0%, rgba(138, 58, 32, 0.12) 0%, transparent 70%);
     }
 
     /* Card Borders */
     .border-cream {
-        border-color: #EDE7DC;
+        border-color: #E3D7C5;
     }
 
     .border-maroon-hover:hover {
-        border-color: #730E1F;
+        border-color: #B5502F;
     }
 
     /* Line clamps */
@@ -145,11 +213,10 @@
     }
 
     .hover-lift {
-        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.3s ease;
+        transition: transform 0.3s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.3s ease;
     }
     .hover-lift:hover {
         transform: translateY(-5px);
-        box-shadow: 0 15px 30px -5px rgba(220, 38, 38, 0.15), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
     }
 }
 
@@ -159,13 +226,13 @@
 }
 
 @keyframes glow-red {
-    0% { box-shadow: 0 0 10px rgba(220, 38, 38, 0.2); }
-    100% { box-shadow: 0 0 25px rgba(220, 38, 38, 0.6); }
+    0% { transform: scale(1); opacity: 0.92; }
+    100% { transform: scale(1.02); opacity: 1; }
 }
 
 @keyframes glow-orange {
-    0% { box-shadow: 0 0 10px rgba(249, 115, 22, 0.2); }
-    100% { box-shadow: 0 0 25px rgba(249, 115, 22, 0.6); }
+    0% { transform: scale(1); opacity: 0.92; }
+    100% { transform: scale(1.02); opacity: 1; }
 }
 
 /* Custom Swiper Continuous Auto-scroll Styling */
@@ -179,18 +246,18 @@
     user-select: none;
 }
 
-/* Horus design language: architectural lines, mineral neutrals and a restrained brass accent. */
+/* Atelier fashion design language: warm terracotta, olive, sand and cream surfaces. */
 body:not(.horus-admin-shell) main {
-    background-image: radial-gradient(circle at 100% 0, rgba(35, 143, 130, .035), transparent 27rem);
+    background-image: radial-gradient(circle at 100% 0, rgba(181, 80, 47, .045), transparent 27rem);
 }
 
 body:not(.horus-admin-shell) :is(.bg-gradient-to-r.from-red-600.to-orange-500, .bg-gradient-to-r.from-red-700.to-orange-600) {
-    background-image: linear-gradient(112deg, #084B4B 0%, #14766E 58%, #C8A635 100%) !important;
+    background-image: linear-gradient(112deg, #8A3A20 0%, #B5502F 58%, #D9B98C 100%) !important;
 }
 
 body:not(.horus-admin-shell) .bg-gradient-to-r.from-red-700.via-red-600.to-orange-500,
 body:not(.horus-admin-shell) .bg-gradient-to-r.from-red-800.via-red-600.to-orange-500 {
-    background-image: linear-gradient(112deg, #063638 0%, #0D625F 58%, #C8A635 100%) !important;
+    background-image: linear-gradient(112deg, #6D2E1A 0%, #9A4124 58%, #D9B98C 100%) !important;
 }
 
 body :where(img, svg, video, canvas) {
@@ -206,12 +273,12 @@ body:not(.horus-admin-shell) main :is(pre, code) {
 }
 
 body:not(.horus-admin-shell) :is(a, button, input, select, textarea):focus-visible {
-    outline: 3px solid rgba(200, 166, 53, .5);
+    outline: 3px solid rgba(181, 80, 47, .45);
     outline-offset: 3px;
 }
 
 .horus-admin-shell {
-    background: #f5f7f4;
+    background: #F6F0E6;
 }
 
 .horus-admin-shell > .flex.h-screen {
@@ -221,17 +288,17 @@ body:not(.horus-admin-shell) :is(a, button, input, select, textarea):focus-visib
 
 .horus-admin-shell main {
     min-width: 0;
-    background-image: radial-gradient(ellipse at 100% 0, rgba(35, 143, 130, .045), transparent 36rem);
+    background-image: radial-gradient(ellipse at 100% 0, rgba(181, 80, 47, .05), transparent 36rem);
 }
 
 .horus-admin-shell main .bg-white.border {
-    border-color: #e4ebe6 !important;
-    box-shadow: 0 8px 24px rgba(15, 55, 49, .045);
+    border-color: #E3D7C5 !important;
+    box-shadow: 0 8px 24px rgba(38, 34, 32, .045);
 }
 
 .horus-admin-shell header {
-    border-bottom-color: #e4ebe6;
-    box-shadow: 0 6px 20px rgba(15, 55, 49, .035);
+    border-bottom-color: #E3D7C5;
+    box-shadow: 0 6px 20px rgba(38, 34, 32, .035);
 }
 
 .horus-admin-shell :is(button, a, input, select, textarea) {
@@ -246,7 +313,7 @@ body:not(.horus-admin-shell) :is(a, button, input, select, textarea):focus-visib
     max-width: 100%;
     overscroll-behavior-inline: contain;
     scrollbar-width: thin;
-    scrollbar-color: #9ac9bd #edf3ef;
+    scrollbar-color: #D9B98C #EFE7DA;
 }
 
 .horus-admin-shell :is(.overflow-x-auto, .table-responsive) > table {
@@ -275,11 +342,11 @@ body:not(.horus-admin-shell) :is(a, button, input, select, textarea):focus-visib
 
 @media (max-width: 639px) {
     html {
-        scroll-padding-top: 1rem;
+        scroll-padding-block-start: 1rem;
     }
 
     body:not(.horus-admin-shell) main {
-        background-image: radial-gradient(circle at 100% 0, rgba(35, 143, 130, .04), transparent 18rem);
+        background-image: radial-gradient(circle at 100% 0, rgba(181, 80, 47, .045), transparent 18rem);
     }
 
     .horus-admin-shell > .flex.h-screen {

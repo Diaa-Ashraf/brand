@@ -1,15 +1,25 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Storefront;
 
 use App\Http\Controllers\Controller;
-use App\Services\CartService;
-use App\Services\AbandonedCartService;
+use App\Http\Requests\Storefront\AddBundleToCartRequest;
+use App\Http\Requests\Storefront\AddLookbookToCartRequest;
+use App\Http\Requests\Storefront\AddToCartRequest;
+use App\Http\Requests\Storefront\ApplyCouponRequest;
+use App\Http\Requests\Storefront\RemoveCartItemRequest;
+use App\Http\Requests\Storefront\UpdateCartQuantityRequest;
 use App\Models\Branch;
-use Illuminate\Http\Request;
+use App\Services\AbandonedCartService;
+use App\Services\CartService;
+use App\Services\CouponService;
+use App\Support\CacheVersion;
 use Illuminate\Http\JsonResponse;
-use Illuminate\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class CartController extends Controller
 {
@@ -21,19 +31,21 @@ class CartController extends Controller
     /**
      * Display the shopping cart page.
      */
-    public function index(Request $request): View
+    public function index(Request $request, CouponService $couponService): View
     {
-        $deliveryType = $request->query('delivery_type', 'delivery');
+        $deliveryType = $this->scalarQuery($request, 'delivery_type', 'delivery');
         $items = $this->cartService->getDetailedItems();
         $totals = $this->cartService->getTotals($deliveryType);
-        $branches = Branch::select(['id', 'name', 'address', 'phone'])->active()->ordered()->get();
+        $branches = CacheVersion::remember('branches', 'checkout_list', [], 1800, static function () {
+            return Branch::select(['id', 'name', 'address', 'phone', 'image'])->active()->ordered()->get();
+        });
 
         // Capture abandoned cart snapshot
-        if (!empty($items)) {
+        if (! empty($items)) {
             $this->abandonedCartService->recordSnapshot($this->cartService->getItems(), $totals, auth()->user());
         }
 
-        $availableCoupons = app(\App\Services\CouponService::class)->getAvailableCoupons($totals['subtotal']);
+        $availableCoupons = $couponService->getAvailableCoupons($totals['subtotal']);
 
         return view('storefront.cart', compact('items', 'totals', 'branches', 'deliveryType', 'availableCoupons'));
     }
@@ -41,14 +53,39 @@ class CartController extends Controller
     /**
      * Add product to cart via AJAX.
      */
-    public function add(Request $request, int $id): JsonResponse
+    public function add(AddToCartRequest $request, int $id): JsonResponse
     {
-        $quantity = max(1, (int)$request->input('quantity', 1));
-        $portionType = $request->input('portion_type', 'piece');
-        $customAmount = $request->filled('custom_amount') ? (float)$request->input('custom_amount') : null;
-        $notes = $request->input('notes');
+        $validated = $request->validated();
+        $quantity = max(1, (int) ($validated['quantity'] ?? 1));
+        $notes = $validated['notes'] ?? null;
+        $variantId = isset($validated['variant_id']) ? (int) $validated['variant_id'] : null;
 
-        $result = $this->cartService->addProduct($id, $quantity, $portionType, $customAmount, $notes);
+        $result = $this->cartService->addProduct($id, $quantity, $notes, $variantId);
+
+        if ($result['success']) {
+            $this->abandonedCartService->recordSnapshot(
+                $this->cartService->getItems(),
+                $this->cartService->getTotals(),
+                auth()->user()
+            );
+        }
+
+        return response()->json($result, $result['success'] ? 200 : 422);
+    }
+
+    /**
+     * Add all available pieces of a lookbook to cart via AJAX.
+     */
+    public function addLookbook(AddLookbookToCartRequest $request, int $lookbookId): JsonResponse
+    {
+        $validated = $request->validated();
+        $normalizedSelections = [];
+
+        foreach ($validated['variants'] ?? [] as $productId => $variantId) {
+            $normalizedSelections[(int) $productId] = $variantId !== null ? (int) $variantId : null;
+        }
+
+        $result = $this->cartService->addLookbook($lookbookId, $normalizedSelections);
 
         if ($result['success']) {
             $this->abandonedCartService->recordSnapshot(
@@ -64,9 +101,9 @@ class CartController extends Controller
     /**
      * Add bundle to cart via AJAX.
      */
-    public function addBundle(Request $request): JsonResponse
+    public function addBundle(AddBundleToCartRequest $request): JsonResponse
     {
-        $bundleId = (int)$request->input('bundle_id');
+        $bundleId = (int) $request->validated('bundle_id');
         $result = $this->cartService->addBundle($bundleId);
 
         if ($result['success']) {
@@ -83,10 +120,11 @@ class CartController extends Controller
     /**
      * Update item quantity via AJAX.
      */
-    public function updateQuantity(Request $request): JsonResponse
+    public function updateQuantity(UpdateCartQuantityRequest $request): JsonResponse
     {
-        $itemKey = (string)$request->input('key');
-        $quantity = (int)$request->input('quantity', 1);
+        $validated = $request->validated();
+        $itemKey = (string) $validated['key'];
+        $quantity = (int) $validated['quantity'];
 
         $result = $this->cartService->updateQuantity($itemKey, $quantity);
 
@@ -105,9 +143,9 @@ class CartController extends Controller
     /**
      * Remove item from cart via AJAX.
      */
-    public function removeItem(Request $request): JsonResponse
+    public function removeItem(RemoveCartItemRequest $request): JsonResponse
     {
-        $itemKey = (string)$request->input('key');
+        $itemKey = (string) $request->validated('key');
         $result = $this->cartService->removeItem($itemKey);
 
         $this->abandonedCartService->recordSnapshot(
@@ -153,7 +191,7 @@ class CartController extends Controller
      */
     public function getPayload(Request $request): JsonResponse
     {
-        $deliveryType = $request->query('delivery_type', 'delivery');
+        $deliveryType = $this->scalarQuery($request, 'delivery_type', 'delivery');
         $items = $this->cartService->getDetailedItems();
         $totals = $this->cartService->getTotals($deliveryType);
 
@@ -169,37 +207,18 @@ class CartController extends Controller
     /**
      * Apply a discount coupon to the cart.
      */
-    public function applyCoupon(Request $request, \App\Services\CouponService $couponService): JsonResponse
+    public function applyCoupon(ApplyCouponRequest $request, CouponService $couponService): JsonResponse
     {
-        $code = (string)$request->input('coupon_code', '');
-        $productId = $request->input('product_id');
+        $validated = $request->validated();
+        $code = (string) $validated['coupon_code'];
+        $productId = isset($validated['product_id']) ? (int) $validated['product_id'] : null;
 
-        if (empty($code)) {
-            return response()->json([
-                'success' => false,
-                'message' => __('يرجى إدخال أو اختيار كود الكوبون.'),
-            ], 422);
-        }
-
-        // Auto-add target product to cart if requested from product page
         if ($productId) {
-            $product = \App\Models\Product::find($productId);
-            if ($product) {
-                $hasItem = false;
-                foreach ($this->cartService->getItems() as $item) {
-                    if ((int)($item['product_id'] ?? 0) === (int)$productId) {
-                        $hasItem = true;
-                        break;
-                    }
-                }
-                if (!$hasItem) {
-                    $this->cartService->addProduct($product->id, 1);
-                }
-            }
+            $this->cartService->ensureProductInCartForCoupon($productId);
         }
 
         $totals = $this->cartService->getTotals();
-        $subtotal = (float)$totals['subtotal'];
+        $subtotal = (float) $totals['subtotal'];
 
         if ($subtotal <= 0) {
             return response()->json([
@@ -209,21 +228,21 @@ class CartController extends Controller
         }
 
         $result = $couponService->validateCoupon(
-            $code, 
-            $subtotal, 
-            auth()->id(), 
-            null, 
+            $code,
+            $subtotal,
+            auth()->id(),
+            null,
             $this->cartService->getItems()
         );
 
-        if (!$result['valid']) {
+        if (! $result['valid']) {
             return response()->json([
                 'success' => false,
                 'message' => $result['message'],
             ], 422);
         }
 
-        $this->cartService->applyCoupon($code, (float)$result['discount']);
+        $this->cartService->applyCoupon($code, (float) $result['discount']);
         $newTotals = $this->cartService->getTotals();
 
         return response()->json([
@@ -231,7 +250,7 @@ class CartController extends Controller
             'message' => $result['message'],
             'discount' => $result['discount'],
             'totals' => $newTotals,
-            'cart_count' => $this->cartService->getItemCount(),
+            'cart_count' => $this->cartService->getCount(),
             'items' => $this->cartService->getDetailedItems(),
         ]);
     }

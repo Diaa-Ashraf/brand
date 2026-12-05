@@ -1,24 +1,31 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
+use App\Traits\HasImageUrl;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Support\Facades\Storage;
 
 class ProductImage extends Model
 {
-    use HasFactory;
+    use HasFactory, HasImageUrl;
+
+    protected string $imageFolder = 'products';
 
     protected $fillable = [
         'product_id',
+        'color_id',
         'image',
         'sort_order',
         'is_primary',
     ];
 
     protected $casts = [
+        'product_id' => 'integer',
+        'color_id' => 'integer',
         'sort_order' => 'integer',
         'is_primary' => 'boolean',
     ];
@@ -30,20 +37,8 @@ class ProductImage extends Model
         return $this->belongsTo(Product::class);
     }
 
-    public function getImageUrlAttribute(): ?string
+    public function color(): BelongsTo
     {
-        if (!$this->image) {
-            return null;
-        }
-
-        if (Storage::disk('public')->exists("products/{$this->image}")) {
-            return Storage::disk('public')->url("products/{$this->image}");
-        }
-
-        if (Storage::disk('public')->exists($this->image)) {
-            return Storage::disk('public')->url($this->image);
-        }
-
-        return asset($this->image);
+        return $this->belongsTo(Color::class);
     }
 }

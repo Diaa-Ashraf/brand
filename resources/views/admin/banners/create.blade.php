@@ -34,7 +34,7 @@
                 <div>
                     <label class="block text-xs font-bold text-gray-900 mb-2">{{ __('صورة البانر') }} <span class="text-red-500">*</span></label>
                     <input type="file" name="image" required accept="image/*"
-                           class="w-full px-3.5 py-2 rounded-xl border border-orange-100 bg-canvas-base text-gray-900 text-xs focus:outline-none file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-gray-900 file:text-white hover:file:bg-red-600 cursor-pointer">
+                           class="w-full px-3.5 py-2 rounded-xl border border-orange-100 bg-canvas-base text-gray-900 text-xs focus:outline-none file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-charcoal-heading file:text-white hover:file:bg-primary-600 cursor-pointer">
                     <small class="text-[11px] text-gray-400 mt-1 block font-medium">الأبعاد المقترحة تعتمد على موضع البانر (يفضل دقة عالية)</small>
                 </div>
 

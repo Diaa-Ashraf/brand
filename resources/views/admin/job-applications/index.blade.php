@@ -15,7 +15,7 @@
  {{ __('طلبات التوظيف والتقديم') }}
  </h1>
  <p class="text-xs sm:text-sm text-gray-500 mt-1">
- {{ __('استعراض طلبات المهتمين بالعمل في مؤسسة حورس للتوريدات والتشطيبات.') }}
+ {{ __('استعراض طلبات المهتمين بالعمل في حورس للأزياء.') }}
  </p>
  </div>
  </div>
@@ -34,7 +34,7 @@
  قيد المراجعة
  </a>
  <a href="{{ route('admin.job-applications.index', array_merge(request()->except('page'), ['status' => 'reviewed'])) }}" 
- class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all {{ request('status') === 'reviewed' ? 'bg-blue-600 text-white shadow-sm' : 'bg-canvas-base text-gray-500 hover:bg-orange-50' }}">
+ class="px-3 py-1.5 rounded-lg text-xs font-bold transition-all {{ request('status') === 'reviewed' ? 'bg-primary-600 text-white shadow-sm' : 'bg-canvas-base text-charcoal-muted hover:bg-accent-100' }}">
  تمت المراجعة
  </a>
  <a href="{{ route('admin.job-applications.index', array_merge(request()->except('page'), ['status' => 'accepted'])) }}" 
@@ -106,7 +106,7 @@
  </td>
  <td class="py-4 px-4 text-center">
  @if($app->cv_file)
- <a href="{{ route('admin.job-applications.download', $app->id) }}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-blue-50 hover:bg-blue-100 text-blue-700 font-bold text-[11px] border border-blue-200 transition-colors">
+ <a href="{{ route('admin.job-applications.download', $app->id) }}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-secondary-50 hover:bg-secondary-100 text-secondary-700 font-bold text-[11px] border border-secondary-200 transition-colors">
  <span></span>
  <span>تحميل CV</span>
  </a>
@@ -120,7 +120,7 @@
  قيد المراجعة
  </span>
  @elseif($app->status === 'reviewed')
- <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+ <span class="inline-flex items-center px-2.5 py-1 rounded-full text-[10px] font-bold bg-secondary-50 text-secondary-700 border border-secondary-200">
  تمت المراجعة
  </span>
  @elseif($app->status === 'accepted')

@@ -2,30 +2,30 @@
 
 namespace Tests\Unit\Services;
 
-use Tests\TestCase;
-use App\Models\Product;
+use App\Models\Bundle;
 use App\Models\Category;
 use App\Models\Order;
-use App\Models\Bundle;
+use App\Models\Product;
 use App\Services\OrderService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class OrderServiceTest extends TestCase
 {
     use RefreshDatabase;
 
     protected OrderService $orderService;
+
     protected Category $category;
 
     protected function setUp(): void
     {
         parent::setUp();
-        $this->orderService = new OrderService();
+        $this->orderService = new OrderService;
         $this->category = Category::create([
             'name' => 'البقالة والتموين',
             'slug' => 'grocery',
             'image' => 'default-cat.jpg',
-            'is_active' => true,
         ]);
     }
 
@@ -51,7 +51,7 @@ class OrderServiceTest extends TestCase
         ];
 
         $cartItems = [
-            'product_' . $product->id => [
+            'product_'.$product->id => [
                 'type' => 'product',
                 'id' => $product->id,
                 'name' => $product->name,
@@ -106,7 +106,7 @@ class OrderServiceTest extends TestCase
                 'payment_method' => Order::PAYMENT_METHOD_CASH,
             ],
             [
-                'product_' . $product->id => [
+                'product_'.$product->id => [
                     'type' => 'product',
                     'id' => $product->id,
                     'name' => $product->name,

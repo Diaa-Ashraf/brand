@@ -1,18 +1,21 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Storefront;
 
 use App\Http\Controllers\Controller;
-use App\Models\Order;
 use App\Services\CartService;
-use Illuminate\Http\Request;
+use App\Services\OrderService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class OrderController extends Controller
 {
     public function __construct(
-        protected CartService $cartService
+        protected CartService $cartService,
+        protected OrderService $orderService
     ) {}
 
     /**
@@ -20,17 +23,13 @@ class OrderController extends Controller
      */
     public function index(Request $request): View
     {
-        $status = $request->query('status');
+        $status = $this->scalarQuery($request, 'status');
+        $page = max(1, (int) $this->scalarQuery($request, 'page', '1'));
 
-        $query = auth()->user()->orders()
-            ->with(['orderItems.product', 'branch'])
-            ->latest('id');
-
-        if (!empty($status) && $status !== 'all') {
-            $query->where('status', $status);
-        }
-
-        $orders = $query->paginate(10)->withQueryString();
+        $orders = $this->rebindPaginator(
+            $this->orderService->listForCustomer((int) auth()->id(), $status, 10, $page),
+            $request
+        );
 
         return view('storefront.orders.index', compact('orders', 'status'));
     }
@@ -40,13 +39,7 @@ class OrderController extends Controller
      */
     public function show(string $id): View
     {
-        $order = auth()->user()->orders()
-            ->with(['orderItems.product', 'branch'])
-            ->where(function ($q) use ($id) {
-                $q->where('id', $id)
-                  ->orWhere('public_order_id', $id);
-            })
-            ->firstOrFail();
+        $order = $this->orderService->findForCustomer((int) auth()->id(), $id);
 
         return view('storefront.orders.show', compact('order'));
     }
@@ -56,28 +49,7 @@ class OrderController extends Controller
      */
     public function reorder(string $id): RedirectResponse
     {
-        $order = auth()->user()->orders()
-            ->with('orderItems.product')
-            ->where(function ($q) use ($id) {
-                $q->where('id', $id)
-                  ->orWhere('public_order_id', $id);
-            })
-            ->firstOrFail();
-
-        $addedCount = 0;
-
-        foreach ($order->orderItems as $item) {
-            if ($item->product && $item->product->is_active && $item->product->stock_quantity > 0) {
-                $this->cartService->addProduct(
-                    $item->product_id,
-                    $item->quantity,
-                    $item->portion_type ?? 'piece',
-                    $item->custom_amount,
-                    $item->notes
-                );
-                $addedCount++;
-            }
-        }
+        $addedCount = $this->orderService->reorderToCart((int) auth()->id(), $id, $this->cartService);
 
         if ($addedCount > 0) {
             return redirect()->route('cart')->with('success', "تمت إضافة {$addedCount} من منتجات طلبك السابق إلى السلة بنجاح.");
@@ -91,16 +63,9 @@ class OrderController extends Controller
      */
     public function track(Request $request, ?string $publicOrderId = null): View
     {
-        $searchTerm = trim((string)($publicOrderId ?: $request->input('q', $request->input('order_id', ''))));
-        $order = null;
-        $searched = !empty($searchTerm);
-
-        if ($searched) {
-            $order = Order::with(['orderItems.product', 'branch'])
-                ->where('public_order_id', $searchTerm)
-                ->orWhere('order_number', $searchTerm)
-                ->first();
-        }
+        $searchTerm = trim((string) ($publicOrderId ?: $request->input('q', $request->input('order_id', ''))));
+        $searched = $searchTerm !== '';
+        $order = $searched ? $this->orderService->findForTracking($searchTerm) : null;
 
         return view('storefront.orders.track', compact('order', 'searchTerm', 'searched'));
     }

@@ -1,86 +1,61 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Models;
 
+use App\Traits\HasImageUrl;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Facades\Storage;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 class Category extends Model
 {
-    use HasFactory;
+    use HasFactory, HasImageUrl;
+
+    protected string $imageFolder = 'categories';
+
+    protected string $defaultImage = 'assets/site/img/horus-product-placeholder.svg';
 
     protected $fillable = [
+        'parent_id',
+        'section_id',
+        'size_guide_id',
         'name',
         'description',
         'slug',
         'image',
+        'sort_order',
+        'is_active',
+    ];
+
+    protected $casts = [
+        'sort_order' => 'integer',
+        'is_active' => 'boolean',
     ];
 
     protected $appends = ['image_url'];
 
-    public function getImageUrlAttribute(): ?string
+    public function section(): BelongsTo
     {
-        $imagePath = $this->image;
-
-        if (empty($imagePath)) {
-            $imagePath = $this->getDefaultImageForCategory();
-        }
-
-        if (!$imagePath) {
-            return null;
-        }
-
-        if (str_starts_with($imagePath, 'http://') || str_starts_with($imagePath, 'https://')) {
-            return $imagePath;
-        }
-
-        if (file_exists(public_path($imagePath))) {
-            return asset($imagePath);
-        }
-
-        if (Storage::disk('public')->exists($imagePath)) {
-            return Storage::disk('public')->url($imagePath);
-        }
-
-        if (Storage::disk('public')->exists("categories/{$imagePath}")) {
-            return Storage::disk('public')->url("categories/{$imagePath}");
-        }
-
-        return asset($imagePath);
+        return $this->belongsTo(Section::class);
     }
 
-    public function getDefaultImageForCategory(): ?string
+    public function sizeGuide(): BelongsTo
     {
-        $name = mb_strtolower($this->name ?? '');
+        return $this->belongsTo(SizeGuide::class);
+    }
 
-        if (str_contains($name, 'دهان') || str_contains($name, 'سكيب') || str_contains($name, 'scib')) {
-            return 'assets/site/img/categories/scib-paints.jpg';
-        }
-        if (str_contains($name, 'جبسون') || str_contains($name, 'جبس') || str_contains($name, 'أسقف') || str_contains($name, 'اسقف')) {
-            return 'assets/site/img/categories/gypsum-board.jpg';
-        }
-        if (str_contains($name, 'فيوتك') || str_contains($name, 'كرانيش')) {
-            return 'assets/site/img/categories/fyutec-cornices.jpg';
-        }
-        if (str_contains($name, 'خشب') || str_contains($name, 'ورق') || str_contains($name, 'حائط') || str_contains($name, 'بديل')) {
-            return 'assets/site/img/categories/wall-panels.jpg';
-        }
-        if (str_contains($name, 'أدوات') || str_contains($name, 'ادوات') || str_contains($name, 'مستلزمات') || str_contains($name, 'بناء')) {
-            return 'assets/site/img/categories/construction-tools.jpg';
-        }
-        if (str_contains($name, 'مواد') || str_contains($name, 'تشطيب') || str_contains($name, 'عزل')) {
-            return 'assets/site/img/categories/finishing-materials.jpg';
-        }
-        if (str_contains($name, 'أبواب') || str_contains($name, 'ابواب') || str_contains($name, 'مصفح')) {
-            return 'assets/site/img/categories/doors.jpg';
-        }
-        if (str_contains($name, 'ديكور')) {
-            return 'assets/site/img/categories/decor.jpg';
-        }
+    public function parent(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'parent_id');
+    }
 
-        return 'assets/site/img/categories/finishing-materials.jpg';
+    public function children(): HasMany
+    {
+        return $this->hasMany(self::class, 'parent_id');
     }
 
     public function products(): HasMany
@@ -93,13 +68,13 @@ class Category extends Model
         return $this->hasMany(Product::class)->where('is_active', true);
     }
 
-    public function scopeActive(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
+    public function scopeActive(Builder $query): Builder
     {
-        return $query;
+        return $query->where('is_active', true);
     }
 
-    public function scopeOrdered(\Illuminate\Database\Eloquent\Builder $query): \Illuminate\Database\Eloquent\Builder
+    public function scopeOrdered(Builder $query): Builder
     {
-        return $query->orderBy('id', 'asc');
+        return $query->orderBy('sort_order', 'asc')->orderBy('id', 'asc');
     }
 }

@@ -86,7 +86,7 @@
                     
                     <div>
                         <label class="block text-xs font-bold text-gray-900 mb-2">{{ __('اسم العرض المجمع') }} <span class="text-red-500">*</span></label>
-                        <input type="text" name="name" class="w-full px-4 py-2.5 rounded-xl border border-orange-100 bg-canvas-base text-gray-900 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 focus:outline-none text-xs font-bold transition-all" placeholder="مثال: باقة دهانات غرفتين" value="{{ old('name') }}" required>
+                        <input type="text" name="name" class="w-full px-4 py-2.5 rounded-xl border border-orange-100 bg-canvas-base text-gray-900 focus:border-red-500 focus:ring-2 focus:ring-red-500/20 focus:outline-none text-xs font-bold transition-all" placeholder="مثال: طقم كاجوال متكامل" value="{{ old('name') }}" required>
                     </div>
 
                     <div>
@@ -122,7 +122,7 @@
 
                         <div>
                             <label class="block text-xs font-bold text-gray-900 mb-2">{{ __('صورة العرض الترويجي') }}</label>
-                            <input type="file" name="image" class="w-full px-3.5 py-2 rounded-xl border border-orange-100 bg-canvas-base text-gray-900 text-xs focus:outline-none file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-gray-900 file:text-white hover:file:bg-red-600 cursor-pointer" accept="image/*">
+                            <input type="file" name="image" class="w-full px-3.5 py-2 rounded-xl border border-orange-100 bg-canvas-base text-gray-900 text-xs focus:outline-none file:mr-4 file:py-1 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-charcoal-heading file:text-white hover:file:bg-primary-600 cursor-pointer" accept="image/*">
                         </div>
                     </div>
                 </div>

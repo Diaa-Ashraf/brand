@@ -36,28 +36,45 @@
  <nav class="space-y-1.5 text-xs font-bold">
  <a href="{{ route('account.profile') }}" 
  class="flex items-center gap-3 px-4 py-3 rounded-2xl transition-all {{ request()->routeIs('account.profile') ? 'bg-primary-800 text-white shadow-sm' : 'text-charcoal hover:bg-canvas-base' }}">
- <span class="text-base"></span>
+ <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+ <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/>
+ </svg>
  <span>البيانات الشخصية</span>
  </a>
 
  <a href="{{ route('account.addresses') }}" 
  class="flex items-center gap-3 px-4 py-3 rounded-2xl transition-all {{ request()->routeIs('account.addresses') ? 'bg-primary-800 text-white shadow-sm' : 'text-charcoal hover:bg-canvas-base' }}">
- <span class="text-base"></span>
+ <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+ <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/>
+ <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/>
+ </svg>
  <span>العناوين المحفوظة</span>
  </a>
 
  <a href="{{ route('account.orders') }}" 
  class="flex items-center gap-3 px-4 py-3 rounded-2xl transition-all {{ request()->routeIs('account.orders*') ? 'bg-primary-800 text-white shadow-sm' : 'text-charcoal hover:bg-canvas-base' }}">
- <span class="text-base"></span>
+ <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+ <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
+ </svg>
  <span>سجل طلباتي</span>
+ </a>
+
+ <a href="{{ route('account.returns.index') }}" 
+ class="flex items-center gap-3 px-4 py-3 rounded-2xl transition-all {{ request()->routeIs('account.returns*') ? 'bg-primary-800 text-white shadow-sm' : 'text-charcoal hover:bg-canvas-base' }}">
+ <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+ <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 10h10a8 8 0 018 8v2M3 10l6 6m-6-6l6-6"/>
+ </svg>
+ <span>الاستبدال والاسترجاع</span>
  </a>
 
  <div class="pt-2 border-t border-cream">
  <form action="{{ route('logout') }}" method="POST">
  @csrf
  <button type="submit" 
- class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-rose-600 hover:bg-rose-50 transition-colors text-right cursor-pointer">
- <span class="text-base"></span>
+ class="w-full flex items-center gap-3 px-4 py-3 rounded-2xl text-rose-600 hover:bg-rose-50 transition-colors text-start cursor-pointer">
+ <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+ <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/>
+ </svg>
  <span>تسجيل الخروج</span>
  </button>
  </form>

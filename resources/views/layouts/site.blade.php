@@ -7,8 +7,8 @@
  <meta http-equiv="X-UA-Compatible" content="ie=edge">
  <meta name="csrf-token" content="{{ csrf_token() }}">
 
- <title>@yield('title', settings('site_name', 'مؤسسة حورس للتوريدات والتشطيبات'))</title>
- <meta name="description" content="@yield('meta_description', 'خامات التشطيب والديكور، دهانات SCIB، وأدوات البناء من مؤسسة حورس في حدائق الأهرام.')">
+ <title>@yield('title', settings('site_name', 'حورس للأزياء'))</title>
+ <meta name="description" content="@yield('meta_description', 'حورس للأزياء — تشكيلة مختارة من الملابس الرجالي والحريمي والأطفال في حدائق الأهرام.')">
 
  @php
  $siteFavicon = get_site_favicon();
@@ -19,13 +19,13 @@
  <link rel="shortcut icon" href="{{ $siteFavicon }}">
  <link rel="apple-touch-icon" href="{{ $siteFavicon }}">
  @else
- <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22></text></svg>">
+ <link rel="icon" href="{{ asset('assets/site/img/horus-mark.png') }}">
  @endif
 
- <!-- Fonts (Cinzel, Plus Jakarta Sans, Readex Pro, Alexandria) -->
+ <!-- Fonts (Cairo, Alexandria, Readex Pro) -->
  <link rel="preconnect" href="https://fonts.googleapis.com">
  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
- <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Cinzel:wght@500;700;900&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+ <link href="https://fonts.googleapis.com/css2?family=Alexandria:wght@300;400;500;600;700;800&family=Cairo:wght@400;600;700;800;900&family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
  <!-- Swiper & Toastr CSS -->
  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
@@ -37,8 +37,8 @@
  @vite(['resources/css/app.css', 'resources/js/app.js'])
 
  <style>
- :root { --horus-ink: #073f40; --horus-green: #159b8b; --horus-mint: #82d9c7; --horus-gold: #e2bf52; }
- .horus-brand-mark { background: linear-gradient(145deg, #159b8b, #073f40); border: 1px solid #82d9c7; box-shadow: 0 5px 16px rgba(7,63,64,.22); }
+ :root { --horus-ink: #262220; --horus-green: #B5502F; --horus-mint: #D9B98C; --horus-gold: #D9B98C; }
+ .horus-brand-mark { background: linear-gradient(145deg, #B5502F, #8A3A20); border: 1px solid #D9B98C; box-shadow: 0 5px 16px rgba(38, 34, 32, .22); }
  [x-cloak] {
  display: none !important;
  }
@@ -81,7 +81,7 @@
  <a href="{{ $waFloatingUrl }}"
  target="_blank"
  rel="noopener noreferrer"
- class="fixed end-6 bottom-6 z-40 w-13 h-13 sm:w-14 sm:h-14 rounded-full bg-[#25D366] text-white shadow-xl hover:shadow-2xl flex items-center justify-center transition-all duration-300 hover:scale-110 active:scale-95 animate-pulse-subtle group"
+ class="fixed end-6 bottom-6 z-40 w-14 h-14 rounded-full bg-[#25D366] text-white shadow-xl hover:shadow-2xl flex items-center justify-center transition-transform duration-300 hover:scale-110 active:scale-95 animate-pulse-subtle group"
  title="{{ __('تواصل عبر واتساب VIP') }}">
  <svg class="w-7 h-7 fill-current" viewBox="0 0 24 24">
  <path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981z" />
@@ -98,7 +98,7 @@
  x-transition:leave-start="opacity-100 translate-y-0"
  x-transition:leave-end="opacity-0 translate-y-4"
  @click="window.scrollTo({ top: 0, behavior: 'smooth' })"
- class="fixed start-6 bottom-6 z-40 w-11 h-11 rounded-full bg-white border border-[#E5E7EB] hover:border-[#C5A059] text-[#18181B] hover:text-[#C5A059] shadow-lg flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95"
+ class="fixed start-6 bottom-6 z-40 w-11 h-11 rounded-full bg-white border border-surface-border hover:border-primary-600 text-charcoal-heading hover:text-primary-600 shadow-lg flex items-center justify-center transition-all duration-300 hover:scale-105 active:scale-95"
  style="display: none;"
  title="{{ __('إلى الأعلى') }}">
  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -137,7 +137,8 @@
  const btn = btnElement ? $(btnElement) : $(`.js-add-to-cart[data-id="${productId}"]`);
  const originalContent = btn.html();
 
- btn.prop('disabled', true).html('⏳...');
+ const loadingSpinner = '<svg class="w-4 h-4 animate-spin inline-block" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path></svg>';
+ btn.prop('disabled', true).html(loadingSpinner);
 
  $.post("{{ route('AddToCart', ':id') }}".replace(':id', productId), {
  quantity: 1
@@ -175,7 +176,8 @@
  const btn = btnElement ? $(btnElement) : $(`.js-add-bundle-to-cart[data-bundle-id="${bundleId}"]`);
  const originalContent = btn.html();
 
- btn.prop('disabled', true).html('⏳...');
+ const loadingSpinner = '<svg class="w-4 h-4 animate-spin inline-block" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8z"></path></svg>';
+ btn.prop('disabled', true).html(loadingSpinner);
 
  $.post("{{ route('bundle.add-to-cart') }}", {
  bundle_id: bundleId
@@ -281,8 +283,8 @@
  confirmText = "{{ __('تأكيد') }}",
  cancelText = "{{ __('إلغاء') }}",
  icon = "",
- iconBg = "bg-amber-50 text-amber-600 border-amber-200",
- confirmBtnClass = "bg-[#18181B] hover:bg-[#C5A059] text-white",
+ iconBg = "bg-accent-100 text-primary-700 border-accent-300",
+ confirmBtnClass = "bg-charcoal-heading hover:bg-primary-600 text-white",
  onConfirm = () => {},
  onCancel = () => {}
  } = {}) {
@@ -342,20 +344,20 @@
 
  {{-- Luxury Custom Modal Popup (Replaces browser "says" alert & confirm) --}}
  <div id="luxuryConfirmModal" 
- class="fixed inset-0 z-[99999] bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 opacity-0 pointer-events-none transition-all duration-300"
+ class="fixed inset-0 z-[99999] bg-black/60 backdrop-blur-sm flex items-center justify-center p-4 opacity-0 pointer-events-none transition-all duration-300"
  dir="rtl">
  <div id="luxuryConfirmCard" 
- class="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-7 text-center shadow-2xl border border-[#EADBCC] transform scale-95 transition-all duration-300 space-y-4">
+ class="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-7 text-center shadow-2xl border border-surface-border transform scale-95 transition-all duration-300 space-y-4">
  
- <div id="luxuryModalIcon" class="w-14 h-14 rounded-2xl bg-amber-50 text-amber-600 border border-amber-200 flex items-center justify-center text-2xl mx-auto shadow-inner">
+ <div id="luxuryModalIcon" class="w-14 h-14 rounded-2xl bg-accent-100 text-primary-700 border border-accent-300 flex items-center justify-center text-2xl mx-auto shadow-inner">
  
  </div>
 
  <div class="space-y-1.5">
- <h3 id="luxuryModalTitle" class="text-base font-bold text-[#18181B]">
+ <h3 id="luxuryModalTitle" class="text-base font-bold text-charcoal-heading">
  {{ __('تأكيد الإجراء') }}
  </h3>
- <p id="luxuryModalDesc" class="text-xs text-[#71717A] leading-relaxed">
+ <p id="luxuryModalDesc" class="text-xs text-charcoal-muted leading-relaxed">
  {{ __('هل أنت متأكد من المتابعة؟') }}
  </p>
  </div>
@@ -363,12 +365,12 @@
  <div class="flex items-center gap-3 pt-2">
  <button type="button" 
  id="luxuryModalCancelBtn"
- class="flex-1 py-3 px-5 rounded-full bg-gray-100 hover:bg-gray-200 text-[#18181B] text-xs font-bold transition-colors cursor-pointer">
+ class="flex-1 py-3 px-5 rounded-full bg-canvas-subtle hover:bg-canvas-dark text-charcoal-heading text-xs font-bold transition-colors cursor-pointer">
  {{ __('إلغاء') }}
  </button>
  <button type="button" 
  id="luxuryModalConfirmBtn"
- class="flex-1 py-3 px-5 rounded-full bg-[#18181B] hover:bg-[#C5A059] text-white text-xs font-bold transition-all shadow-sm cursor-pointer">
+ class="flex-1 py-3 px-5 rounded-full bg-charcoal-heading hover:bg-primary-600 text-white text-xs font-bold transition-all shadow-sm cursor-pointer">
  {{ __('تأكيد') }}
  </button>
  </div>

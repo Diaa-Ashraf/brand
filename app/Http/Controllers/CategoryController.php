@@ -1,110 +1,84 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreCategoryRequest;
 use App\Http\Requests\UpdateCategoryRequest;
-use App\Models\Category;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Str;
-use Illuminate\View\View;
+use App\Services\Admin\Category\CategoryService;
+use App\Services\Admin\Section\SectionService;
+use App\Services\Admin\SizeGuide\SizeGuideService;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\View\View;
 
 class CategoryController extends Controller
 {
-    public function __construct()
-    {
+    public function __construct(
+        private readonly CategoryService $categoryService,
+        private readonly SectionService $sectionService,
+        private readonly SizeGuideService $sizeGuideService
+    ) {
         $this->middleware(['permission:manage-categories'])->only(['index', 'create', 'store', 'edit', 'update', 'destroy']);
     }
 
-    /**
-     * Display a listing of the resource.
-     */
-    public function index(): View
+    public function index(Request $request): View
     {
-        $categories = Category::query()
-            ->select(['id', 'name', 'slug', 'image', 'created_at'])
-            ->withCount('products')
-            ->latest()
-            ->paginate(15);
+        $search = $request->string('search')->toString();
+        $page = max(1, (int) $request->query('page', 1));
+        $categories = $this->categoryService->paginate(15, $page, $search);
 
-        return view('admin.category.index', compact('categories'));
+        return view('admin.category.index', compact('categories', 'search'));
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create(): View
     {
-        return view('admin.category.create');
+        $sections = $this->sectionService->listActive();
+        $sizeGuides = $this->sizeGuideService->listActive();
+        $parentCategories = $this->categoryService->listActive();
+
+        return view('admin.category.create', compact('sections', 'sizeGuides', 'parentCategories'));
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
-    public function store(StoreCategoryRequest $request, \App\Services\ImageService $imageService): RedirectResponse
+    public function store(StoreCategoryRequest $request): RedirectResponse
     {
-        $data = $request->safe()->except('image');
+        $this->categoryService->create(
+            $request->safe()->except('image'),
+            $request->file('image')
+        );
 
-        if (empty($data['slug'])) {
-            $data['slug'] = Str::slug($request->input('name') ?? 'category-' . time());
-        } else {
-            $data['slug'] = Str::slug($data['slug']);
-        }
-
-        if ($request->hasFile('image')) {
-            $data['image'] = $imageService->uploadAsWebp($request->file('image'), 'assets/uploads/category');
-        }
-
-        Category::create($data);
-
-        return redirect()->route('admin.categories.index')->with('success', __('تم إنشاء القسم بنجاح!'));
+        return redirect()->route('admin.categories.index')->with('success', 'تم إنشاء التصنيف بنجاح.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(Category $category) {}
-
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(Category $category): View
+    public function edit(int $id): View
     {
-        return view('admin.category.edit', compact('category'));
+        $category = $this->categoryService->find($id);
+        $sections = $this->sectionService->listActive();
+        $sizeGuides = $this->sizeGuideService->listActive();
+        $parentCategories = $this->categoryService->listActive($category->id);
+
+        return view('admin.category.edit', compact('category', 'sections', 'sizeGuides', 'parentCategories'));
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(UpdateCategoryRequest $request, Category $category, \App\Services\ImageService $imageService): RedirectResponse
+    public function update(UpdateCategoryRequest $request, int $id): RedirectResponse
     {
-        $data = $request->safe()->except('image');
+        $category = $this->categoryService->find($id);
 
-        if (!empty($data['slug'])) {
-            $data['slug'] = Str::slug($data['slug']);
-        }
+        $this->categoryService->update(
+            $category,
+            $request->safe()->except('image'),
+            $request->file('image')
+        );
 
-        if ($request->hasFile('image')) {
-            $imageService->deleteImage($category->image);
-            $data['image'] = $imageService->uploadAsWebp($request->file('image'), 'assets/uploads/category');
-        }
-
-        $category->update($data);
-
-        return redirect()->route('admin.categories.index')->with('success', __('تم تحديث القسم بنجاح!'));
+        return redirect()->route('admin.categories.index')->with('success', 'تم تحديث التصنيف بنجاح.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(Category $category): RedirectResponse
+    public function destroy(int $id): RedirectResponse
     {
-        if ($category->image) {
-            Storage::disk('public')->delete($category->image);
-        }
+        $category = $this->categoryService->find($id);
+        $this->categoryService->delete($category);
 
-        $category->delete();
-        return redirect()->route('admin.categories.index')->with('success', __('تم حذف القسم بنجاح!'));
+        return redirect()->route('admin.categories.index')->with('success', 'تم حذف التصنيف بنجاح.');
     }
 }

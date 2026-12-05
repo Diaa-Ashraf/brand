@@ -416,7 +416,7 @@
                     @php
                         $statusMeta = [
                             'delivered' => ['label' => 'تم التسليم', 'color' => 'bg-emerald-500', 'textColor' => 'text-emerald-700'],
-                            'confirmed' => ['label' => 'تم التأكيد', 'color' => 'bg-blue-500', 'textColor' => 'text-blue-700'],
+                            'confirmed' => ['label' => 'تم التأكيد', 'color' => 'bg-secondary-500', 'textColor' => 'text-secondary-700'],
                             'processing' => ['label' => 'قيد التجهيز', 'color' => 'bg-amber-500', 'textColor' => 'text-amber-700'],
                             'pending' => ['label' => 'قيد الانتظار', 'color' => 'bg-orange-500', 'textColor' => 'text-orange-700'],
                             'cancelled' => ['label' => 'ملغي', 'color' => 'bg-rose-500', 'textColor' => 'text-rose-700'],

@@ -82,7 +82,7 @@
                                 </p>
                             @endif
                         @else
-                            <div class="font-bold text-blue-900 flex items-center gap-1.5">
+                            <div class="font-bold text-secondary-900 flex items-center gap-1.5">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
                                 <span>توصيل للعميل</span>
                             </div>
@@ -127,7 +127,7 @@
                         <span class="text-gray-500 block mb-1">{{ __('اسم العميل:') }}</span>
                         <span class="font-bold text-[#1F2937] text-sm">{{ $order->customer_name ?: ($order->user->name ?? __('زائر')) }}</span>
                         @if($order->user_id)
-                            <span class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold bg-blue-50 text-blue-700 border border-blue-200">
+                            <span class="inline-block mt-1 px-2 py-0.5 rounded text-[10px] font-bold bg-secondary-50 text-secondary-700 border border-secondary-200">
                                 عميل مسجل (#{{ $order->user_id }})
                             </span>
                         @endif
@@ -170,19 +170,22 @@
                         <div class="py-3.5 first:pt-0 last:pb-0 flex items-center justify-between gap-4">
                             <div class="flex items-center gap-3">
                                 <div class="w-12 h-12 rounded-xl bg-canvas-base border border-orange-100 overflow-hidden flex items-center justify-center shrink-0">
-                                    @if($item->product && $item->product->primary_image_url)
-                                        <img src="{{ $item->product->primary_image_url }}" alt="" class="w-full h-full object-cover">
+                                    @if($item->product && $item->product->image_url)
+                                        <img src="{{ $item->product->image_url }}" alt="" class="w-full h-full object-cover">
                                     @else
                                         <svg class="w-6 h-6 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>
                                     @endif
                                 </div>
                                 <div>
-                                    <h4 class="text-xs font-bold text-[#1F2937] flex items-center gap-2">
+                                    <h4 class="text-xs font-bold text-[#1F2937] flex items-center flex-wrap gap-2">
                                         <span>{{ $item->product->name ?? __('منتج محذوف') }}</span>
-                                        @if($item->portion_label)
-                                            <span class="px-1.5 py-0.5 rounded bg-primary-100 text-primary-800 text-[10px] font-bold">
-                                                {{ $item->portion_label }}
+                                        @if($item->variant_label)
+                                            <span class="px-2 py-0.5 rounded bg-primary-100 text-primary-800 text-[10px] font-bold">
+                                                {{ $item->variant_label }}
                                             </span>
+                                        @endif
+                                        @if($item->variant_sku)
+                                            <span class="text-[10px] font-mono text-gray-500" dir="ltr">{{ $item->variant_sku }}</span>
                                         @endif
                                     </h4>
                                     @if($item->notes)
@@ -228,11 +231,11 @@
                     $statusColors = [
                         'under_review' => 'bg-amber-100 text-amber-900 border-amber-300 font-bold',
                         'pending' => 'bg-amber-50 text-amber-700 border-amber-200',
-                        'confirmed' => 'bg-blue-50 text-blue-700 border-blue-200',
-                        'processing' => 'bg-indigo-50 text-indigo-700 border-indigo-200',
-                        'ready_for_pickup' => 'bg-cyan-50 text-cyan-800 border-cyan-200 font-bold',
-                        'on_the_way' => 'bg-purple-50 text-purple-700 border-purple-200 font-bold',
-                        'shipped' => 'bg-purple-50 text-purple-700 border-purple-200',
+                        'confirmed' => 'bg-secondary-50 text-secondary-700 border-secondary-200',
+                        'processing' => 'bg-accent-100 text-charcoal-heading border-accent-300',
+                        'ready_for_pickup' => 'bg-accent-50 text-charcoal-heading border-accent-200 font-bold',
+                        'on_the_way' => 'bg-primary-50 text-primary-700 border-primary-200 font-bold',
+                        'shipped' => 'bg-primary-50 text-primary-700 border-primary-200',
                         'delivered' => 'bg-emerald-50 text-emerald-700 border-emerald-200 font-bold',
                         'cancelled' => 'bg-rose-50 text-rose-700 border-rose-200 font-bold',
                     ];
@@ -352,7 +355,7 @@
     </style>
 
     <div style="text-align: center; border-bottom: 1px dashed #000; padding-bottom: 8px; margin-bottom: 8px;">
-        <h2 style="font-size: 16px; font-weight: 900; margin: 0 0 4px 0;">مؤسسة حورس للتوريدات والتشطيبات</h2>
+        <h2 style="font-size: 16px; font-weight: 900; margin: 0 0 4px 0;">{{ settings('site_name', 'حورس للأزياء') }}</h2>
         <p style="font-size: 10px; margin: 0;">٢٢ع حدائق الأهرام، بوابة حورس • 01002527072</p>
         <p style="font-size: 10px; margin: 2px 0 0 0;">التواصل: 01002527072</p>
     </div>

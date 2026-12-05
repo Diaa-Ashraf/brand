@@ -4,7 +4,7 @@
  <meta charset="UTF-8">
  <meta name="viewport" content="width=device-width, initial-scale=1.0">
  <meta name="csrf-token" content="{{ csrf_token() }}">
- <title>{{ settings('site_name', 'مؤسسة حورس للتوريدات والتشطيبات') }} - {{ __('إنشاء حساب جديد') }}</title>
+ <title>{{ settings('site_name', 'حورس للأزياء') }} - {{ __('إنشاء حساب جديد') }}</title>
 
  <!-- Fonts -->
  <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -254,7 +254,7 @@
  {{-- Left / Image Showcase Side in RTL (Right in LTR) --}}
  <div class="split-image-col">
  <img src="{{ asset('assets/site/img/auth/luxury-showcase.jpg') }}"
- alt="مؤسسة حورس للتوريدات والتشطيبات"
+ alt="{{ settings('site_name', 'حورس للأزياء') }}"
  class="split-image-bg">
 
  <div class="split-overlay"></div>

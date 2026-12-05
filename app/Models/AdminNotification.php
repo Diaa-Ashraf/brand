@@ -4,7 +4,6 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
-use Carbon\Carbon;
 
 class AdminNotification extends Model
 {
@@ -59,13 +58,13 @@ class AdminNotification extends Model
      */
     public static function createForOrder(Order $order): self
     {
-        $orderNumber = $order->order_number ?? '#' . $order->id;
+        $orderNumber = $order->order_number ?? '#'.$order->id;
         $customerName = $order->customer_name ?? 'عميل جديد';
         $total = number_format($order->total_price ?? 0, 2);
 
         return self::create([
             'type' => 'order',
-            'title' => '🛒 طلب شراء جديد ' . $orderNumber,
+            'title' => 'طلب شراء جديد '.$orderNumber,
             'message' => "طلب جديد من {$customerName} بقيمة {$total} ج.م",
             'link' => route('orders.show', $order->id),
             'icon' => 'shopping-cart',
@@ -89,7 +88,7 @@ class AdminNotification extends Model
 
         return self::create([
             'type' => 'message',
-            'title' => '💬 رسالة تواصل جديدة',
+            'title' => 'رسالة تواصل جديدة',
             'message' => "رسالة جديدة من {$sender}: {$subject}",
             'link' => route('admin.contact-messages.show', $message->id),
             'icon' => 'mail',
@@ -112,7 +111,7 @@ class AdminNotification extends Model
 
         return self::create([
             'type' => 'job',
-            'title' => '💼 طلب توظيف جديد',
+            'title' => 'طلب توظيف جديد',
             'message' => "طلب توظيف جديد من {$applicant} لوظيفة ({$position})",
             'link' => route('admin.job-applications.show', $application->id),
             'icon' => 'briefcase',
@@ -131,11 +130,11 @@ class AdminNotification extends Model
     public static function createForReview(Review $review): self
     {
         $name = $review->name ?? 'عميل';
-        $stars = str_repeat('⭐', $review->rating ?? 5);
+        $stars = ($review->rating ?? 5).' نجوم';
 
         return self::create([
             'type' => 'review',
-            'title' => '⭐ تقييم جديد للمنتج',
+            'title' => 'تقييم جديد للمنتج',
             'message' => "تقييم {$stars} من {$name}",
             'link' => route('admin.products.index'),
             'icon' => 'star',

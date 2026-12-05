@@ -1,14 +1,14 @@
 {{-- resources/views/components/storefront/layout/footer.blade.php --}}
 @php
-    $siteName = 'مؤسسة حورس للتوريدات والتشطيبات';
-    $siteTagline = 'حلول متكاملة للتشطيب والديكور';
+    $siteName = settings('site_name', 'حورس للأزياء');
+    $siteTagline = settings('site_tagline', 'أزياء عصرية بخامات فاخرة ومقاسات تناسب الجميع');
     $storePhone = settings('store_phone', '01002527072');
     $storePhoneSecondary = null;
     $storeEmail = settings('store_email', 'تواصل معنا عبر واتساب');
     $storeWhatsApp = settings('store_whatsapp', '201002527072');
-    $address = '٢٢ع حدائق الأهرام، بوابة حورس';
+    $address = settings('address', '٢٢ع حدائق الأهرام، بوابة حورس');
     $workingHours = settings('working_hours', 'تواصل معنا لمعرفة مواعيد العمل');
-    $aboutShort = 'نوفر خامات التشطيب والديكور، دهانات SCIB، أدوات ومستلزمات البناء، وحلولاً عملية من التأسيس حتى اللمسة الأخيرة.';
+    $aboutShort = settings('about_us_short', 'متجر حورس للأزياء — نوفر أحدث تشكيلات الملابس الرجالي والحريمي والأطفال مع اختيار اللون والمقاس وضمان الاستبدال والاسترجاع خلال 14 يوماً.');
     
     $facebookLink = settings('facebook_link');
     $instagramLink = settings('instagram_link');
@@ -43,29 +43,29 @@
                 <div class="pt-2 flex flex-wrap items-center gap-2.5">
                     @if(!empty($facebookLink))
                     <a href="{{ $facebookLink }}" target="_blank" rel="noopener noreferrer" 
-                       class="w-8 h-8 rounded-full bg-blue-600/20 text-blue-400 hover:bg-blue-600 hover:text-white flex items-center justify-center transition-colors font-bold text-xs" title="فيسبوك">
+                       class="w-8 h-8 rounded-full bg-white/10 text-white hover:bg-primary-600 flex items-center justify-center transition-colors font-bold text-xs" title="فيسبوك">
                         f
                     </a>
                     @endif
 
                     @if(!empty($instagramLink))
                     <a href="{{ $instagramLink }}" target="_blank" rel="noopener noreferrer" 
-                       class="w-8 h-8 rounded-full bg-pink-600/20 text-pink-400 hover:bg-pink-600 hover:text-white flex items-center justify-center transition-colors text-xs" title="إنستغرام">
-                        📷
+                       class="w-8 h-8 rounded-full bg-white/10 text-white hover:bg-primary-600 flex items-center justify-center transition-colors" title="إنستغرام">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="2" y="2" width="20" height="20" rx="5" stroke-width="2"/><circle cx="12" cy="12" r="4" stroke-width="2"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg>
                     </a>
                     @endif
 
                     @if(!empty($tiktokLink))
                     <a href="{{ $tiktokLink }}" target="_blank" rel="noopener noreferrer" 
-                       class="w-8 h-8 rounded-full bg-white/10 text-white hover:bg-white hover:text-gray-900 flex items-center justify-center transition-colors text-xs" title="تيك توك">
-                        🎵
+                       class="w-8 h-8 rounded-full bg-white/10 text-white hover:bg-primary-600 flex items-center justify-center transition-colors" title="تيك توك">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19V6l12-3v13M9 19c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2zm12-3c0 1.105-1.343 2-3 2s-3-.895-3-2 1.343-2 3-2 3 .895 3 2z"/></svg>
                     </a>
                     @endif
 
                     @if(!empty($youtubeLink))
                     <a href="{{ $youtubeLink }}" target="_blank" rel="noopener noreferrer" 
-                       class="w-8 h-8 rounded-full bg-red-600/20 text-red-400 hover:bg-red-600 hover:text-white flex items-center justify-center transition-colors text-xs" title="يوتيوب">
-                        ▶
+                       class="w-8 h-8 rounded-full bg-white/10 text-white hover:bg-primary-600 flex items-center justify-center transition-colors" title="يوتيوب">
+                        <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
                     </a>
                     @endif
 
@@ -86,28 +86,28 @@
 
             <!-- Column 2: Quick Links -->
             <div class="space-y-3">
-                <h4 class="text-sm font-bold text-white border-r-2 border-accent-500 pr-2">روابط سريعة</h4>
+                <h4 class="text-sm font-bold text-white border-s-2 border-accent-300 ps-2">روابط سريعة</h4>
                 <ul class="space-y-2 text-xs text-white/70">
-                    <li><a href="{{ route('site.home') }}" class="hover:text-accent-400 transition-colors">الرئيسية</a></li>
-                    <li><a href="{{ route('site.products') }}" class="hover:text-accent-400 transition-colors">تصفح كل المنتجات</a></li>
-                    <li><a href="{{ route('categories.index') }}" class="hover:text-accent-400 transition-colors">أقسام وخامات التشطيب</a></li>
-                    <li><a href="{{ settings('google_maps_url', 'https://maps.app.goo.gl/AL2gbPB3KYh7Y2VFA?g_st=iwb') }}" target="_blank" rel="noopener noreferrer" class="hover:text-accent-400 transition-colors flex items-center gap-1"><span>موقعنا في حدائق الأهرام</span> <span class="text-[10px] text-accent-400">📍 الخريطة</span></a></li>
-                    <li><a href="{{ route('pages.about') }}" class="hover:text-accent-400 transition-colors">عن مؤسسة حورس</a></li>
-                    <li><a href="{{ route('careers.index') }}" class="hover:text-accent-400 transition-colors">فرص العمل والتوظيف</a></li>
+                    <li><a href="{{ route('site.home') }}" class="hover:text-accent-300 transition-colors">الرئيسية</a></li>
+                    <li><a href="{{ route('site.products') }}" class="hover:text-accent-300 transition-colors">تصفح كل المنتجات</a></li>
+                    <li><a href="{{ route('categories.index') }}" class="hover:text-accent-300 transition-colors">أقسام الملابس والأزياء</a></li>
+                    <li><a href="{{ settings('google_maps_url', 'https://maps.app.goo.gl/AL2gbPB3KYh7Y2VFA?g_st=iwb') }}" target="_blank" rel="noopener noreferrer" class="hover:text-accent-300 transition-colors flex items-center gap-1.5"><span>موقعنا في حدائق الأهرام</span> <span class="inline-flex items-center gap-0.5 text-[10px] text-accent-300"><svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"/></svg> الخريطة</span></a></li>
+                    <li><a href="{{ route('pages.about') }}" class="hover:text-accent-300 transition-colors">عن حورس للأزياء</a></li>
+                    <li><a href="{{ route('careers.index') }}" class="hover:text-accent-300 transition-colors">فرص العمل والتوظيف</a></li>
                 </ul>
             </div>
 
             <!-- Column 3: Contact & Delivery -->
             <div class="space-y-3">
-                <h4 class="text-sm font-bold text-white border-r-2 border-accent-500 pr-2">التواصل والفروع</h4>
+                <h4 class="text-sm font-bold text-white border-s-2 border-accent-300 ps-2">التواصل والفروع</h4>
                 <ul class="space-y-2.5 text-xs text-white/70">
                     <li class="flex items-start gap-2">
-                        <svg class="w-4 h-4 text-accent-400 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <svg class="w-4 h-4 text-accent-300 shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                         </svg>
                         <a href="{{ settings('google_maps_url', 'https://maps.app.goo.gl/AL2gbPB3KYh7Y2VFA?g_st=iwb') }}" target="_blank" rel="noopener noreferrer" class="hover:text-white transition-colors group">
                             <span>{{ $address }}</span>
-                            <span class="block text-[10px] text-accent-400 group-hover:underline">📍 فتح الموقع على خرائط Google Maps ←</span>
+                            <span class="block text-[10px] text-accent-300 group-hover:underline">فتح الموقع على خرائط Google Maps</span>
                         </a>
                     </li>
                     <li class="flex items-center gap-2">
@@ -137,7 +137,7 @@
 
             <!-- Column 4: Payment Methods & Guarantees -->
             <div class="space-y-3">
-                <h4 class="text-sm font-bold text-white border-r-2 border-accent-500 pr-2">طرق الدفع المعتمدة</h4>
+                <h4 class="text-sm font-bold text-white border-s-2 border-accent-300 ps-2">طرق الدفع المعتمدة</h4>
                 <p class="text-xs text-white/70">
                     نوفر لك خيارات دفع مريحة وآمنة تناسبك:
                 </p>
@@ -203,7 +203,6 @@
                 <span>•</span>
                 <a href="{{ route('pages.return-policy') }}" class="hover:text-white transition-colors">سياسة الاسترجاع</a>
                 <span>•</span>
-                <span>•</span>
                 <a href="{{ route('contact.index') }}" class="hover:underline">خدمة العملاء</a>
             </div>
         </div>
@@ -213,12 +212,12 @@
             <a href="https://wa.me/201202325201?text={{ urlencode('مرحباً، أود الاستفسار عن خدمات تطوير وبرمجة المواقع والمتاجر الإلكترونية من شركة STACY WAY') }}"
                target="_blank"
                rel="noopener noreferrer"
-               class="group inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-black/40 hover:bg-black/60 border border-white/15 hover:border-[#E2BF52]/60 shadow-sm transition-all duration-200">
+               class="group inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-black/40 hover:bg-black/60 border border-white/15 hover:border-accent-300/60 shadow-sm transition-all duration-200">
                 <img src="{{ asset('assets/site/img/stacy-way-logo.jpg') }}" 
                      alt="STACY WAY - Build • Grow • Together" 
-                     class="w-7 h-7 rounded-full object-cover ring-1 ring-[#E2BF52]/70 group-hover:scale-110 transition-transform">
+                     class="w-7 h-7 rounded-full object-cover ring-1 ring-accent-300/70 group-hover:scale-110 transition-transform">
                 <span class="text-[11px] text-white/80 group-hover:text-white font-medium">
-                    تطوير وتصميم بواسطة: <strong class="text-[#E2BF52] font-black tracking-wider">STACY WAY</strong>
+                    تطوير وتصميم بواسطة: <strong class="text-accent-300 font-black tracking-wider">STACY WAY</strong>
                 </span>
                 <span class="w-2 h-2 rounded-full bg-[#25D366] animate-pulse"></span>
             </a>

@@ -60,7 +60,7 @@
 
  {{-- Address / Delivery --}}
  <div class="bg-white border border-[#E5E7EB] rounded-3xl p-6 text-center shadow-xs">
- <div class="w-14 h-14 rounded-2xl bg-blue-50 text-blue-600 border border-blue-100 flex items-center justify-center text-2xl mx-auto mb-4">
+ <div class="w-14 h-14 rounded-2xl bg-secondary-50 text-secondary-600 border border-secondary-200 flex items-center justify-center text-2xl mx-auto mb-4">
  
  </div>
  <h3 class="font-bold text-base text-[#18181B] mb-1.5">{{ __('مقر المعاينة والتوصيل') }}</h3>
@@ -70,7 +70,7 @@
 
  {{-- Email Support --}}
  <a href="mailto:{{ $storeEmail }}" class="group bg-white hover:bg-[#FAF8F5] border border-[#E5E7EB] hover:border-[#C5A059] rounded-3xl p-6 text-center transition-all duration-300 shadow-xs hover:shadow-xl hover:-translate-y-1 block">
- <div class="w-14 h-14 rounded-2xl bg-purple-50 text-purple-600 border border-purple-100 flex items-center justify-center text-2xl mx-auto mb-4 group-hover:scale-110 transition-transform">
+ <div class="w-14 h-14 rounded-2xl bg-primary-50 text-primary-600 border border-primary-200 flex items-center justify-center text-2xl mx-auto mb-4 group-hover:scale-110 transition-transform">
  
  </div>
  <h3 class="font-bold text-base text-[#18181B] mb-1.5">{{ __('البريد الإلكتروني') }}</h3>

@@ -1,12 +1,14 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Tests\Unit\Services;
 
-use Tests\TestCase;
 use App\Models\Coupon;
 use App\Services\CouponService;
 use Carbon\Carbon;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
 
 class CouponServiceTest extends TestCase
 {
@@ -17,13 +19,13 @@ class CouponServiceTest extends TestCase
     protected function setUp(): void
     {
         parent::setUp();
-        $this->couponService = new CouponService();
+        $this->couponService = new CouponService;
     }
 
     public function test_validates_percentage_coupon_and_calculates_discount(): void
     {
         Coupon::create([
-            'code' => 'TAWHID10',
+            'code' => 'HORUS10',
             'type' => 'percentage',
             'value' => 10.00,
             'is_active' => true,
@@ -33,12 +35,12 @@ class CouponServiceTest extends TestCase
         ]);
 
         // Below minimum order amount -> invalid
-        $lowSubtotalResult = $this->couponService->validateCoupon('TAWHID10', 80.00);
+        $lowSubtotalResult = $this->couponService->validateCoupon('HORUS10', 80.00);
         $this->assertFalse($lowSubtotalResult['valid']);
         $this->assertStringContainsString('الحد الأدنى', $lowSubtotalResult['message']);
 
         // Valid subtotal -> 10% of 200 = 20.00 discount
-        $validResult = $this->couponService->validateCoupon('TAWHID10', 200.00);
+        $validResult = $this->couponService->validateCoupon('HORUS10', 200.00);
         $this->assertTrue($validResult['valid']);
         $this->assertEquals(20.00, $validResult['discount']);
     }
@@ -68,7 +70,7 @@ class CouponServiceTest extends TestCase
 
         $inactiveResult = $this->couponService->validateCoupon('DISABLED20', 300.00);
         $this->assertFalse($inactiveResult['valid']);
-        $this->assertStringContainsString('غير مفعل', $inactiveResult['message']);
+        $this->assertStringContainsString('غير متاح أو متوقف مؤقتاً', $inactiveResult['message']);
     }
 
     public function test_records_coupon_usage_properly(): void

@@ -1,105 +1,62 @@
 <?php
 
+declare(strict_types=1);
+
 namespace App\Http\Controllers\Storefront;
 
 use App\Http\Controllers\Controller;
-use App\Models\Category;
-use App\Models\Product;
+use App\Interfaces\Product\ProductCatalogRepositoryInterface;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Cache;
 
 class CategoryController extends Controller
 {
+    public function __construct(
+        private readonly ProductCatalogRepositoryInterface $catalogRepository
+    ) {}
+
     /**
-     * Display a listing of all active supermarket categories.
+     * Display a listing of active storefront categories.
      */
-    public function index(): View
+    public function index(Request $request): View
     {
-        $horusSlugs = ['scib-paints', 'gypsum-board', 'fyutec-cornices', 'wall-panels', 'construction-tools', 'finishing-materials', 'doors', 'decor'];
-        $categories = Cache::remember('horus_storefront_categories_page_v2_' . request('page', 1), 1800, function () use ($horusSlugs) {
-            return Category::select(['id', 'name', 'slug', 'image', 'description'])
-                ->active()
-                ->whereIn('slug', $horusSlugs)
-                ->withCount(['products' => function ($q) {
-                    $q->active();
-                }])
-                ->ordered()
-                ->paginate(16);
-        });
+        $cachedCategories = $this->catalogRepository->listCategoriesPage(16, max(1, (int) $request->integer('page', 1)));
+        $categories = $this->rebindPaginator($cachedCategories, $request);
 
         return view('storefront.categories.index', compact('categories'));
     }
 
     /**
-     * Display products belonging to a specific category with filters.
+     * Display products belonging to a specific category with fashion filters.
      */
     public function show(Request $request, int|string $id): View
     {
-        // Find by ID or Slug
-        $horusSlugs = ['scib-paints', 'gypsum-board', 'fyutec-cornices', 'wall-panels', 'construction-tools', 'finishing-materials', 'doors', 'decor'];
-        $categoryQuery = Category::whereIn('slug', $horusSlugs);
-        $category = is_numeric($id)
-            ? $categoryQuery->whereKey($id)->firstOrFail()
-            : $categoryQuery->where('slug', $id)->firstOrFail();
+        $category = $this->catalogRepository->findActiveCategory($id);
+        $sort = $this->scalarQuery($request, 'sort', 'latest');
 
-        $query = Product::select([
-            'id',
-            'name',
-            'slug',
-            'image',
-            'price',
-            'discount_price',
-            'featured',
-            'is_available',
-            'stock_quantity',
-            'quantity',
-            'category_id',
-            'created_at',
-        ])
-        ->where('category_id', $category->id)
-        ->active()
-        ->with(['category:id,name']);
+        $filters = [
+            'category_id' => $category->id,
+            'brand_id' => $request->input('brand_id'),
+            'brand_ids' => $request->input('brands'),
+            'color_id' => $request->input('color_id'),
+            'color_ids' => $request->input('colors'),
+            'size_id' => $request->input('size_id'),
+            'size_ids' => $request->input('sizes'),
+            'gender' => $request->input('gender'),
+            'fit' => $request->input('fit'),
+            'deals_only' => $request->boolean('deals_only'),
+            'in_stock' => $request->boolean('in_stock'),
+            'min_price' => $request->input('min_price'),
+            'max_price' => $request->input('max_price'),
+            'sort' => $sort,
+        ];
 
-        // Filter: Deals only
-        if ($request->boolean('deals_only')) {
-            $query->whereNotNull('discount_price')->where('discount_price', '>', 0);
-        }
+        $cachedProducts = $this->catalogRepository->filterCatalog($filters, 12, max(1, (int) $request->integer('page', 1)));
+        $products = $this->rebindPaginator($cachedProducts, $request);
 
-        // Filter: In stock only
-        if ($request->boolean('in_stock')) {
-            $query->inStock();
-        }
+        $filterOptions = $this->catalogRepository->getFilterOptions();
+        $otherCategories = $filterOptions['categories'];
 
-        // Filter: Price range
-        if ($request->filled('min_price')) {
-            $query->where('price', '>=', (float) $request->min_price);
-        }
-        if ($request->filled('max_price')) {
-            $query->where('price', '<=', (float) $request->max_price);
-        }
-
-        // Sort
-        $sort = $request->query('sort', 'latest');
-        match ($sort) {
-            'price_low' => $query->orderBy('price', 'asc'),
-            'price_high' => $query->orderBy('price', 'desc'),
-            'name' => $query->orderBy('name', 'asc'),
-            default => $query->latest('id'),
-        };
-
-        $products = $query->paginate(16)->withQueryString();
-
-        // Other categories for sidebar (cached for 1 hour)
-        $otherCategories = Cache::remember('horus_storefront_sidebar_categories_v1', 3600, function () use ($horusSlugs) {
-            return Category::select(['id', 'name', 'slug'])
-                ->active()
-                ->whereIn('slug', $horusSlugs)
-                ->withCount(['products' => fn($q) => $q->active()])
-                ->ordered()
-                ->get();
-        });
-
-        return view('storefront.categories.show', compact('category', 'products', 'otherCategories', 'sort'));
+        return view('storefront.categories.show', compact('category', 'products', 'otherCategories', 'filterOptions', 'sort'));
     }
 }

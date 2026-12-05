@@ -169,8 +169,8 @@
                     <label class="block text-xs font-bold text-gray-800 mb-2">
                         {{ __('اسم المتجر الرسمي') }} <span class="text-rose-500">*</span>
                     </label>
-                    <input type="text" name="settings[site_name]" value="{{ $settings['site_name'] ?? 'مؤسسة حورس للتوريدات والتشطيبات' }}" required
-                        placeholder="مؤسسة حورس للتوريدات والتشطيبات"
+                    <input type="text" name="settings[site_name]" value="{{ $settings['site_name'] ?? 'حورس للأزياء' }}" required
+                        placeholder="حورس للأزياء"
                         class="w-full px-4 py-3 text-xs rounded-2xl bg-gray-50 border border-gray-200 text-gray-900 focus:outline-none focus:ring-2 focus:ring-primary-700 focus:bg-white transition-all">
                     <span class="text-[11px] text-gray-400 mt-1 block">يظهر في ترويسة الموقع، الفواتير، ورسائل الواتساب.</span>
                 </div>
@@ -232,7 +232,7 @@
                     @endif
 
                     <input type="file" name="site_logo" accept="image/*" 
-                        class="w-full text-xs text-gray-500 file:ml-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-gray-900 file:text-white hover:file:bg-primary-800 file:cursor-pointer">
+                        class="w-full text-xs text-gray-500 file:ml-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-charcoal-heading file:text-white hover:file:bg-primary-800 file:cursor-pointer">
                 </div>
 
                 <!-- Site Favicon -->
@@ -257,7 +257,7 @@
                     @endif
 
                     <input type="file" name="site_favicon" accept="image/*,.ico" 
-                        class="w-full text-xs text-gray-500 file:ml-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-gray-900 file:text-white hover:file:bg-primary-800 file:cursor-pointer">
+                        class="w-full text-xs text-gray-500 file:ml-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-charcoal-heading file:text-white hover:file:bg-primary-800 file:cursor-pointer">
                 </div>
 
             </div>
@@ -443,8 +443,8 @@
                         <label class="block text-xs font-bold text-gray-800 mb-1.5">
                             {{ __('اسم صاحب الحساب في تطبيق إنستاباي') }}
                         </label>
-                        <input type="text" name="settings[instapay_name]" value="{{ $settings['instapay_name'] ?? 'مؤسسة حورس للتوريدات والتشطيبات (تجريبي)' }}"
-                        placeholder="مؤسسة حورس للتوريدات والتشطيبات"
+                        <input type="text" name="settings[instapay_name]" value="{{ $settings['instapay_name'] ?? 'حورس للأزياء (تجريبي)' }}"
+                        placeholder="حورس للأزياء"
                             class="w-full px-3.5 py-2.5 text-xs rounded-xl bg-white border border-rose-300 text-gray-900 font-bold focus:ring-2 focus:ring-rose-500">
                     </div>
                 </div>
@@ -622,7 +622,7 @@
                 <!-- Facebook -->
                 <div>
                     <label class="block text-xs font-bold text-gray-800 mb-2 flex items-center gap-1.5">
-                        <span class="text-blue-600 font-bold">f</span>
+                        <span class="text-primary-600 font-bold">f</span>
                         <span>{{ __('رابط صفحة فيسبوك') }}</span>
                     </label>
                     <input type="url" name="settings[facebook_link]" value="{{ $settings['facebook_link'] ?? '' }}" dir="ltr"
@@ -683,8 +683,8 @@
                     <label class="block text-xs font-bold text-gray-800 mb-2">
                         {{ __('عنوان المتجر الافتراضي في جوجل (Meta Title)') }}
                     </label>
-                    <input type="text" name="settings[meta_title]" value="{{ $settings['meta_title'] ?? 'مؤسسة حورس للتوريدات والتشطيبات | حدائق الأهرام' }}"
-                        placeholder="مؤسسة حورس للتوريدات والتشطيبات | حدائق الأهرام"
+                    <input type="text" name="settings[meta_title]" value="{{ $settings['meta_title'] ?? 'حورس للأزياء | أزياء عصرية بخامات فاخرة' }}"
+                        placeholder="حورس للأزياء | أزياء عصرية بخامات فاخرة"
                         class="w-full px-4 py-3 text-xs rounded-2xl bg-gray-50 border border-gray-200 text-gray-900 font-bold focus:ring-2 focus:ring-primary-700">
                 </div>
 
@@ -694,7 +694,7 @@
                         {{ __('الوصف الافتراضي للموقع في نتائج البحث (Meta Description)') }}
                     </label>
                     <textarea name="settings[meta_description]" rows="3"
-                        class="w-full p-4 text-xs rounded-2xl bg-gray-50 border border-gray-200 text-gray-900 focus:ring-2 focus:ring-primary-700 leading-relaxed">{{ $settings['meta_description'] ?? 'خامات التشطيب والديكور، دهانات SCIB، أدوات البناء والجبسون بورد. مؤسسة حورس، حدائق الأهرام، بوابة حورس.' }}</textarea>
+                        class="w-full p-4 text-xs rounded-2xl bg-gray-50 border border-gray-200 text-gray-900 focus:ring-2 focus:ring-primary-700 leading-relaxed">{{ $settings['meta_description'] ?? 'حورس للأزياء — تشكيلة مختارة من الملابس الرجالي والحريمي والأطفال بأجود الخامات والمقاسات المتنوعة.' }}</textarea>
                 </div>
 
                 <!-- Meta Keywords -->
@@ -702,7 +702,7 @@
                     <label class="block text-xs font-bold text-gray-800 mb-2">
                         {{ __('الكلمات المفتاحية (Meta Keywords - مفصولة بفواصل)') }}
                     </label>
-                    <input type="text" name="settings[meta_keywords]" value="{{ $settings['meta_keywords'] ?? 'حورس للتوريدات والتشطيبات, دهانات SCIB, تشطيب, جبسون بورد, كرانيش فيوتك, دهانات, حدائق الأهرام' }}"
+                    <input type="text" name="settings[meta_keywords]" value="{{ $settings['meta_keywords'] ?? 'حورس للأزياء, ملابس رجالي, ملابس حريمي, أزياء أطفال, لوك بوك, حدائق الأهرام' }}"
                         class="w-full px-4 py-3 text-xs rounded-2xl bg-gray-50 border border-gray-200 text-gray-900 focus:ring-2 focus:ring-primary-700">
                 </div>
 
@@ -728,7 +728,7 @@
                     @endif
 
                     <input type="file" name="og_image" accept="image/*" 
-                        class="w-full text-xs text-gray-500 file:ml-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-gray-900 file:text-white hover:file:bg-primary-800 file:cursor-pointer">
+                        class="w-full text-xs text-gray-500 file:ml-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-charcoal-heading file:text-white hover:file:bg-primary-800 file:cursor-pointer">
                 </div>
 
                 <!-- Google Analytics -->
@@ -772,7 +772,7 @@
                         {{ __('نبذة مؤسسة حورس (صفحة من نحن)') }}
                     </label>
                     <textarea name="settings[about_us_content]" rows="4"
-                        class="w-full p-4 text-xs rounded-2xl bg-gray-50 border border-gray-200 text-gray-900 focus:ring-2 focus:ring-primary-700 leading-relaxed">{{ $settings['about_us_content'] ?? 'مؤسسة حورس للتوريدات والتشطيبات. نوفر خامات الديكور والتشطيب، ودهانات SCIB، وأدوات ومستلزمات البناء. مقرنا ٢٢ع حدائق الأهرام، بوابة حورس. خبرة أكثر من 10 سنوات.' }}</textarea>
+                        class="w-full p-4 text-xs rounded-2xl bg-gray-50 border border-gray-200 text-gray-900 focus:ring-2 focus:ring-primary-700 leading-relaxed">{{ $settings['about_us_content'] ?? 'متجر حورس للأزياء — نوفر أحدث تشكيلات الملابس الرجالي والحريمي والأطفال بخامات طبيعية ومقاسات متنوعة، مع خدمة شحن سريع واستبدال خلال 14 يوماً.' }}</textarea>
                 </div>
 
                 <!-- About Us Short (Footer) -->
@@ -781,7 +781,7 @@
                         {{ __('نبذة مختصرة لفوتر الموقع الرئيسي') }}
                     </label>
                     <textarea name="settings[about_us_short]" rows="2"
-                        class="w-full p-4 text-xs rounded-2xl bg-gray-50 border border-gray-200 text-gray-900 focus:ring-2 focus:ring-primary-700 leading-relaxed">{{ $settings['about_us_short'] ?? 'نوفر خامات التشطيب والديكور، دهانات SCIB، أدوات ومستلزمات البناء، وحلولاً عملية من التأسيس حتى اللمسة الأخيرة.' }}</textarea>
+                        class="w-full p-4 text-xs rounded-2xl bg-gray-50 border border-gray-200 text-gray-900 focus:ring-2 focus:ring-primary-700 leading-relaxed">{{ $settings['about_us_short'] ?? 'متجر حورس للأزياء — قطع عصرية بخامات فاخرة ومقاسات واضحة لجميع أفراد الأسرة.' }}</textarea>
                 </div>
 
                 <!-- Terms Custom -->

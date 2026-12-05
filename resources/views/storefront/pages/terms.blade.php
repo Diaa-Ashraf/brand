@@ -1,7 +1,7 @@
 {{-- resources/views/storefront/pages/terms.blade.php --}}
 @extends('layouts.storefront')
 
-@section('title', 'الشروط والأحكام | ' . settings('site_name', 'مؤسسة حورس للتوريدات والتشطيبات'))
+@section('title', 'الشروط والأحكام | ' . settings('site_name', 'حورس للأزياء'))
 
 @section('content')
 @php
@@ -37,7 +37,7 @@
                 <section class="space-y-2">
                     <h2 class="text-base font-bold text-primary-800">1. مقدمة وقبول الشروط</h2>
                     <p class="text-charcoal-muted">
-                        مرحباً بكم في الموقع الإلكتروني لمؤسسة حورس للتوريدات والتشطيبات. باستخدامك للموقع أو إرسال طلب، فإنك توافق على الشروط الموضحة هنا.
+                        مرحباً بكم في المتجر الإلكتروني {{ settings('site_name', 'حورس للأزياء') }}. باستخدامك للموقع أو إرسال طلب، فإنك توافق على الشروط الموضحة هنا.
                     </p>
                 </section>
 
