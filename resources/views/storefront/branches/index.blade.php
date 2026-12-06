@@ -2,16 +2,19 @@
 @section('title', 'فروعنا وموقعنا | ' . settings('site_name', 'سَديم للأزياء'))
 @section('content')
 <div class="min-h-screen bg-canvas-base py-10" dir="rtl">
-    <div class="max-w-6xl mx-auto px-4 space-y-8">
+    <div class="w-full px-4 sm:px-8 lg:px-12 2xl:px-20 space-y-8">
         <nav class="text-xs text-charcoal-muted"><a href="{{ route('site.home') }}" class="hover:text-primary-700">الرئيسية</a> / <b class="text-charcoal-heading">فروعنا</b></nav>
-        <section data-reveal-3d class="bg-charcoal-heading text-white p-8 sm:p-12 rounded-2xl">
-            <span class="text-xs text-accent-300 tracking-widest">زورونا</span>
-            <h1 class="mt-3 text-3xl sm:text-4xl font-black">فروع {{ settings('site_name', 'سَديم للأزياء') }}</h1>
-            <p class="mt-4 max-w-2xl text-sm leading-7 text-white/80">يسعدنا استقبالكم في معارضنا لاختيار المقاسات ومعاينة أحدث التشكيلات والاستفسار عن التوفر.</p>
+        <section data-reveal-3d class="relative overflow-hidden bg-[#262220] text-white border border-[#D9B98C]/30 p-8 sm:p-12 rounded-3xl shadow-xl">
+            <div data-atelier-banner-3d class="hidden md:block absolute inset-0 w-full h-full opacity-75 pointer-events-none z-0"></div>
+            <div class="relative z-10">
+                <span class="text-xs text-accent-300 tracking-widest">زورونا</span>
+                <h1 class="mt-3 text-3xl sm:text-4xl font-black text-white">فروع {{ settings('site_name', 'سَديم للأزياء') }}</h1>
+                <p class="mt-4 max-w-2xl text-sm leading-7 text-accent-100/80">يسعدنا استقبالكم في معارضنا لاختيار المقاسات ومعاينة أحدث التشكيلات والاستفسار عن التوفر.</p>
+            </div>
         </section>
-        <div class="grid md:grid-cols-2 gap-5">
+        <div class="scene-3d grid md:grid-cols-2 lg:grid-cols-3 gap-5">
             @forelse($branches as $branch)
-                <article class="bg-white rounded-2xl border border-surface-border p-6 sm:p-8">
+                <article data-tilt-3d data-tilt-max="5" class="card-3d card-3d-glare bg-white rounded-2xl border border-surface-border p-6 sm:p-8 shadow-sm hover:shadow-xl transition-colors">
                     <span class="text-xs text-primary-700 font-bold">{{ settings('site_name', 'سَديم للأزياء') }}</span>
                     <h2 class="mt-2 text-xl font-black text-charcoal-heading">{{ $branch->name }}</h2>
                     <p class="mt-4 text-sm text-charcoal-muted">{{ $branch->address }}</p>
@@ -22,7 +25,7 @@
                     </div>
                 </article>
             @empty
-                <article class="bg-white rounded-2xl border border-surface-border p-6 sm:p-8">
+                <article data-tilt-3d data-tilt-max="5" class="card-3d card-3d-glare bg-white rounded-2xl border border-surface-border p-6 sm:p-8 shadow-sm hover:shadow-xl transition-colors">
                     <span class="text-xs text-primary-700 font-bold">{{ settings('site_name', 'سَديم للأزياء') }}</span>
                     <h2 class="mt-2 text-xl font-black text-charcoal-heading">المعرض الرئيسي - حدائق الأهرام</h2>
                     <p class="mt-4 text-sm text-charcoal-muted">{{ settings('address', '٢٢ع حدائق الأهرام، الجيزة') }}</p>

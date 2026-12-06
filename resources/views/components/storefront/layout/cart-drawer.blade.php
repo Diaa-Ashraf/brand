@@ -124,7 +124,7 @@
                     </svg>
                 </div>
                 <div>
-                    <h3 class="font-black text-sm sm:text-base">سلة طلباتك</h3>
+                    <h3 class="font-black text-sm sm:text-base text-white">سلة طلباتك</h3>
                     <p class="text-[10px] text-accent-200">{{ settings('site_name', 'سَديم للأزياء') }} • تشكيلة متكاملة</p>
                 </div>
             </div>

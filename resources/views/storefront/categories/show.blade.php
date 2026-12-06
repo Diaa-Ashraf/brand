@@ -22,29 +22,30 @@
      dir="rtl"
      x-data="{ mobileFiltersOpen: false }">
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
+    <div class="w-full px-4 sm:px-8 lg:px-12 2xl:px-20 space-y-6">
 
-        {{-- Category Header --}}
-        <div class="bg-white border border-surface-border rounded-2xl p-5 sm:p-7 shadow-sm flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div>
-                <nav class="flex items-center gap-2 text-xs text-charcoal-muted mb-2">
-                    <a href="{{ route('site.home') }}" class="hover:text-primary-700 transition-colors">الرئيسية</a>
+        {{-- Category Dark 3D Atelier Header --}}
+        <div data-reveal-3d class="relative overflow-hidden bg-[#262220] text-white border border-[#D9B98C]/30 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div data-atelier-banner-3d class="hidden md:block absolute inset-0 w-full h-full opacity-75 pointer-events-none z-0"></div>
+            <div class="relative z-10">
+                <nav class="flex items-center gap-2 text-xs text-[#D9B98C] mb-2">
+                    <a href="{{ route('site.home') }}" class="hover:text-white transition-colors">الرئيسية</a>
                     <span>/</span>
-                    <a href="{{ route('categories.index') }}" class="hover:text-primary-700 transition-colors">التصنيفات</a>
+                    <a href="{{ route('categories.index') }}" class="hover:text-white transition-colors">التصنيفات</a>
                     <span>/</span>
-                    <span class="text-charcoal-heading font-bold">{{ $category->name }}</span>
+                    <span class="text-white font-bold">{{ $category->name }}</span>
                 </nav>
-                <h1 class="text-2xl sm:text-3xl font-bold text-charcoal-heading">{{ $category->name }}</h1>
+                <h1 class="text-2xl sm:text-4xl font-black text-white">{{ $category->name }}</h1>
                 @if($category->description)
-                    <p class="text-xs sm:text-sm text-charcoal-muted mt-1">{{ $category->description }}</p>
+                    <p class="text-xs sm:text-sm text-[#EFE7DA]/80 mt-1.5">{{ $category->description }}</p>
                 @endif
             </div>
 
-            <div class="flex flex-wrap items-center gap-3 shrink-0">
+            <div class="relative z-10 flex flex-wrap items-center gap-3 shrink-0">
                 <button type="button"
                         @click="mobileFiltersOpen = true"
-                        class="lg:hidden px-4 py-2.5 min-h-[40px] rounded-xl border border-surface-border bg-canvas-base hover:bg-canvas-subtle text-charcoal-heading text-xs font-bold inline-flex items-center gap-2 cursor-pointer">
-                    <svg class="w-4 h-4 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        class="lg:hidden px-4 py-2.5 min-h-[40px] rounded-xl border border-white/20 bg-white/10 hover:bg-white/20 text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-colors">
+                    <svg class="w-4 h-4 text-[#D9B98C]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
                     </svg>
                     <span>الفلاتر</span>
@@ -53,13 +54,13 @@
                     @endif
                 </button>
 
-                <span class="text-xs text-charcoal-muted">
-                    النتائج: <strong class="text-charcoal-heading font-bold tabular-nums">{{ $products->total() }}</strong> قطعة
+                <span class="text-xs text-[#EFE7DA]/80">
+                    النتائج: <strong class="text-[#D9B98C] font-bold tabular-nums">{{ $products->total() }}</strong> قطعة
                 </span>
 
                 <select onchange="window.location.href = this.value"
                         aria-label="ترتيب المنتجات"
-                        class="py-2.5 text-xs font-bold bg-canvas-base border border-surface-border rounded-xl text-charcoal-heading focus:outline-none focus:border-primary-600 cursor-pointer">
+                        class="py-2.5 px-3 text-xs font-bold bg-[#1C1816] border border-[#D9B98C]/35 rounded-xl text-white focus:outline-none focus:border-primary-500 cursor-pointer">
                     <option value="{{ route('category.product', array_merge(['id' => $category->id], request()->query(), ['sort' => 'latest', 'page' => null])) }}" @selected($sort === 'latest')>الأحدث</option>
                     <option value="{{ route('category.product', array_merge(['id' => $category->id], request()->query(), ['sort' => 'featured', 'page' => null])) }}" @selected($sort === 'featured')>المميزة</option>
                     <option value="{{ route('category.product', array_merge(['id' => $category->id], request()->query(), ['sort' => 'price_low', 'page' => null])) }}" @selected($sort === 'price_low')>السعر: الأقل</option>

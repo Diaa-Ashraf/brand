@@ -19,7 +19,7 @@
 <article data-fashion-card
          data-tilt-3d
          data-tilt-max="6"
-         class="card-3d card-3d-glare group bg-white border border-surface-border hover:border-primary-300 rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col h-full"
+         class="card-3d card-3d-glare group bg-white border border-surface-border hover:border-primary-300 rounded-2xl shadow-sm hover:shadow-xl transition-colors transition-shadow duration-300 flex flex-col h-full"
          dir="rtl"
          x-data="productCard({ defaultImage: @js($defaultImage), addUrl: @js(route('AddToCart', $product->id)) })">
 

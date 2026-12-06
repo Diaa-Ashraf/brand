@@ -5,11 +5,12 @@
 
 @section('content')
 <div class="bg-canvas-base min-h-screen py-8 sm:py-12" dir="rtl">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
+    <div class="w-full px-4 sm:px-8 lg:px-12 2xl:px-20 space-y-8">
 
         {{-- Collection Hero Banner --}}
-        <div class="rounded-2xl bg-charcoal-heading text-white overflow-hidden border border-charcoal-heading">
-            <div class="grid grid-cols-1 lg:grid-cols-12 items-center">
+        <div data-reveal-3d class="relative rounded-3xl bg-[#262220] text-white overflow-hidden border border-[#D9B98C]/30 shadow-xl">
+            <div data-atelier-banner-3d class="hidden md:block absolute inset-0 w-full h-full opacity-75 pointer-events-none z-0"></div>
+            <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center">
                 <div class="lg:col-span-7 p-6 sm:p-10 space-y-4">
                     <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
                         <a href="{{ route('collections.index') }}" class="text-accent-300 hover:underline">المجموعات</a>
@@ -21,7 +22,7 @@
                         @endif
                     </div>
 
-                    <h1 class="text-2xl sm:text-4xl font-bold leading-tight">{{ $collection->name }}</h1>
+                    <h1 class="text-2xl sm:text-4xl font-bold leading-tight text-white">{{ $collection->name }}</h1>
 
                     @if($collection->description)
                         <p class="text-xs sm:text-sm text-accent-200 max-w-xl leading-relaxed">{{ $collection->description }}</p>

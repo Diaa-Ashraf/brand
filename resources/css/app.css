@@ -601,6 +601,12 @@ body:not(.horus-admin-shell) :is(a, button, input, select, textarea):focus-visib
         transform: translateY(-2px);
     }
 
+    .product-3d-toggle[data-active='1'] {
+        background-color: #B5502F;
+        border-color: #B5502F;
+        color: #FFFFFF;
+    }
+
     .curtain-scene {
         perspective: 1600px;
         transform-style: preserve-3d;

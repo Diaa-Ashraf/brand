@@ -9,7 +9,7 @@
     $contactWhatsApp = preg_replace('/[^0-9]/', '', $settings['store_whatsapp'] ?? '201002527072');
 @endphp
 <div class="bg-canvas-base min-h-screen py-8">
- <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+ <div class="w-full px-4 sm:px-8 lg:px-12 2xl:px-20 space-y-12">
 
  <!-- Breadcrumbs -->
  <nav class="flex items-center gap-2 text-xs font-medium text-charcoal-muted" aria-label="Breadcrumb">
@@ -19,19 +19,22 @@
  </nav>
 
  <!-- Hero Header -->
- <div data-reveal-3d class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-charcoal-heading via-primary-800 to-secondary-700 text-white p-6 sm:p-12 shadow-xl text-center space-y-4">
+ <div data-reveal-3d class="relative overflow-hidden rounded-3xl bg-[#262220] border border-[#D9B98C]/30 text-white p-6 sm:p-12 shadow-xl text-center">
+ <div data-atelier-banner-3d class="hidden md:block absolute inset-0 w-full h-full opacity-75 pointer-events-none z-0"></div>
+ <div class="relative z-10 space-y-4">
  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-300/20 text-accent-200 border border-accent-300/30 text-xs font-bold mx-auto">
  <svg class="w-3.5 h-3.5 text-accent-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
  </svg>
  <span>نسعد بخدمتكم والاستماع لآرائكم دائماً</span>
  </div>
- <h1 class="text-2xl sm:text-4xl font-black max-w-2xl mx-auto leading-tight">
+ <h1 class="text-2xl sm:text-4xl font-black max-w-2xl mx-auto leading-tight text-white">
  تواصل مع {{ settings('site_name', 'سَديم للأزياء') }}
  </h1>
- <p class="text-xs sm:text-sm text-white/80 max-w-xl mx-auto leading-relaxed">
+ <p class="text-xs sm:text-sm text-accent-100/80 max-w-xl mx-auto leading-relaxed">
  للاستفسار عن المقاسات والخامات أو متابعة طلبات الاستبدال والتوصيل، تواصل معنا وسنساعدك فوراً.
  </p>
+ </div>
  </div>
 
  <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">

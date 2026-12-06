@@ -991,8 +991,583 @@ export function initTilt3D() {
     });
 }
 
+export function initProductViewer3D() {
+    const viewer = document.querySelector('[data-product-3d-viewer]');
+    if (!viewer || viewer.dataset.viewerBound === '1') {
+        return;
+    }
+    viewer.dataset.viewerBound = '1';
+
+    const toggleBtn = viewer.querySelector('[data-product-3d-toggle]');
+    const stage2d = viewer.querySelector('[data-product-2d-stage]');
+    const stage3d = viewer.querySelector('[data-product-3d-stage]');
+    const canvasHost = viewer.querySelector('[data-product-3d-canvas]');
+
+    if (!toggleBtn || !stage2d || !stage3d || !canvasHost) {
+        return;
+    }
+
+    const reduced = prefersReducedMotion();
+    const domInitialSrc = viewer.querySelector('[data-product-2d-stage] img')?.getAttribute('src') || '';
+    let currentImageUrl = safeUrl(domInitialSrc || viewer.dataset.initialImage || '');
+    if (currentImageUrl === '#') {
+        currentImageUrl = '';
+    }
+
+    let loadSeq = 0;
+    let is3dOpen = false;
+    let isDisposed = false;
+    let isPageHidden = false;
+    let isVisible = true;
+    let frameId = null;
+    let renderer = null;
+    let scene = null;
+    let camera = null;
+    let slabGroup = null;
+    let photoMat = null;
+    let activeTex = null;
+    let targetRotY = 0.25;
+    let currentRotY = 0.25;
+    let targetRotX = 0;
+    let currentRotX = 0;
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let texLoader = null;
+    let observer = null;
+
+    const sharedGeos = [];
+    const sharedMats = [];
+    const trackGeo = (g) => {
+        sharedGeos.push(g);
+        return g;
+    };
+    const trackMat = (m) => {
+        sharedMats.push(m);
+        return m;
+    };
+
+    const renderOnce = () => {
+        if (renderer && scene && camera && !isDisposed) {
+            renderer.render(scene, camera);
+        }
+    };
+
+    const loadProductTexture = (url) => {
+        if (!url || isDisposed || !texLoader || !photoMat) {
+            return;
+        }
+        const seq = ++loadSeq;
+        texLoader.load(url, (tex) => {
+            if (isDisposed || !photoMat || seq !== loadSeq) {
+                tex.dispose();
+                return;
+            }
+            if (activeTex) {
+                activeTex.dispose();
+            }
+            tex.colorSpace = THREE.SRGBColorSpace;
+            activeTex = tex;
+            photoMat.map = tex;
+            photoMat.color.setHex(0xffffff);
+            photoMat.needsUpdate = true;
+            if (reduced || !is3dOpen) {
+                renderOnce();
+            }
+        });
+    };
+
+    const onResize = () => {
+        if (!renderer || !camera || isDisposed || !is3dOpen) return;
+        const w = Math.max(canvasHost.clientWidth, 1);
+        const h = Math.max(canvasHost.clientHeight, 1);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+        if (reduced) {
+            renderOnce();
+        }
+    };
+
+    const onPointerDown = (e) => {
+        isDragging = true;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        renderer?.domElement.setPointerCapture?.(e.pointerId);
+    };
+
+    const onPointerMove = (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - dragStartX;
+        const dy = e.clientY - dragStartY;
+        dragStartX = e.clientX;
+        dragStartY = e.clientY;
+        targetRotY += dx * 0.011;
+        targetRotX = Math.max(-0.32, Math.min(0.32, targetRotX + dy * 0.005));
+        if (reduced) {
+            currentRotY = targetRotY;
+            currentRotX = targetRotX;
+            if (slabGroup) {
+                slabGroup.rotation.y = currentRotY;
+                slabGroup.rotation.x = currentRotX;
+            }
+            renderOnce();
+        }
+    };
+
+    const onPointerUp = (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        renderer?.domElement.releasePointerCapture?.(e.pointerId);
+    };
+
+    function animateProduct() {
+        if (!isVisible || isPageHidden || isDisposed || !is3dOpen || reduced) {
+            frameId = null;
+            return;
+        }
+        if (!isDragging) {
+            targetRotY += 0.0032;
+        }
+        currentRotY += (targetRotY - currentRotY) * 0.12;
+        currentRotX += (targetRotX - currentRotX) * 0.12;
+        if (slabGroup) {
+            slabGroup.rotation.y = currentRotY;
+            slabGroup.rotation.x = currentRotX;
+        }
+        renderOnce();
+        frameId = requestAnimationFrame(animateProduct);
+    }
+
+    const ensureWebGL = () => {
+        if (renderer) {
+            return true;
+        }
+
+        try {
+            renderer = new THREE.WebGLRenderer({
+                alpha: true,
+                antialias: true,
+                powerPreference: 'high-performance',
+            });
+        } catch {
+            return false;
+        }
+
+        const w0 = Math.max(canvasHost.clientWidth, 1);
+        const h0 = Math.max(canvasHost.clientHeight, 1);
+        scene = new THREE.Scene();
+        camera = new THREE.PerspectiveCamera(38, w0 / h0, 0.1, 40);
+        camera.position.set(0, 0.1, 4.9);
+
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+        renderer.setSize(w0, h0);
+        renderer.outputColorSpace = THREE.SRGBColorSpace;
+        renderer.toneMapping = THREE.ACESFilmicToneMapping;
+        renderer.toneMappingExposure = 1.08;
+        renderer.domElement.className = 'w-full h-full block';
+        canvasHost.innerHTML = '';
+        canvasHost.appendChild(renderer.domElement);
+
+        scene.add(new THREE.AmbientLight(0xf6f0e6, 1.35));
+        const keyLight = new THREE.DirectionalLight(0xfff4e4, 1.9);
+        keyLight.position.set(3, 4.5, 5);
+        scene.add(keyLight);
+
+        const brassRim = new THREE.PointLight(0xd9b98c, 2.4, 14);
+        brassRim.position.set(3.5, 2, -2.5);
+        scene.add(brassRim);
+
+        const warmFill = new THREE.PointLight(0xb5502f, 1.6, 14);
+        warmFill.position.set(-3.5, -1.5, 2.5);
+        scene.add(warmFill);
+
+        const brassMat = trackMat(new THREE.MeshStandardMaterial({
+            color: 0xd9b98c,
+            roughness: 0.25,
+            metalness: 0.68,
+        }));
+        const espressoMat = trackMat(new THREE.MeshStandardMaterial({
+            color: 0x262220,
+            roughness: 0.45,
+            metalness: 0.2,
+        }));
+
+        // Catwalk Floor Pedestal
+        const baseMesh = new THREE.Mesh(
+            trackGeo(new THREE.CylinderGeometry(1.65, 1.8, 0.16, 48)),
+            espressoMat
+        );
+        baseMesh.position.set(0, -1.62, 0);
+        scene.add(baseMesh);
+
+        const baseRing = new THREE.Mesh(
+            trackGeo(new THREE.TorusGeometry(1.68, 0.03, 12, 72)),
+            brassMat
+        );
+        baseRing.rotation.x = Math.PI * 0.5;
+        baseRing.position.set(0, -1.53, 0);
+        scene.add(baseRing);
+
+        // 3D Brushed-Brass Framed Product Slab
+        slabGroup = new THREE.Group();
+        slabGroup.position.set(0, 0.08, 0);
+        slabGroup.rotation.y = currentRotY;
+        scene.add(slabGroup);
+
+        const bezel = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(2.04, 2.68, 0.12)), brassMat);
+        slabGroup.add(bezel);
+
+        const innerBody = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.92, 2.56, 0.13)), espressoMat);
+        slabGroup.add(innerBody);
+
+        photoMat = trackMat(new THREE.MeshStandardMaterial({
+            color: 0xf6f0e6,
+            roughness: 0.36,
+            metalness: 0.04,
+        }));
+        const frontPhoto = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(1.92, 2.56)), photoMat);
+        frontPhoto.position.z = 0.069;
+        slabGroup.add(frontPhoto);
+
+        // Back Atelier Signature Emblem Plate (visible when rotated 180 deg)
+        const backPlate = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.3, 1.8, 0.02)), brassMat);
+        backPlate.position.z = -0.068;
+        slabGroup.add(backPlate);
+
+        const backInner = new THREE.Mesh(
+            trackGeo(new THREE.BoxGeometry(1.16, 1.66, 0.026)),
+            trackMat(new THREE.MeshStandardMaterial({ color: 0xb5502f, roughness: 0.45, metalness: 0.15 }))
+        );
+        backInner.position.z = -0.072;
+        slabGroup.add(backInner);
+
+        texLoader = new THREE.TextureLoader();
+        loadProductTexture(currentImageUrl);
+
+        renderer.domElement.addEventListener('pointerdown', onPointerDown);
+        renderer.domElement.addEventListener('pointermove', onPointerMove);
+        renderer.domElement.addEventListener('pointerup', onPointerUp);
+        renderer.domElement.addEventListener('pointercancel', onPointerUp);
+        window.addEventListener('resize', onResize, { passive: true });
+
+        observer = new IntersectionObserver(
+            (entries) => {
+                isVisible = Boolean(entries[0]?.isIntersecting);
+                if (isVisible && is3dOpen && !isPageHidden && !reduced && frameId === null) {
+                    animateProduct();
+                }
+            },
+            { threshold: 0.05 }
+        );
+        observer.observe(stage3d);
+
+        return true;
+    };
+
+    const toggleLabelEl = toggleBtn.querySelector('[data-product-3d-label]');
+
+    const onToggleClick = () => {
+        const nextOpen = !is3dOpen;
+        if (nextOpen) {
+            stage2d.classList.add('hidden');
+            stage3d.classList.remove('hidden');
+            if (!ensureWebGL()) {
+                stage3d.classList.add('hidden');
+                stage2d.classList.remove('hidden');
+                toggleBtn.disabled = true;
+                return;
+            }
+            is3dOpen = true;
+            requestAnimationFrame(() => {
+                onResize();
+                if (reduced) {
+                    renderOnce();
+                } else if (frameId === null) {
+                    animateProduct();
+                }
+            });
+        } else {
+            is3dOpen = false;
+            if (frameId !== null) {
+                cancelAnimationFrame(frameId);
+                frameId = null;
+            }
+            stage3d.classList.add('hidden');
+            stage2d.classList.remove('hidden');
+        }
+
+        toggleBtn.dataset.active = is3dOpen ? '1' : '0';
+        toggleBtn.setAttribute('aria-pressed', is3dOpen ? 'true' : 'false');
+        if (toggleLabelEl) {
+            toggleLabelEl.textContent = is3dOpen ? 'العودة لعرض الصور' : 'معاينة 3D تفاعلية (360°)';
+        }
+    };
+
+    const onImageChange = (e) => {
+        const nextUrl = safeUrl(e.detail?.url || '');
+        if (nextUrl === '#' || nextUrl === currentImageUrl) {
+            return;
+        }
+        currentImageUrl = nextUrl;
+        if (renderer) {
+            loadProductTexture(currentImageUrl);
+        }
+    };
+
+    const disposeProductViewer = () => {
+        if (isDisposed) return;
+        isDisposed = true;
+        if (frameId !== null) {
+            cancelAnimationFrame(frameId);
+            frameId = null;
+        }
+        observer?.disconnect();
+        toggleBtn.removeEventListener('click', onToggleClick);
+        window.removeEventListener('sadeem:product-image-change', onImageChange);
+        window.removeEventListener('resize', onResize);
+        window.removeEventListener('pagehide', onPageHide);
+        window.removeEventListener('pageshow', onPageShow);
+        if (renderer) {
+            renderer.domElement.removeEventListener('pointerdown', onPointerDown);
+            renderer.domElement.removeEventListener('pointermove', onPointerMove);
+            renderer.domElement.removeEventListener('pointerup', onPointerUp);
+            renderer.domElement.removeEventListener('pointercancel', onPointerUp);
+            sharedGeos.forEach((g) => g.dispose());
+            sharedMats.forEach((m) => m.dispose());
+            activeTex?.dispose();
+            renderer.dispose();
+        }
+    };
+
+    const onPageHide = (e) => {
+        if (e.persisted) {
+            isPageHidden = true;
+            if (frameId !== null) {
+                cancelAnimationFrame(frameId);
+                frameId = null;
+            }
+            return;
+        }
+        disposeProductViewer();
+    };
+
+    const onPageShow = (e) => {
+        if (e.persisted && !isDisposed) {
+            isPageHidden = false;
+            onResize();
+            if (is3dOpen && isVisible && !reduced && frameId === null) {
+                animateProduct();
+            }
+        }
+    };
+
+    toggleBtn.addEventListener('click', onToggleClick);
+    window.addEventListener('sadeem:product-image-change', onImageChange);
+    window.addEventListener('pagehide', onPageHide);
+    window.addEventListener('pageshow', onPageShow);
+}
+
+export function initAmbientAtelierBanner3D() {
+    const host = document.querySelector('[data-atelier-banner-3d]');
+    if (!host || host.dataset.bannerBound === '1' || prefersReducedMotion()) {
+        return;
+    }
+
+    if (getComputedStyle(host).display === 'none') {
+        return;
+    }
+
+    let renderer;
+    let frameId = null;
+
+    try {
+        renderer = new THREE.WebGLRenderer({
+            alpha: true,
+            antialias: true,
+            powerPreference: 'high-performance',
+        });
+    } catch {
+        return;
+    }
+
+    host.dataset.bannerBound = '1';
+    const isCoarse = window.matchMedia('(pointer: coarse)').matches;
+    const scene = new THREE.Scene();
+    const w0 = Math.max(host.clientWidth, 1);
+    const h0 = Math.max(host.clientHeight, 1);
+    const camera = new THREE.PerspectiveCamera(40, w0 / h0, 0.1, 60);
+    camera.position.set(0, 0, 5.8);
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setSize(w0, h0);
+    renderer.domElement.className = 'w-full h-full block pointer-events-none';
+    renderer.domElement.setAttribute('aria-hidden', 'true');
+    host.innerHTML = '';
+    host.appendChild(renderer.domElement);
+
+    scene.add(new THREE.AmbientLight(0xf6f0e6, 1.25));
+    const keyLight = new THREE.DirectionalLight(0xd9b98c, 1.8);
+    keyLight.position.set(-2, 4, 4);
+    scene.add(keyLight);
+
+    const group = new THREE.Group();
+    group.position.set(-1.55, 0, 0);
+    scene.add(group);
+
+    const ring1Geo = new THREE.TorusGeometry(1.45, 0.028, 14, 80);
+    const ring1Mat = new THREE.MeshStandardMaterial({
+        color: 0xd9b98c,
+        roughness: 0.28,
+        metalness: 0.55,
+        transparent: true,
+        opacity: 0.72,
+    });
+    const ring1 = new THREE.Mesh(ring1Geo, ring1Mat);
+    ring1.rotation.set(Math.PI * 0.25, Math.PI * 0.18, 0);
+    group.add(ring1);
+
+    const ring2Geo = new THREE.TorusGeometry(1.1, 0.018, 12, 68);
+    const ring2Mat = new THREE.MeshStandardMaterial({
+        color: 0xb5502f,
+        roughness: 0.35,
+        metalness: 0.3,
+        transparent: true,
+        opacity: 0.65,
+    });
+    const ring2 = new THREE.Mesh(ring2Geo, ring2Mat);
+    ring2.rotation.set(-Math.PI * 0.3, -Math.PI * 0.2, 0);
+    group.add(ring2);
+
+    const dustCount = 32;
+    const dustPositions = new Float32Array(dustCount * 3);
+    for (let i = 0; i < dustCount; i += 1) {
+        const a = (i / dustCount) * Math.PI * 2;
+        const r = 1.25 + (i % 4) * 0.45;
+        dustPositions[i * 3] = Math.cos(a) * r;
+        dustPositions[i * 3 + 1] = ((i % 7) - 3) * 0.35;
+        dustPositions[i * 3 + 2] = Math.sin(a) * 0.6;
+    }
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+    const dustMat = new THREE.PointsMaterial({
+        color: 0xd9b98c,
+        size: 0.048,
+        transparent: true,
+        opacity: 0.6,
+    });
+    const dust = new THREE.Points(dustGeo, dustMat);
+    group.add(dust);
+
+    let pointerX = 0;
+    let pointerY = 0;
+    let smoothX = 0;
+    let smoothY = 0;
+    let isVisible = true;
+    let isPageHidden = false;
+    let isDisposed = false;
+    const t0 = performance.now();
+
+    const onPointerMove = (e) => {
+        if (!isVisible || isCoarse || isPageHidden) return;
+        pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
+        pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
+    };
+    window.addEventListener('pointermove', onPointerMove, { passive: true });
+
+    const onResize = () => {
+        if (isDisposed || getComputedStyle(host).display === 'none') return;
+        const w = Math.max(host.clientWidth, 1);
+        const h = Math.max(host.clientHeight, 1);
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+
+    const observer = new IntersectionObserver(
+        (entries) => {
+            isVisible = Boolean(entries[0]?.isIntersecting);
+            if (isVisible && !isPageHidden && !isDisposed && frameId === null) {
+                animateBanner();
+            }
+        },
+        { threshold: 0.05 }
+    );
+    observer.observe(host);
+
+    const disposeBanner = () => {
+        if (isDisposed) return;
+        isDisposed = true;
+        if (frameId !== null) {
+            cancelAnimationFrame(frameId);
+            frameId = null;
+        }
+        observer.disconnect();
+        window.removeEventListener('pointermove', onPointerMove);
+        window.removeEventListener('resize', onResize);
+        window.removeEventListener('pagehide', onPageHide);
+        window.removeEventListener('pageshow', onPageShow);
+        ring1Geo.dispose();
+        ring1Mat.dispose();
+        ring2Geo.dispose();
+        ring2Mat.dispose();
+        dustGeo.dispose();
+        dustMat.dispose();
+        renderer.dispose();
+    };
+
+    const onPageHide = (e) => {
+        if (e.persisted) {
+            isPageHidden = true;
+            if (frameId !== null) {
+                cancelAnimationFrame(frameId);
+                frameId = null;
+            }
+            return;
+        }
+        disposeBanner();
+    };
+
+    const onPageShow = (e) => {
+        if (e.persisted && !isDisposed) {
+            isPageHidden = false;
+            onResize();
+            if (isVisible && frameId === null) {
+                animateBanner();
+            }
+        }
+    };
+
+    window.addEventListener('pagehide', onPageHide);
+    window.addEventListener('pageshow', onPageShow);
+
+    function animateBanner() {
+        if (!isVisible || isPageHidden || isDisposed) {
+            frameId = null;
+            return;
+        }
+        const t = (performance.now() - t0) * 0.001;
+        smoothX += (pointerX - smoothX) * 0.05;
+        smoothY += (pointerY - smoothY) * 0.05;
+
+        ring1.rotation.z = t * 0.14 + smoothX * 0.25;
+        ring2.rotation.z = -t * 0.18 - smoothY * 0.2;
+        group.rotation.y = smoothX * 0.18;
+        group.rotation.x = -smoothY * 0.12;
+        dust.rotation.y = t * 0.08;
+
+        renderer.render(scene, camera);
+        frameId = requestAnimationFrame(animateBanner);
+    }
+
+    animateBanner();
+}
+
 export function initAtelier3D() {
     initBoutiquePortal3D();
+    initProductViewer3D();
+    initAmbientAtelierBanner3D();
     initTilt3D();
     initDressingScroll3D();
     initWardrobeDoors3D();

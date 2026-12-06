@@ -4,8 +4,8 @@
 @section('title', 'أقسام الأزياء | ' . settings('site_name', 'سَديم للأزياء'))
 
 @section('content')
-<div class="py-8 sm:py-12 bg-canvas-base min-h-screen">
-    <div class="container mx-auto px-4 space-y-8">
+<div class="py-8 sm:py-12 bg-canvas-base min-h-screen" dir="rtl">
+    <div class="w-full px-4 sm:px-8 lg:px-12 2xl:px-20 space-y-8">
         
         <!-- Breadcrumb -->
         <nav class="flex items-center gap-2 text-xs text-charcoal-muted">
@@ -14,8 +14,9 @@
             <span class="text-charcoal-heading font-bold">أقسام المتجر</span>
         </nav>
 
-        <!-- Atelier Header Section -->
-        <div class="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-charcoal-heading text-white p-6 sm:p-10 shadow-md border border-surface-border">
+        <!-- Atelier 3D Header Section -->
+        <div data-reveal-3d class="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-[#262220] text-white p-6 sm:p-10 shadow-xl border border-[#D9B98C]/30">
+            <div data-atelier-banner-3d class="hidden md:block absolute inset-0 w-full h-full opacity-75 pointer-events-none z-0"></div>
             <div class="relative z-10 max-w-2xl space-y-3">
                 <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-black bg-accent-300 text-charcoal-heading shadow-xs">
                     <span>تشكيلة أزياء متكاملة لكل الفصول</span>
@@ -30,13 +31,16 @@
         </div>
 
         <!-- Categories Visual Luxury Grid -->
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6">
+        <div data-fashion-grid class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-4 sm:gap-6 scene-3d">
             @forelse($categories as $category)
-                <a href="{{ route('category.product', $category->id) }}" 
-                   class="group relative block rounded-2xl sm:rounded-3xl overflow-hidden bg-charcoal-heading border border-surface-border hover:border-primary-500 shadow-sm hover:shadow-2xl transition-all duration-500 hover:-translate-y-1.5">
+                <a data-fashion-card
+                   data-tilt-3d
+                   data-tilt-max="7"
+                   href="{{ route('category.product', $category->id) }}" 
+                   class="card-3d card-3d-glare group relative block aspect-[4/3] sm:aspect-[16/11] rounded-2xl sm:rounded-3xl bg-[#262220] border border-surface-border hover:border-primary-500 shadow-sm hover:shadow-2xl transition-colors">
                     
                     <!-- Card Media Container -->
-                    <div class="relative aspect-[4/3] sm:aspect-[16/11] overflow-hidden bg-gray-950">
+                    <div class="absolute inset-0 rounded-2xl sm:rounded-3xl overflow-hidden bg-[#1C1816]">
                         @php
                             $catImage = $category->image_url;
                             if (empty($catImage)) {
@@ -51,19 +55,22 @@
 
                         <!-- Cinematic Dark Gradient Overlay for optimal contrast -->
                         <div class="absolute inset-0 bg-gradient-to-t from-black/90 via-black/40 to-black/10 group-hover:from-black/95 transition-colors"></div>
+                    </div>
 
-                        <!-- Top Meta (Item Count Badge & Hover Arrow) -->
-                        <div class="absolute top-3 inset-x-3 flex items-center justify-between pointer-events-none">
+                    <!-- Top Meta (Item Count Badge & Hover Arrow) -->
+                    <div data-depth-z="24"
+                         class="layer-z-2 relative z-10 h-full flex flex-col justify-between p-3.5 sm:p-5 pointer-events-none">
+                        <div class="flex items-center justify-between">
                             <span class="inline-block px-2.5 py-1 rounded-full text-[10px] font-black bg-white/20 backdrop-blur-md text-white border border-white/20 shadow-xs">
                                 {{ $category->products_count ?? 0 }} صنف
                             </span>
-                            <span class="w-7 h-7 rounded-full bg-white/15 backdrop-blur-md text-accent-300 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 group-hover:scale-110 transition-all">
+                            <span class="w-7 h-7 rounded-full bg-white/15 backdrop-blur-md text-accent-300 flex items-center justify-center text-xs opacity-0 group-hover:opacity-100 group-hover:scale-110 transition-opacity transition-transform">
                                 ←
                             </span>
                         </div>
 
                         <!-- Bottom Content (Category Title & Action Prompt) -->
-                        <div class="absolute bottom-0 inset-x-0 p-3.5 sm:p-5 text-start space-y-1">
+                        <div class="text-start space-y-1">
                             <h3 class="font-black text-sm sm:text-base text-white group-hover:text-accent-300 transition-colors line-clamp-1 leading-snug">
                                 {{ $category->name }}
                             </h3>

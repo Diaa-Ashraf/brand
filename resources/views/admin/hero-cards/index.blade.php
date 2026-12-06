@@ -19,7 +19,7 @@
             </p>
         </div>
 
-        <a href="{{ route('admin.hero-cards.create') }}" class="px-5 py-3 rounded-2xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-black shadow-md transition-all flex items-center gap-2 shrink-0 cursor-pointer">
+        <a href="{{ route('admin.hero-cards.create') }}" class="px-5 py-3 rounded-2xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-black shadow-md transition-colors flex items-center gap-2 shrink-0 cursor-pointer">
             <span class="text-base leading-none">+</span>
             <span>{{ __('إضافة كارت جديد') }}</span>
         </a>
@@ -75,7 +75,7 @@
                                 @endif
                             </td>
                             <td class="py-4 px-6 space-y-1">
-                                <span class="font-bold text-[#007185] text-xs block">{{ $card->link_text ?: 'تسوق الآن ←' }}</span>
+                                <span class="font-bold text-primary-700 text-xs block">{{ $card->link_text ?: 'تسوق الآن ←' }}</span>
                                 <span class="text-[11px] text-gray-400 block truncate max-w-xs" dir="ltr">{{ $card->url ?: '-' }}</span>
                             </td>
                             <td class="py-4 px-4 text-center">
@@ -83,7 +83,7 @@
                                     @csrf
                                     @method('PATCH')
                                     <button type="submit" 
-                                            class="px-3 py-1 rounded-full text-[11px] font-bold transition-all cursor-pointer {{ $card->is_active ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}"
+                                            class="px-3 py-1 rounded-full text-[11px] font-bold transition-colors cursor-pointer {{ $card->is_active ? 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200' : 'bg-gray-100 text-gray-600 hover:bg-gray-200' }}"
                                             title="{{ __('انقر لتبديل حالة العرض') }}">
                                         {{ $card->is_active ? 'معروض بالواجهة' : 'معطل ومخفي' }}
                                     </button>

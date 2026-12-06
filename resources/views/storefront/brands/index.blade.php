@@ -5,27 +5,30 @@
 
 @section('content')
 <div class="bg-canvas-base min-h-screen py-8 sm:py-12" dir="rtl">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
-        <div class="bg-white border border-surface-border rounded-2xl p-6 sm:p-10 shadow-sm flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div class="space-y-2">
-                <span class="text-xs font-bold text-primary-600">شركاء الأناقة</span>
-                <h1 class="text-2xl sm:text-4xl font-bold text-charcoal-heading">دليل الماركات</h1>
-                <p class="text-xs sm:text-sm text-charcoal-muted max-w-xl">
+    <div class="w-full px-4 sm:px-8 lg:px-12 2xl:px-20 space-y-8">
+        <div data-reveal-3d class="relative overflow-hidden rounded-3xl bg-[#262220] text-white border border-[#D9B98C]/30 p-6 sm:p-10 shadow-xl flex flex-col sm:flex-row sm:items-end justify-between gap-4">
+            <div data-atelier-banner-3d class="hidden md:block absolute inset-0 w-full h-full opacity-75 pointer-events-none z-0"></div>
+            <div class="relative z-10 space-y-2">
+                <span class="text-xs font-bold tracking-widest text-accent-300">شركاء الأناقة</span>
+                <h1 class="text-2xl sm:text-4xl font-black text-white">دليل الماركات</h1>
+                <p class="text-xs sm:text-sm text-accent-100/80 max-w-xl leading-relaxed">
                     مجموعة منتقاة من دور الأزياء والعلامات التجارية الموثوقة بخامات طبيعية وتشطيبات عالية الجودة.
                 </p>
             </div>
             <a href="{{ route('shop') }}"
-               class="px-5 py-2.5 min-h-[40px] rounded-xl border border-surface-border bg-canvas-base hover:bg-charcoal-heading hover:text-white text-xs font-bold text-charcoal-heading transition-colors inline-flex items-center justify-center shrink-0">
+               class="relative z-10 px-5 py-3 min-h-[44px] rounded-xl border border-[#D9B98C]/40 bg-white/10 hover:bg-primary-600 hover:border-primary-600 text-xs font-bold text-white transition-colors inline-flex items-center justify-center shrink-0">
                 تصفح المتجر بالكامل
             </a>
         </div>
 
         @if($brands->isNotEmpty())
-            <div data-fashion-grid class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
+            <div data-fashion-grid class="scene-3d grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5">
                 @foreach($brands as $brand)
                     <a data-fashion-card
+                       data-tilt-3d
+                       data-tilt-max="5"
                        href="{{ route('brands.show', $brand->slug) }}"
-                       class="group bg-white border border-surface-border hover:border-primary-500 rounded-2xl p-6 shadow-sm hover:shadow-md transition-all flex flex-col justify-between gap-4">
+                       class="card-3d card-3d-glare group bg-white border border-surface-border hover:border-primary-500 rounded-2xl p-6 shadow-sm hover:shadow-xl transition-colors flex flex-col justify-between gap-4">
                         <div class="flex items-center gap-4">
                             <div class="w-16 h-16 rounded-xl bg-canvas-base border border-surface-border p-2 flex items-center justify-center shrink-0 overflow-hidden">
                                 @if($brand->image_url)

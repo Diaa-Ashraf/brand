@@ -27,25 +27,26 @@
      dir="rtl"
      x-data="{ mobileFiltersOpen: false }">
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
+    <div class="w-full px-4 sm:px-8 lg:px-12 2xl:px-20 space-y-6">
 
-        {{-- Editorial Shop Header & Quick Sections --}}
-        <div class="bg-white border border-surface-border rounded-2xl p-5 sm:p-7 shadow-sm space-y-4">
-            <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+        {{-- Dark Espresso 3D Atelier Shop Header --}}
+        <div data-reveal-3d class="relative overflow-hidden bg-[#262220] text-white border border-[#D9B98C]/30 rounded-3xl p-6 sm:p-8 shadow-xl space-y-5">
+            <div data-atelier-banner-3d class="hidden md:block absolute inset-0 w-full h-full opacity-75 pointer-events-none z-0"></div>
+            <div class="relative z-10 flex flex-col md:flex-row md:items-end justify-between gap-4">
                 <div>
-                    <nav class="flex items-center gap-2 text-xs text-charcoal-muted mb-2">
-                        <a href="{{ route('site.home') }}" class="hover:text-primary-700 transition-colors">الرئيسية</a>
+                    <nav class="flex items-center gap-2 text-xs text-[#D9B98C] mb-2">
+                        <a href="{{ route('site.home') }}" class="hover:text-white transition-colors">الرئيسية</a>
                         <span>/</span>
-                        <span class="text-charcoal-heading font-bold">المتجر</span>
+                        <span class="text-white font-bold">المتجر</span>
                     </nav>
-                    <h1 class="text-2xl sm:text-3xl font-bold text-charcoal-heading">
+                    <h1 class="text-2xl sm:text-4xl font-black text-white">
                         تشكيلة الأزياء الكاملة
                     </h1>
-                    <p class="text-xs sm:text-sm text-charcoal-muted mt-1">
+                    <p class="text-xs sm:text-sm text-[#EFE7DA]/80 mt-1.5">
                         @if($safeSearch !== '')
-                            نتائج البحث عن "<strong class="text-primary-700">{{ $safeSearch }}</strong>" —
+                            نتائج البحث عن "<strong class="text-[#D9B98C]">{{ $safeSearch }}</strong>" —
                         @endif
-                        <strong class="text-charcoal-heading tabular-nums">{{ $products->total() }}</strong> قطعة متاحة للتصفح
+                        <strong class="text-[#D9B98C] tabular-nums">{{ $products->total() }}</strong> قطعة متاحة للتصفح
                     </p>
                 </div>
 
@@ -53,8 +54,8 @@
                 <div class="flex flex-wrap items-center gap-3">
                     <button type="button"
                             @click="mobileFiltersOpen = true"
-                            class="lg:hidden px-4 py-2.5 min-h-[40px] rounded-xl border border-surface-border bg-canvas-base hover:bg-canvas-subtle text-charcoal-heading text-xs font-bold inline-flex items-center gap-2 cursor-pointer">
-                        <svg class="w-4 h-4 text-primary-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            class="lg:hidden px-4 py-2.5 min-h-[40px] rounded-xl border border-white/20 bg-white/10 hover:bg-white/20 text-white text-xs font-bold inline-flex items-center gap-2 cursor-pointer transition-colors">
+                        <svg class="w-4 h-4 text-[#D9B98C]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z"/>
                         </svg>
                         <span>الفلاتر</span>
@@ -64,10 +65,10 @@
                     </button>
 
                     <div class="flex items-center gap-2">
-                        <label for="shopSortSelect" class="text-xs font-bold text-charcoal-muted hidden sm:inline">ترتيب حسب:</label>
+                        <label for="shopSortSelect" class="text-xs font-bold text-[#EFE7DA]/80 hidden sm:inline">ترتيب حسب:</label>
                         <select id="shopSortSelect"
                                 onchange="window.location.href = this.value"
-                                class="py-2.5 text-xs font-bold bg-canvas-base border border-surface-border rounded-xl text-charcoal-heading focus:outline-none focus:border-primary-600 cursor-pointer">
+                                class="py-2.5 px-3 text-xs font-bold bg-[#1C1816] border border-[#D9B98C]/35 rounded-xl text-white focus:outline-none focus:border-primary-500 cursor-pointer">
                             <option value="{{ route('shop', array_merge(request()->query(), ['sort' => 'latest', 'page' => null])) }}" @selected($sort === 'latest')>الأحدث وصولاً</option>
                             <option value="{{ route('shop', array_merge(request()->query(), ['sort' => 'featured', 'page' => null])) }}" @selected($sort === 'featured')>الأكثر تميزاً</option>
                             <option value="{{ route('shop', array_merge(request()->query(), ['sort' => 'price_low', 'page' => null])) }}" @selected($sort === 'price_low')>السعر: من الأقل</option>
@@ -79,20 +80,20 @@
             </div>
 
             {{-- Quick Section & Offer Pills --}}
-            <div class="flex items-center gap-2 overflow-x-auto pt-2 border-t border-surface-border/70">
+            <div class="relative z-10 flex items-center gap-2 overflow-x-auto no-scrollbar pt-3 border-t border-white/15">
                 <a href="{{ route('shop', request()->except(['section_id', 'section', 'page'])) }}"
-                   class="px-4 py-2 min-h-[36px] inline-flex items-center rounded-full text-xs font-bold shrink-0 border transition-colors {{ ! request('section_id') && ! request('section') ? 'bg-charcoal-heading text-white border-charcoal-heading' : 'bg-canvas-base text-charcoal border-surface-border hover:border-primary-400' }}">
+                   class="px-4 py-2 min-h-[38px] inline-flex items-center rounded-full text-xs font-bold shrink-0 border transition-colors {{ ! request('section_id') && ! request('section') ? 'bg-primary-600 text-white border-primary-600' : 'bg-white/5 text-[#EFE7DA] border-white/15 hover:border-[#D9B98C]' }}">
                     الكل
                 </a>
 
                 <a href="{{ route('shop', array_merge(request()->query(), ['deals_only' => request()->boolean('deals_only') ? null : 1, 'page' => null])) }}"
-                   class="px-4 py-2 min-h-[36px] inline-flex items-center rounded-full text-xs font-bold shrink-0 border transition-colors {{ request()->boolean('deals_only') ? 'bg-primary-600 text-white border-primary-600' : 'bg-canvas-base text-primary-700 border-primary-200 hover:bg-primary-50' }}">
+                   class="px-4 py-2 min-h-[38px] inline-flex items-center rounded-full text-xs font-bold shrink-0 border transition-colors {{ request()->boolean('deals_only') ? 'bg-primary-600 text-white border-primary-600' : 'bg-white/5 text-[#D9B98C] border-[#D9B98C]/35 hover:bg-white/10' }}">
                     عروض الموسم
                 </a>
 
                 @foreach($sections as $section)
                     <a href="{{ route('shop', array_merge(request()->except(['section_id', 'section', 'page']), ['section_id' => $section->id])) }}"
-                       class="px-4 py-2 min-h-[36px] inline-flex items-center gap-1.5 rounded-full text-xs font-bold shrink-0 border transition-colors {{ is_numeric(request('section_id')) && (int) request('section_id') === $section->id ? 'bg-charcoal-heading text-white border-charcoal-heading' : 'bg-canvas-base text-charcoal border-surface-border hover:border-primary-400' }}">
+                       class="px-4 py-2 min-h-[38px] inline-flex items-center gap-1.5 rounded-full text-xs font-bold shrink-0 border transition-colors {{ is_numeric(request('section_id')) && (int) request('section_id') === $section->id ? 'bg-primary-600 text-white border-primary-600' : 'bg-white/5 text-[#EFE7DA] border-white/15 hover:border-[#D9B98C]' }}">
                         <span>{{ $section->name }}</span>
                         <span class="text-[10px] opacity-75 tabular-nums">({{ $section->products_count }})</span>
                     </a>
@@ -111,7 +112,7 @@
 
             <main class="lg:col-span-9 space-y-6">
                 @if($products->isNotEmpty())
-                    <div data-fashion-grid class="grid grid-cols-2 md:grid-cols-3 gap-4 sm:gap-5">
+                    <div data-fashion-grid class="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-4 sm:gap-5">
                         @foreach($products as $product)
                             <x-storefront.ui.product-card :product="$product" />
                         @endforeach

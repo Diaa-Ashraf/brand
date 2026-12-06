@@ -94,9 +94,10 @@
          variants: @js($variantsPayload),
          images: @js($imagesPayload),
          fallbackStock: {{ $isInStock ? $availableStock : 0 }},
-     })">
+     })"
+     x-init="$watch('activeImage', (url) => window.dispatchEvent(new CustomEvent('sadeem:product-image-change', { detail: { url } })))">
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-8">
+    <div class="w-full px-4 sm:px-8 lg:px-12 2xl:px-20 space-y-8">
 
         {{-- Breadcrumbs --}}
         <nav class="flex items-center flex-wrap gap-2 text-xs text-charcoal-muted" aria-label="Breadcrumb">
@@ -119,19 +120,51 @@
         <div class="bg-white border border-surface-border rounded-2xl p-5 sm:p-8 shadow-sm">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-                {{-- Gallery Column --}}
-                <div class="lg:col-span-6 space-y-4">
-                    <div class="relative aspect-[3/4] rounded-2xl bg-canvas-subtle border border-surface-border overflow-hidden">
-                        <img :src="activeImage"
-                             src="{{ $defaultImage }}"
-                             alt="{{ $product->name }}"
-                             class="w-full h-full object-cover">
+                {{-- Gallery & Interactive 3D Viewer Column --}}
+                <div class="lg:col-span-6 space-y-4 scene-3d"
+                     data-product-3d-viewer
+                     data-initial-image="{{ $defaultImage }}">
+                    <div class="flex items-center justify-between gap-3">
+                        <span class="text-xs font-bold text-charcoal-muted">استعرض القطعة</span>
+                        <button type="button"
+                                data-product-3d-toggle
+                                data-active="0"
+                                aria-pressed="false"
+                                class="product-3d-toggle px-4 py-2 min-h-[40px] rounded-xl border border-surface-border bg-canvas-base hover:border-primary-600 text-xs font-bold text-charcoal-heading inline-flex items-center gap-2 transition-colors cursor-pointer">
+                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+                            </svg>
+                            <span data-product-3d-label>معاينة 3D تفاعلية (360°)</span>
+                        </button>
+                    </div>
+
+                    {{-- 2D Photo Stage with Subtle 3D Pointer Tilt --}}
+                    <div data-product-2d-stage
+                         data-tilt-3d
+                         data-tilt-max="5"
+                         class="card-3d card-3d-glare relative aspect-[3/4] rounded-2xl bg-canvas-subtle border border-surface-border">
+                        <div class="w-full h-full rounded-2xl overflow-hidden">
+                            <img :src="activeImage"
+                                 src="{{ $defaultImage }}"
+                                 alt="{{ $product->name }}"
+                                 class="w-full h-full object-cover">
+                        </div>
 
                         @if($hasDiscount && $discountPercent > 0)
-                            <span class="absolute top-4 start-4 px-3 py-1 rounded-full bg-primary-600 text-white text-xs font-bold tabular-nums shadow-sm">
+                            <span data-depth-z="24"
+                                  class="layer-z-2 absolute top-4 start-4 px-3 py-1 rounded-full bg-primary-600 text-white text-xs font-bold tabular-nums shadow-sm pointer-events-none">
                                 خصم {{ $discountPercent }}%
                             </span>
                         @endif
+                    </div>
+
+                    {{-- Interactive Three.js 360 Product Slab Stage --}}
+                    <div data-product-3d-stage
+                         class="hidden relative aspect-[3/4] rounded-2xl border border-[#D9B98C]/40 bg-[#1C1816] shadow-xl overflow-hidden">
+                        <div class="absolute top-3 start-3 z-10 px-3 py-1.5 rounded-full bg-[#262220]/90 border border-[#D9B98C]/35 text-[11px] font-bold text-[#D9B98C] pointer-events-none">
+                            اسحب لتدوير القطعة 360°
+                        </div>
+                        <div data-product-3d-canvas class="showroom-3d-viewport w-full h-full"></div>
                     </div>
 
                     {{-- Thumbnails --}}

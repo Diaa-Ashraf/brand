@@ -5,7 +5,7 @@
 
 @section('content')
 <div class="bg-canvas-base min-h-screen py-8">
- <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+ <div class="w-full px-4 sm:px-8 lg:px-12 2xl:px-20 space-y-12">
 
  <!-- Breadcrumbs -->
  <nav class="flex items-center gap-2 text-xs font-medium text-charcoal-muted" aria-label="Breadcrumb">
@@ -15,7 +15,8 @@
  </nav>
 
  <!-- Hero Section -->
- <div data-reveal-3d class="relative overflow-hidden rounded-3xl bg-gradient-to-r from-charcoal-heading via-primary-800 to-secondary-700 text-white p-6 sm:p-12 shadow-xl">
+ <div data-reveal-3d class="relative overflow-hidden rounded-3xl bg-[#262220] border border-[#D9B98C]/30 text-white p-6 sm:p-12 shadow-xl">
+ <div data-atelier-banner-3d class="hidden md:block absolute inset-0 w-full h-full opacity-75 pointer-events-none z-0"></div>
  <div class="relative z-10 max-w-2xl space-y-4">
  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-300/20 text-accent-200 border border-accent-300/30 text-xs font-bold">
  <svg class="w-3.5 h-3.5 text-accent-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -23,14 +24,14 @@
  </svg>
  <span>بيئة عمل محفزة ومستقرة</span>
  </div>
- <h1 class="text-2xl sm:text-4xl font-black leading-tight tracking-tight">
+ <h1 class="text-2xl sm:text-4xl font-black leading-tight tracking-tight text-white">
  انضم إلى فريق {{ settings('site_name', 'سَديم للأزياء') }}
  </h1>
- <p class="text-xs sm:text-sm text-white/80 leading-relaxed">
+ <p class="text-xs sm:text-sm text-accent-100/80 leading-relaxed">
  نرحب بطلبات المهتمين بالعمل في مجال الأزياء والمبيعات والتسويق. أرسل بياناتك وخبراتك وسنتواصل معك عند توفر فرصة مناسبة.
  </p>
  <div class="pt-2">
- <a href="#apply-form" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-accent-300 hover:bg-accent-200 text-charcoal-heading text-xs font-black transition-all shadow-md">
+ <a href="#apply-form" class="inline-flex items-center gap-2 px-6 py-3 rounded-2xl bg-accent-300 hover:bg-accent-200 text-charcoal-heading text-xs font-black transition-colors shadow-md">
  <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
  </svg>
@@ -100,7 +101,7 @@
 
  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
  @foreach($openPositions as $position)
- <div class="bg-white rounded-2xl border border-cream hover:border-primary-300 p-5 shadow-xs hover:shadow-card-hover transition-all flex flex-col justify-between space-y-4">
+ <div class="bg-white rounded-2xl border border-cream hover:border-primary-300 p-5 shadow-xs hover:shadow-card-hover transition-colors transition-shadow flex flex-col justify-between space-y-4">
  <div class="space-y-2.5">
  <div class="flex items-start justify-between gap-2">
  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-primary-50 text-primary-900 border border-primary-100">
@@ -118,7 +119,7 @@
 
  <button type="button" 
  onclick="selectJobPosition('{{ $position['title'] }}')"
- class="w-full py-2.5 px-4 rounded-xl bg-gray-50 hover:bg-primary-800 text-charcoal hover:text-white border border-gray-200 hover:border-primary-800 text-xs font-bold transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer">
+ class="w-full py-2.5 px-4 rounded-xl bg-gray-50 hover:bg-primary-800 text-charcoal hover:text-white border border-gray-200 hover:border-primary-800 text-xs font-bold transition-colors text-center flex items-center justify-center gap-1.5 cursor-pointer">
  <span>قدّم لهذه الوظيفة</span>
  <span>←</span>
  </button>

@@ -105,59 +105,64 @@
         }
      }">
 
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 space-y-6">
+    <div class="w-full px-4 sm:px-8 lg:px-12 2xl:px-20 space-y-6">
         {{-- Breadcrumb & Header --}}
-        <div data-animate="fade-up" class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div class="space-y-1">
-                <div class="flex items-center gap-2 text-xs text-charcoal-muted">
-                    <a href="{{ route('lookbook.index') }}" class="font-bold hover:text-primary-700">اللوك بوك</a>
-                    @if($lookbook->collection)
-                        <span>/</span>
-                        <a href="{{ route('collections.show', $lookbook->collection->slug) }}" class="font-bold hover:text-primary-700">{{ $lookbook->collection->name }}</a>
+        <div data-reveal-3d class="relative overflow-hidden rounded-3xl bg-[#262220] text-white border border-[#D9B98C]/30 p-6 sm:p-8 shadow-xl">
+            <div data-atelier-banner-3d class="hidden md:block absolute inset-0 w-full h-full opacity-75 pointer-events-none z-0"></div>
+            <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div class="space-y-1.5">
+                    <div class="flex items-center gap-2 text-xs text-accent-200/80">
+                        <a href="{{ route('lookbook.index') }}" class="font-bold hover:text-accent-300 transition-colors">اللوك بوك</a>
+                        @if($lookbook->collection)
+                            <span>/</span>
+                            <a href="{{ route('collections.show', $lookbook->collection->slug) }}" class="font-bold hover:text-accent-300 transition-colors">{{ $lookbook->collection->name }}</a>
+                        @endif
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl font-black text-white">{{ $lookbook->title }}</h1>
+                    @if($lookbook->subtitle)
+                        <p class="text-xs sm:text-sm text-accent-100/80">{{ $lookbook->subtitle }}</p>
                     @endif
                 </div>
-                <h1 class="text-2xl sm:text-3xl font-bold text-charcoal-heading">{{ $lookbook->title }}</h1>
-                @if($lookbook->subtitle)
-                    <p class="text-xs sm:text-sm text-charcoal-muted">{{ $lookbook->subtitle }}</p>
+
+                @if($pieces->isNotEmpty())
+                    <button type="button"
+                            @click="buyFullLook()"
+                            :disabled="addingAll"
+                            class="px-6 py-3 min-h-[44px] rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer disabled:opacity-60">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l12 12H4L5 9z"/>
+                        </svg>
+                        <span x-text="addingAll ? 'جاري إضافة اللوك...' : 'اشترِ اللوك كامل'">اشترِ اللوك كامل</span>
+                    </button>
                 @endif
             </div>
-
-            @if($pieces->isNotEmpty())
-                <button type="button"
-                        @click="buyFullLook()"
-                        :disabled="addingAll"
-                        class="px-6 py-3 min-h-[44px] rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs sm:text-sm font-bold shadow-sm transition-colors inline-flex items-center justify-center gap-2 shrink-0 cursor-pointer disabled:opacity-60">
-                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/>
-                    </svg>
-                    <span x-text="addingAll ? 'جاري إضافة اللوك...' : 'اشترِ اللوك كامل'">اشترِ اللوك كامل</span>
-                </button>
-            @endif
         </div>
 
         <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-start">
             {{-- Hotspot Image Stage --}}
-            <div data-animate="fade-up" class="lg:col-span-6 lg:sticky lg:top-24">
-                <div class="relative aspect-[3/4] rounded-2xl overflow-hidden bg-charcoal-heading border border-surface-border shadow-md">
-                    @if($lookbook->image_url)
-                        <img src="{{ $lookbook->image_url }}" alt="{{ $lookbook->title }}" class="w-full h-full object-cover">
-                    @else
-                        <div class="w-full h-full flex items-center justify-center text-xs text-accent-200 p-8 text-center">
-                            {{ $lookbook->title }}
-                        </div>
-                    @endif
+            <div data-animate="fade-up" class="lg:col-span-6 lg:sticky lg:top-24 scene-3d">
+                <div data-tilt-3d data-tilt-max="4" class="card-3d card-3d-glare relative aspect-[3/4] rounded-3xl bg-[#1C1816] border border-surface-border shadow-md">
+                    <div class="relative w-full h-full rounded-3xl overflow-hidden">
+                        @if($lookbook->image_url)
+                            <img src="{{ $lookbook->image_url }}" alt="{{ $lookbook->title }}" class="w-full h-full object-cover">
+                        @else
+                            <div class="w-full h-full flex items-center justify-center text-xs text-accent-200 p-8 text-center">
+                                {{ $lookbook->title }}
+                            </div>
+                        @endif
 
-                    @foreach($pieces as $idx => $piece)
-                        <button type="button"
-                                @click="focusPiece({{ $piece->id }})"
-                                style="left: {{ $piece->x_percent }}%; top: {{ $piece->y_percent }}%;"
-                                :class="activeItemId === {{ $piece->id }} ? 'bg-primary-600 scale-110 ring-4 ring-white' : 'bg-charcoal-heading/90 hover:bg-primary-600 ring-2 ring-white/80'"
-                                class="absolute -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full text-white text-xs font-bold flex items-center justify-center shadow-lg transition-all cursor-pointer tabular-nums"
-                                title="{{ $piece->product->name }}"
-                                aria-label="نقطة {{ $idx + 1 }}: {{ $piece->product->name }}">
-                            {{ $idx + 1 }}
-                        </button>
-                    @endforeach
+                        @foreach($pieces as $idx => $piece)
+                            <button type="button"
+                                    @click="focusPiece({{ $piece->id }})"
+                                    style="left: {{ $piece->x_percent }}%; top: {{ $piece->y_percent }}%;"
+                                    :class="activeItemId === {{ $piece->id }} ? 'bg-primary-600 scale-110 ring-4 ring-white' : 'bg-charcoal-heading/90 hover:bg-primary-600 ring-2 ring-white/80'"
+                                    class="absolute -translate-x-1/2 -translate-y-1/2 w-9 h-9 rounded-full text-white text-xs font-bold flex items-center justify-center shadow-lg transition-transform transition-colors cursor-pointer tabular-nums z-10"
+                                    title="{{ $piece->product->name }}"
+                                    aria-label="نقطة {{ $idx + 1 }}: {{ $piece->product->name }}">
+                                {{ $idx + 1 }}
+                            </button>
+                        @endforeach
+                    </div>
                 </div>
 
                 @if($lookbook->description)

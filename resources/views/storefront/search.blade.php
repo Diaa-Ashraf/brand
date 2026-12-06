@@ -4,8 +4,8 @@
 @section('title', 'نتائج البحث عن: ' . ($queryText ?: 'كل الأزياء') . ' | ' . settings('site_name', 'سَديم للأزياء'))
 
 @section('content')
-<div class="py-8 bg-canvas-base min-h-screen">
- <div class="container mx-auto px-4 space-y-6">
+<div class="py-8 bg-canvas-base min-h-screen" dir="rtl">
+ <div class="w-full px-4 sm:px-8 lg:px-12 2xl:px-20 space-y-6">
 
  <!-- Breadcrumb -->
  <nav class="flex items-center gap-2 text-xs text-charcoal-muted">
@@ -14,11 +14,13 @@
  <span class="text-charcoal-heading font-bold">نتائج البحث</span>
  </nav>
 
- <!-- Search Header Box -->
- <div class="bg-white rounded-3xl p-6 sm:p-8 border border-cream shadow-sm max-w-3xl mx-auto space-y-4 text-center">
- <h1 class="text-xl sm:text-2xl font-black text-charcoal-heading">
+ <!-- Dark Espresso 3D Search Header -->
+ <div data-reveal-3d class="relative overflow-hidden bg-[#262220] text-white rounded-3xl p-6 sm:p-10 border border-[#D9B98C]/30 shadow-xl space-y-4 text-center">
+ <div data-atelier-banner-3d class="hidden md:block absolute inset-0 w-full h-full opacity-75 pointer-events-none z-0"></div>
+ <div class="relative z-10 max-w-3xl mx-auto space-y-4">
+ <h1 class="text-2xl sm:text-3xl font-black text-white">
  @if($queryText)
- نتائج البحث عن: <span class="text-primary-800">"{{ $queryText }}"</span>
+ نتائج البحث عن: <span class="text-[#D9B98C]">"{{ $queryText }}"</span>
  @else
  البحث في تشكيلة {{ settings('site_name', 'سَديم للأزياء') }}
  @endif
@@ -30,7 +32,7 @@
  name="q"
  value="{{ $queryText }}"
  placeholder="ابحث عن قميص، بنطلون، فستان، ماركة..."
- class="w-full bg-canvas-base border border-surface-border focus:border-primary-600 focus:ring-2 focus:ring-primary-100 rounded-full py-3 ps-12 pe-4 text-xs sm:text-sm text-charcoal outline-none">
+ class="w-full bg-white border border-surface-border focus:border-primary-600 rounded-full py-3 ps-12 pe-4 text-xs sm:text-sm text-charcoal outline-none">
  <button type="submit" class="absolute start-3.5 top-1/2 -translate-y-1/2 text-charcoal-muted hover:text-primary-700 cursor-pointer" aria-label="بحث">
  <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -38,9 +40,10 @@
  </button>
  </form>
 
- <p class="text-xs text-charcoal-muted">
- تم العثور على <strong class="text-primary-800">{{ $products->total() }}</strong> منتج
+ <p class="text-xs text-[#EFE7DA]/80">
+ تم العثور على <strong class="text-[#D9B98C]">{{ $products->total() }}</strong> منتج
  </p>
+ </div>
  </div>
 
  <!-- Results Grid -->
