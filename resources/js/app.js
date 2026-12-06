@@ -11,7 +11,7 @@ window.gsap = gsap;
 registerFashionComponents(Alpine);
 Alpine.start();
 
-document.addEventListener('DOMContentLoaded', () => {
+function bootStorefront() {
     initAtelier3D();
     initFashionMotion();
 
@@ -42,4 +42,10 @@ document.addEventListener('DOMContentLoaded', () => {
             clearProps: 'transform,opacity',
         });
     }
-});
+}
+
+if (document.readyState !== 'loading') {
+    bootStorefront();
+} else {
+    document.addEventListener('DOMContentLoaded', bootStorefront, { once: true });
+}

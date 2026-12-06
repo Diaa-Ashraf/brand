@@ -1,11 +1,9 @@
 @php
     $siteName = settings('site_name', 'سَديم للأزياء');
     $primaryBanner = $banners->first();
-    $heroVisual = $primaryBanner?->image_url ?? asset('assets/fashion/hero-editorial.png');
     $dealProducts = $deals->map(static fn ($deal) => $deal->product)->filter()->take(4);
     $showcaseProducts = $featuredProducts->isNotEmpty() ? $featuredProducts : $latestProducts->take(4);
     $collectionsList = $collections ?? collect();
-    $heroHighlightCard = $heroCards->first();
     $heroFeatureProduct = $showcaseProducts->first() ?? $latestProducts->first();
     $secondProduct = $showcaseProducts->get(1) ?? $latestProducts->get(1) ?? $heroFeatureProduct;
     $thirdProduct = $showcaseProducts->get(2) ?? $latestProducts->get(2) ?? $heroFeatureProduct;
@@ -116,154 +114,145 @@
 
 <div class="bg-canvas-base min-h-screen overflow-x-clip w-full" dir="rtl">
 
-    {{-- 1. 3D Flagship Boutique Archway Portal + 5-Model Interactive Runway Hero --}}
+    {{-- 1. Balanced Editorial Gallery Hero with Interactive Foreground Three.js 3D Boutique Showroom --}}
     <section id="hero-boutique-portal"
              data-boutique-portal-stage
-             class="relative w-full min-h-[90vh] bg-[#262220] text-white border-b border-[#D9B98C]/20 overflow-hidden">
-        {{-- Overhead Studio Spotlights & Warm Atelier Glow --}}
-        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_18%,rgba(217,185,140,0.18),rgba(181,80,47,0.12)_35%,transparent_70%)] pointer-events-none z-0"></div>
+             class="relative w-full min-h-[88vh] bg-[#262220] text-white border-b border-[#D9B98C]/20 overflow-hidden flex items-center">
+        {{-- Warm Studio Spotlight Ambient Glow --}}
+        <div class="absolute inset-0 bg-[radial-gradient(ellipse_at_28%_45%,rgba(181,80,47,0.18),rgba(217,185,140,0.08)_38%,transparent_72%)] pointer-events-none z-0"></div>
 
-        {{-- Giant Parallax Brand Wordmark Behind Boutique Arch --}}
+        {{-- Giant Parallax Brand Wordmark Behind Showroom --}}
         <div data-hero-parallax-word
              aria-hidden="true"
              class="pointer-events-none select-none absolute inset-0 z-0 flex flex-col items-center justify-center overflow-hidden">
-            <span class="hero-giant-word font-black text-[#EFE7DA]/[0.06] whitespace-nowrap">SADEEM</span>
-            <span class="hero-giant-word font-black text-[#D9B98C]/[0.05] whitespace-nowrap -mt-4 sm:-mt-8">سَديم</span>
+            <span class="hero-giant-word font-black text-[#EFE7DA]/[0.05] whitespace-nowrap">SADEEM</span>
+            <span class="hero-giant-word font-black text-[#D9B98C]/[0.045] whitespace-nowrap -mt-4 sm:-mt-8">سَديم</span>
         </div>
 
-        {{-- Feather-Light Three.js Golden Atelier Halo & Dust Particles --}}
-        <div data-boutique-canvas
-             class="hidden md:block absolute inset-0 w-full h-full opacity-80 pointer-events-none z-[1]"></div>
+        <div class="relative z-10 w-full px-4 sm:px-8 lg:px-12 2xl:px-20 py-8 sm:py-10 lg:py-12">
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center">
 
-        <div class="relative z-10 w-full px-4 sm:px-8 lg:px-12 2xl:px-20 pt-8 sm:pt-10 pb-10 space-y-6">
-
-            {{-- Storefront Boutique Entrance Fascia & Headline --}}
-            <div class="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[#D9B98C]/20 pb-5">
-                <div class="space-y-2.5 max-w-3xl">
+                {{-- Right Column: Balanced Typography, Active Look Card & Quick Navigation --}}
+                <div class="lg:col-span-4 space-y-5 order-1">
                     <div data-hero-stagger
                          class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white/10 border border-[#D9B98C]/35 text-xs font-bold text-[#EFE7DA]">
                         <span class="w-2 h-2 rounded-full bg-primary-500 animate-pulse"></span>
-                        <span>بوابة {{ $siteName }} · FLAGSHIP ATELIER</span>
+                        <span>{{ $siteName }} · صالة العرض التفاعلية 3D</span>
                     </div>
+
                     <h1 data-hero-stagger
                         class="text-3xl sm:text-4xl xl:text-5xl font-black text-white leading-[1.15] tracking-tight">
-                        {{ $primaryBanner?->title ?: 'ادخل إلى بوابة الأتيليه واستعرض الإطلالات الكاملة بعمق 3D' }}
+                        {{ $primaryBanner?->title ?: 'ادخل صالة عرض سَديم وتفحّص كل إطلالة في فضاء 3D' }}
                     </h1>
-                </div>
 
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <a href="#dressing-room"
-                       class="px-4 py-2.5 min-h-[44px] rounded-xl border border-[#D9B98C]/35 bg-white/5 hover:bg-white/15 text-[#EFE7DA] text-xs font-bold inline-flex items-center justify-center transition-colors">
-                        غرفة القياس بالتمرير
-                    </a>
-                    <a href="#sadeem-wardrobe"
-                       class="px-4 py-2.5 min-h-[44px] rounded-xl border border-white/15 bg-black/25 hover:bg-white/10 text-white text-xs font-bold inline-flex items-center justify-center transition-colors">
-                        خزانة سَديم
-                    </a>
-                    <a href="#sadeem-curtain"
-                       class="px-4 py-2.5 min-h-[44px] rounded-xl border border-white/15 bg-black/25 hover:bg-white/10 text-white text-xs font-bold inline-flex items-center justify-center transition-colors">
-                        ستارة الموسم
-                    </a>
-                </div>
-            </div>
+                    <p data-hero-stagger
+                       class="text-xs sm:text-sm text-[#EFE7DA]/80 leading-relaxed">
+                        لفّ صالة العرض بالماوس أو اضغط مباشرة على أي موديل أمامك لتستعرض تفاصيل القطع وتنتقل فوراً للشراء.
+                    </p>
 
-            {{-- Architectural 3D Illuminated Boutique Archway with 5 Real Runway Models --}}
-            <div data-boutique-arch
-                 class="boutique-arch-frame relative border-2 border-[#D9B98C]/40 px-4 sm:px-8 pt-6 sm:pt-10 pb-8 overflow-hidden">
+                    {{-- Live Synced Active Outfit Spotlight Card --}}
+                    <div class="rounded-2xl bg-black/35 border border-[#D9B98C]/30 p-5 space-y-3 shadow-xl">
+                        <div class="flex items-center justify-between gap-2">
+                            <span data-portal-outfit-tag class="text-[11px] font-bold text-[#D9B98C]">{{ $initialModel['tag'] }}</span>
+                            <span data-portal-outfit-price class="text-sm font-black text-[#D9B98C] tabular-nums">{{ $initialModel['price'] }}</span>
+                        </div>
+                        <h2 data-portal-outfit-title class="text-base sm:text-lg font-black text-white">{{ $initialModel['title'] }}</h2>
+                        <p data-portal-outfit-pieces class="text-xs text-[#EFE7DA]/80 leading-relaxed">{{ $initialModel['pieces'] }}</p>
 
-                {{-- Overhead Storefront Plaque & Carousel Nav Controls --}}
-                <div class="relative z-30 flex items-center justify-between gap-4 mb-4 sm:mb-6">
-                    <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#262220]/90 border border-[#D9B98C]/40 text-[11px] font-black text-[#D9B98C] tabular-nums">
-                        <span data-portal-counter>01 / 05</span>
-                        <span>·</span>
-                        <span>عرض حي داخل البوتيك</span>
-                    </div>
-
-                    <div class="flex items-center gap-2">
-                        <button type="button"
-                                data-runway-prev
-                                aria-label="الإطلالة السابقة"
-                                class="w-11 h-11 rounded-full bg-[#262220]/90 hover:bg-primary-600 border border-[#D9B98C]/40 text-white flex items-center justify-center transition-colors cursor-pointer">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"/>
+                        <a href="{{ $initialModel['url'] }}"
+                           data-portal-outfit-link
+                           class="w-full py-3 px-6 min-h-[46px] rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs sm:text-sm font-black inline-flex items-center justify-center gap-2 transition-colors shadow-lg">
+                            <span>تسوق الإطلالة الآن</span>
+                            <svg class="w-4 h-4 rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
                             </svg>
-                        </button>
-                        <button type="button"
-                                data-runway-next
-                                aria-label="الإطلالة التالية"
-                                class="w-11 h-11 rounded-full bg-[#262220]/90 hover:bg-primary-600 border border-[#D9B98C]/40 text-white flex items-center justify-center transition-colors cursor-pointer">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7"/>
-                            </svg>
-                        </button>
-                    </div>
-                </div>
-
-                {{-- 5-Person 3D Curved Runway Carousel --}}
-                <div data-runway-stage
-                     class="runway-3d-stage relative w-full h-[350px] sm:h-[420px] lg:h-[465px] mx-auto select-none">
-                    @foreach($boutiqueModels as $idx => $model)
-                        <a href="{{ $model['url'] }}"
-                           data-runway-card="{{ $idx }}"
-                           data-tag="{{ $model['tag'] }}"
-                           data-title="{{ $model['title'] }}"
-                           data-pieces="{{ $model['pieces'] }}"
-                           data-price="{{ $model['price'] }}"
-                           data-color-hex="{{ $model['colorHex'] }}"
-                           data-color-name="{{ $model['colorName'] }}"
-                           data-pos="{{ $idx === 0 ? 'center' : 'near' }}"
-                           class="runway-model-card group block w-[230px] sm:w-[275px] lg:w-[305px] aspect-[3/4] rounded-3xl overflow-hidden border-2 border-[#D9B98C]/45 bg-[#1B1816] shadow-2xl">
-                            <img src="{{ $model['image'] }}"
-                                 alt="{{ $model['title'] }}"
-                                 loading="{{ $idx <= 2 ? 'eager' : 'lazy' }}"
-                                 class="w-full h-full object-cover object-top group-hover:scale-105 transition-transform duration-500">
-                            <div class="absolute inset-0 bg-gradient-to-t from-[#1B1816]/95 via-[#1B1816]/25 to-transparent"></div>
-
-                            {{-- Model Outfit Badge & Price Inside Frame --}}
-                            <div class="absolute inset-x-0 bottom-0 p-4 sm:p-5 text-white space-y-1">
-                                <div class="flex items-center justify-between gap-2 text-[10px] font-bold text-[#D9B98C]">
-                                    <span>{{ $model['num'] }} · {{ $model['colorName'] }}</span>
-                                    <span class="px-2 py-0.5 rounded-full bg-primary-600/90 text-white tabular-nums">{{ $model['price'] }}</span>
-                                </div>
-                                <h2 class="text-sm sm:text-base font-black text-white line-clamp-1">{{ $model['title'] }}</h2>
-                            </div>
                         </a>
-                    @endforeach
-                </div>
-
-                {{-- 5 Clickable Person Avatar Switcher + Active Outfit Specification Strip --}}
-                <div class="relative z-30 mt-6 pt-5 border-t border-[#D9B98C]/20 grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-                    {{-- 5 Model Avatar Pills --}}
-                    <div class="lg:col-span-7 flex flex-wrap items-center gap-2.5">
-                        @foreach($boutiqueModels as $idx => $model)
-                            <button type="button"
-                                    data-runway-avatar="{{ $idx }}"
-                                    data-active="{{ $idx === 0 ? '1' : '0' }}"
-                                    aria-pressed="{{ $idx === 0 ? 'true' : 'false' }}"
-                                    class="runway-avatar-btn px-3 py-2 min-h-[48px] rounded-2xl border border-white/15 bg-white/5 hover:border-[#D9B98C] flex items-center gap-2.5 cursor-pointer">
-                                <img src="{{ $model['image'] }}"
-                                     alt="{{ $model['short'] }}"
-                                     class="w-8 h-8 rounded-full object-cover object-top border border-[#D9B98C]/50 shrink-0">
-                                <span class="text-xs font-bold text-white whitespace-nowrap">{{ $model['short'] }}</span>
-                            </button>
-                        @endforeach
                     </div>
 
-                    {{-- Synced Active Outfit Details & Direct CTA --}}
-                    <div class="lg:col-span-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-2xl bg-black/30 border border-[#D9B98C]/25 p-4">
-                        <div class="min-w-0 space-y-1">
-                            <span data-portal-outfit-tag class="text-[10px] font-bold text-[#D9B98C] block">{{ $initialModel['tag'] }}</span>
-                            <div data-portal-outfit-title class="text-sm sm:text-base font-black text-white truncate">{{ $initialModel['title'] }}</div>
-                            <p data-portal-outfit-pieces class="text-[11px] text-[#EFE7DA]/80 line-clamp-1">{{ $initialModel['pieces'] }}</p>
+                    {{-- Compact Experience Jump Links --}}
+                    <div class="flex flex-wrap items-center gap-2 pt-1">
+                        <a href="#dressing-room"
+                           class="px-3.5 py-2 min-h-[40px] rounded-xl border border-[#D9B98C]/30 bg-white/5 hover:bg-white/15 text-[#EFE7DA] text-[11px] font-bold inline-flex items-center transition-colors">
+                            غرفة القياس
+                        </a>
+                        <a href="#sadeem-wardrobe"
+                           class="px-3.5 py-2 min-h-[40px] rounded-xl border border-white/15 bg-black/25 hover:bg-white/10 text-white text-[11px] font-bold inline-flex items-center transition-colors">
+                            خزانة سَديم
+                        </a>
+                        <a href="#sadeem-curtain"
+                           class="px-3.5 py-2 min-h-[40px] rounded-xl border border-white/15 bg-black/25 hover:bg-white/10 text-white text-[11px] font-bold inline-flex items-center transition-colors">
+                            ستارة الموسم
+                        </a>
+                    </div>
+                </div>
+
+                {{-- Left Column: Foreground Unobstructed Three.js 3D Interactive Showroom --}}
+                <div class="lg:col-span-8 space-y-4 order-2">
+                    <div class="relative w-full h-[400px] sm:h-[500px] lg:h-[570px] rounded-3xl border border-[#D9B98C]/35 bg-[#1C1816] shadow-2xl overflow-hidden">
+                        {{-- Minimal Top Corner HUD --}}
+                        <div class="absolute top-4 start-4 z-20 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#262220]/90 border border-[#D9B98C]/40 text-[11px] font-black text-[#D9B98C] tabular-nums pointer-events-none">
+                            <span data-portal-counter>01 / 05</span>
+                            <span>·</span>
+                            <span>عرض 3D حي</span>
                         </div>
 
-                        <div class="flex items-center gap-3 shrink-0">
-                            <span data-portal-outfit-price class="text-sm font-black text-[#D9B98C] tabular-nums">{{ $initialModel['price'] }}</span>
-                            <a href="{{ $initialModel['url'] }}"
-                               data-portal-outfit-link
-                               class="px-5 py-2.5 min-h-[44px] rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-black inline-flex items-center justify-center transition-colors shadow-md">
-                                تسوق الإطلالة
-                            </a>
+                        <div class="hidden sm:block absolute top-4 end-4 z-20 px-3.5 py-1.5 rounded-full bg-[#262220]/85 border border-white/15 text-[11px] font-bold text-[#EFE7DA]/85 pointer-events-none">
+                            اسحب يمين أو شمال لتدوير الصالة 360° أو اضغط على أي موديل
+                        </div>
+
+                        {{-- Static Fallback Image (Hidden automatically once WebGL renders cleanly) --}}
+                        <div data-showroom-fallback class="absolute inset-0 z-10 flex items-center justify-center bg-[#1C1816]">
+                            <img src="{{ $initialModel['image'] }}"
+                                 alt="{{ $initialModel['title'] }}"
+                                 class="w-full h-full object-cover object-top opacity-90">
+                        </div>
+
+                        {{-- Interactive Foreground Three.js Showroom Canvas --}}
+                        <div data-boutique-canvas class="showroom-3d-viewport relative z-10 w-full h-full"></div>
+                    </div>
+
+                    {{-- Clean Unified Showroom Control Dock (Arrows + 5 Model Avatar Pills) --}}
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-2xl bg-black/30 border border-[#D9B98C]/25">
+                        <div class="flex flex-wrap items-center gap-2">
+                            @foreach($boutiqueModels as $idx => $model)
+                                <button type="button"
+                                        data-runway-avatar="{{ $idx }}"
+                                        data-tag="{{ $model['tag'] }}"
+                                        data-title="{{ $model['title'] }}"
+                                        data-pieces="{{ $model['pieces'] }}"
+                                        data-price="{{ $model['price'] }}"
+                                        data-color-hex="{{ $model['colorHex'] }}"
+                                        data-color-name="{{ $model['colorName'] }}"
+                                        data-image="{{ $model['image'] }}"
+                                        data-url="{{ $model['url'] }}"
+                                        data-active="{{ $idx === 0 ? '1' : '0' }}"
+                                        aria-pressed="{{ $idx === 0 ? 'true' : 'false' }}"
+                                        class="runway-avatar-btn px-3 py-2 min-h-[48px] rounded-xl border border-white/15 bg-white/5 hover:border-[#D9B98C] flex items-center gap-2 cursor-pointer">
+                                    <img src="{{ $model['image'] }}"
+                                         alt="{{ $model['short'] }}"
+                                         class="w-8 h-8 rounded-full object-cover object-top border border-[#D9B98C]/50 shrink-0">
+                                    <span class="text-xs font-bold text-white whitespace-nowrap">{{ $model['short'] }}</span>
+                                </button>
+                            @endforeach
+                        </div>
+
+                        <div class="flex items-center gap-2 self-end sm:self-auto shrink-0">
+                            <button type="button"
+                                    data-runway-prev
+                                    aria-label="الإطلالة السابقة"
+                                    class="w-11 h-11 rounded-xl bg-[#262220] hover:bg-primary-600 border border-[#D9B98C]/40 text-white flex items-center justify-center transition-colors cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M9 5l7 7-7 7"/>
+                                </svg>
+                            </button>
+                            <button type="button"
+                                    data-runway-next
+                                    aria-label="الإطلالة التالية"
+                                    class="w-11 h-11 rounded-xl bg-[#262220] hover:bg-primary-600 border border-[#D9B98C]/40 text-white flex items-center justify-center transition-colors cursor-pointer">
+                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M15 19l-7-7 7-7"/>
+                                </svg>
+                            </button>
                         </div>
                     </div>
                 </div>

@@ -8,6 +8,20 @@ function prefersReducedMotion() {
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 }
 
+function shortestAngleDiff(target, current) {
+    let diff = (target - current) % (Math.PI * 2);
+    if (diff > Math.PI) diff -= Math.PI * 2;
+    if (diff < -Math.PI) diff += Math.PI * 2;
+    return diff;
+}
+
+function safeUrl(url) {
+    if (typeof url === 'string' && /^(\/(?!\/)|https?:\/\/|#)/i.test(url)) {
+        return url;
+    }
+    return '#';
+}
+
 export function initBoutiquePortal3D() {
     const stage = document.querySelector('[data-boutique-portal-stage]');
     if (!stage || stage.dataset.portalBound === '1') {
@@ -16,178 +30,12 @@ export function initBoutiquePortal3D() {
     stage.dataset.portalBound = '1';
 
     const reduced = prefersReducedMotion();
-    const isCoarse = window.matchMedia('(pointer: coarse)').matches;
-
-    // 1. Feather-Light Three.js Boutique Halo & Floating Golden Dust
     const canvasHost = stage.querySelector('[data-boutique-canvas]');
-    if (canvasHost && !reduced && canvasHost.dataset.canvasBound !== '1' && getComputedStyle(canvasHost).display !== 'none') {
-        let renderer;
-        let frameId = null;
-
-        try {
-            renderer = new THREE.WebGLRenderer({
-                alpha: true,
-                antialias: true,
-                powerPreference: 'high-performance',
-            });
-        } catch {
-            renderer = null;
-        }
-
-        if (renderer) {
-            canvasHost.dataset.canvasBound = '1';
-            const scene = new THREE.Scene();
-            const w0 = Math.max(canvasHost.clientWidth, 320);
-            const h0 = Math.max(canvasHost.clientHeight, 320);
-            const camera = new THREE.PerspectiveCamera(42, w0 / h0, 0.1, 80);
-            camera.position.set(0, 0.2, 6.6);
-
-            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
-            renderer.setSize(w0, h0);
-            renderer.domElement.className = 'w-full h-full block pointer-events-none';
-            renderer.domElement.setAttribute('aria-hidden', 'true');
-            canvasHost.innerHTML = '';
-            canvasHost.appendChild(renderer.domElement);
-
-            scene.add(new THREE.AmbientLight(0xf6f0e6, 1.25));
-            const warmSpot = new THREE.DirectionalLight(0xd9b98c, 1.8);
-            warmSpot.position.set(2, 5, 4);
-            scene.add(warmSpot);
-
-            const haloGroup = new THREE.Group();
-            scene.add(haloGroup);
-
-            const outerArchGeo = new THREE.TorusGeometry(2.9, 0.016, 12, 84);
-            const outerArchMat = new THREE.MeshStandardMaterial({
-                color: 0xd9b98c,
-                roughness: 0.3,
-                metalness: 0.5,
-                transparent: true,
-                opacity: 0.55,
-            });
-            const outerArch = new THREE.Mesh(outerArchGeo, outerArchMat);
-            outerArch.rotation.x = Math.PI * 0.14;
-            haloGroup.add(outerArch);
-
-            const innerArchGeo = new THREE.TorusGeometry(2.35, 0.012, 10, 72);
-            const innerArchMat = new THREE.MeshStandardMaterial({
-                color: 0xb5502f,
-                roughness: 0.35,
-                metalness: 0.35,
-                transparent: true,
-                opacity: 0.45,
-            });
-            const innerArch = new THREE.Mesh(innerArchGeo, innerArchMat);
-            innerArch.rotation.y = Math.PI * 0.16;
-            haloGroup.add(innerArch);
-
-            const dustCount = 40;
-            const dustPositions = new Float32Array(dustCount * 3);
-            for (let i = 0; i < dustCount; i += 1) {
-                const angle = (i / dustCount) * Math.PI * 2;
-                const radius = 2.0 + (i % 5) * 0.55;
-                dustPositions[i * 3] = Math.cos(angle) * radius;
-                dustPositions[i * 3 + 1] = ((i % 9) - 4) * 0.52;
-                dustPositions[i * 3 + 2] = ((i % 4) - 1.5) * 0.7;
-            }
-            const dustGeo = new THREE.BufferGeometry();
-            dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
-            const dustMat = new THREE.PointsMaterial({
-                color: 0xd9b98c,
-                size: 0.055,
-                transparent: true,
-                opacity: 0.68,
-            });
-            const dustPoints = new THREE.Points(dustGeo, dustMat);
-            haloGroup.add(dustPoints);
-
-            let pointerX = 0;
-            let pointerY = 0;
-            let smoothX = 0;
-            let smoothY = 0;
-            let visible = true;
-            const t0 = performance.now();
-
-            const onPointer = (e) => {
-                if (!visible || isCoarse) {
-                    return;
-                }
-                pointerX = (e.clientX / window.innerWidth - 0.5) * 2;
-                pointerY = (e.clientY / window.innerHeight - 0.5) * 2;
-            };
-            window.addEventListener('pointermove', onPointer, { passive: true });
-
-            const onResize = () => {
-                if (getComputedStyle(canvasHost).display === 'none') {
-                    return;
-                }
-                const w = Math.max(canvasHost.clientWidth, 320);
-                const h = Math.max(canvasHost.clientHeight, 320);
-                camera.aspect = w / h;
-                camera.updateProjectionMatrix();
-                renderer.setSize(w, h);
-            };
-            window.addEventListener('resize', onResize, { passive: true });
-
-            const observer = new IntersectionObserver(
-                (entries) => {
-                    visible = Boolean(entries[0]?.isIntersecting);
-                    if (visible && frameId === null) {
-                        animateAtmosphere();
-                    }
-                },
-                { threshold: 0.05 }
-            );
-            observer.observe(stage);
-
-            const disposeAtmosphere = () => {
-                if (frameId !== null) {
-                    cancelAnimationFrame(frameId);
-                    frameId = null;
-                }
-                observer.disconnect();
-                window.removeEventListener('pointermove', onPointer);
-                window.removeEventListener('resize', onResize);
-                outerArchGeo.dispose();
-                outerArchMat.dispose();
-                innerArchGeo.dispose();
-                innerArchMat.dispose();
-                dustGeo.dispose();
-                dustMat.dispose();
-                renderer.dispose();
-            };
-            window.addEventListener('pagehide', disposeAtmosphere, { once: true });
-
-            function animateAtmosphere() {
-                if (!visible) {
-                    frameId = null;
-                    return;
-                }
-                const t = (performance.now() - t0) * 0.001;
-                smoothX += (pointerX - smoothX) * 0.05;
-                smoothY += (pointerY - smoothY) * 0.05;
-
-                haloGroup.rotation.y = smoothX * 0.16 + Math.sin(t * 0.3) * 0.08;
-                haloGroup.rotation.x = -smoothY * 0.1 + 0.04;
-                outerArch.rotation.z = t * 0.08;
-                innerArch.rotation.z = -t * 0.1;
-                dustPoints.rotation.y = t * 0.05;
-
-                renderer.render(scene, camera);
-                frameId = requestAnimationFrame(animateAtmosphere);
-            }
-
-            animateAtmosphere();
-        }
-    }
-
-    // 2. 5-Model Interactive 3D Curved Runway Carousel + Portal Zoom
-    const cards = Array.from(stage.querySelectorAll('[data-runway-card]'));
+    const fallbackEl = stage.querySelector('[data-showroom-fallback]');
+    const fallbackImg = fallbackEl?.querySelector('img') ?? null;
     const avatars = Array.from(stage.querySelectorAll('[data-runway-avatar]'));
     const prevBtn = stage.querySelector('[data-runway-prev]');
     const nextBtn = stage.querySelector('[data-runway-next]');
-    const archFrame = stage.querySelector('[data-boutique-arch]');
-    const runwayStage = stage.querySelector('[data-runway-stage]');
     const parallaxWord = stage.querySelector('[data-hero-parallax-word]');
 
     const tagEl = stage.querySelector('[data-portal-outfit-tag]');
@@ -203,77 +51,29 @@ export function initBoutiquePortal3D() {
     const stickyPrice = document.querySelector('[data-sticky-price]');
     const stickyBuyLink = document.querySelector('[data-sticky-buy-link]');
 
-    if (!cards.length) {
+    const models = avatars.map((btn) => ({
+        title: btn.dataset.title || '',
+        tag: btn.dataset.tag || '',
+        pieces: btn.dataset.pieces || '',
+        price: btn.dataset.price || '',
+        colorHex: btn.dataset.colorHex || '#5E6B3A',
+        colorName: btn.dataset.colorName || '',
+        image: btn.dataset.image || '',
+        url: btn.dataset.url || '#',
+    }));
+
+    if (!models.length) {
         return;
     }
 
-    const total = cards.length;
-    const half = Math.floor(total / 2);
+    const total = models.length;
+    const stepAngle = (Math.PI * 2) / total;
     let activeIdx = 0;
-    let userPicked = false;
 
-    const layoutCards = (centerIndex) => {
-        const idx = ((centerIndex % total) + total) % total;
+    const syncActiveUI = (rawIdx) => {
+        const idx = ((rawIdx % total) + total) % total;
         activeIdx = idx;
-
-        cards.forEach((card, i) => {
-            let rel = i - idx;
-            if (rel > half) rel -= total;
-            if (rel < -half) rel += total;
-
-            let shiftPct = 0;
-            let yPx = 0;
-            let zPx = 90;
-            let rotY = 0;
-            let scale = 1;
-            let opacity = 1;
-            let zIndex = 30;
-            let posAttr = 'center';
-
-            if (rel === -1) {
-                shiftPct = -62;
-                yPx = 10;
-                zPx = -70;
-                rotY = 26;
-                scale = 0.84;
-                opacity = 0.84;
-                zIndex = 20;
-                posAttr = 'near';
-            } else if (rel === 1) {
-                shiftPct = 62;
-                yPx = 10;
-                zPx = -70;
-                rotY = -26;
-                scale = 0.84;
-                opacity = 0.84;
-                zIndex = 20;
-                posAttr = 'near';
-            } else if (rel <= -2) {
-                shiftPct = -114;
-                yPx = 22;
-                zPx = -180;
-                rotY = 46;
-                scale = 0.68;
-                opacity = 0.45;
-                zIndex = 10;
-                posAttr = 'far';
-            } else if (rel >= 2) {
-                shiftPct = 114;
-                yPx = 22;
-                zPx = -180;
-                rotY = -46;
-                scale = 0.68;
-                opacity = 0.45;
-                zIndex = 10;
-                posAttr = 'far';
-            }
-
-            card.dataset.pos = posAttr;
-            card.style.transform = `translate3d(calc(-50% + ${shiftPct}%), ${yPx}px, ${zPx}px) rotateY(${rotY}deg) scale(${scale})`;
-            card.style.opacity = String(opacity);
-            card.style.zIndex = String(zIndex);
-            card.setAttribute('aria-current', rel === 0 ? 'true' : 'false');
-        });
+        const activeModel = models[idx];
 
         avatars.forEach((avatar, i) => {
             const active = i === idx;
@@ -281,81 +81,429 @@ export function initBoutiquePortal3D() {
             avatar.setAttribute('aria-pressed', active ? 'true' : 'false');
         });
 
-        const activeCard = cards[idx];
-        const title = activeCard.dataset.title || '';
-        const tag = activeCard.dataset.tag || '';
-        const pieces = activeCard.dataset.pieces || '';
-        const price = activeCard.dataset.price || '';
-        const colorHex = activeCard.dataset.colorHex || '#B5502F';
-        const colorName = activeCard.dataset.colorName || '';
-        const url = activeCard.getAttribute('href') || '#';
-
-        if (tagEl) tagEl.textContent = tag;
-        if (titleEl) titleEl.textContent = title;
-        if (piecesEl) piecesEl.textContent = pieces;
-        if (priceEl) priceEl.textContent = price;
-        if (linkEl) linkEl.setAttribute('href', url);
+        if (tagEl) tagEl.textContent = activeModel.tag;
+        if (titleEl) titleEl.textContent = activeModel.title;
+        if (piecesEl) piecesEl.textContent = activeModel.pieces;
+        if (priceEl) priceEl.textContent = activeModel.price;
+        const resolvedUrl = safeUrl(activeModel.url);
+        if (linkEl) linkEl.setAttribute('href', resolvedUrl);
         if (counterEl) {
             counterEl.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
         }
 
-        if (stickyDot) stickyDot.style.backgroundColor = colorHex;
-        if (stickyTitle) stickyTitle.textContent = title;
-        if (stickyColorName) stickyColorName.textContent = colorName;
-        if (stickyPrice) stickyPrice.textContent = price;
-        if (stickyBuyLink) stickyBuyLink.setAttribute('href', url);
+        if (stickyDot) stickyDot.style.backgroundColor = activeModel.colorHex;
+        if (stickyTitle) stickyTitle.textContent = activeModel.title;
+        if (stickyColorName) stickyColorName.textContent = activeModel.colorName;
+        if (stickyPrice) stickyPrice.textContent = activeModel.price;
+        if (stickyBuyLink) stickyBuyLink.setAttribute('href', resolvedUrl);
+
+        if (fallbackImg && fallbackEl && !fallbackEl.classList.contains('hidden')) {
+            if (activeModel.image) fallbackImg.src = activeModel.image;
+            fallbackImg.alt = activeModel.title;
+        }
     };
 
-    layoutCards(0);
+    syncActiveUI(0);
 
-    cards.forEach((card, i) => {
-        card.addEventListener('click', (e) => {
-            if (i !== activeIdx) {
-                e.preventDefault();
-                userPicked = true;
-                layoutCards(i);
-            }
+    // Fallback UI-only handler if WebGL is absent or fails
+    const bindSimpleUiFallback = () => {
+        if (canvasHost) {
+            canvasHost.classList.add('hidden');
+            canvasHost.classList.remove('showroom-3d-viewport');
+        }
+        avatars.forEach((btn, i) => {
+            btn.addEventListener('click', () => syncActiveUI(i));
         });
+        prevBtn?.addEventListener('click', () => syncActiveUI(activeIdx - 1));
+        nextBtn?.addEventListener('click', () => syncActiveUI(activeIdx + 1));
+    };
+
+    if (!canvasHost || canvasHost.dataset.canvasBound === '1') {
+        bindSimpleUiFallback();
+        return;
+    }
+
+    let renderer;
+    let frameId = null;
+
+    try {
+        renderer = new THREE.WebGLRenderer({
+            alpha: true,
+            antialias: true,
+            powerPreference: 'high-performance',
+        });
+    } catch {
+        bindSimpleUiFallback();
+        return;
+    }
+
+    canvasHost.dataset.canvasBound = '1';
+    if (fallbackEl) {
+        fallbackEl.classList.add('hidden');
+    }
+
+    const scene = new THREE.Scene();
+    const w0 = Math.max(canvasHost.clientWidth, 1);
+    const h0 = Math.max(canvasHost.clientHeight, 1);
+    const camera = new THREE.PerspectiveCamera(40, w0 / h0, 0.1, 60);
+    let baseCamZ = w0 < 640 ? 7.15 : 6.25;
+    camera.position.set(0, 0.45, baseCamZ);
+    camera.lookAt(0, 0.05, 0);
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setSize(w0, h0);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.domElement.className = 'w-full h-full block';
+    renderer.domElement.setAttribute('aria-label', 'صالة عرض سَديم ثلاثية الأبعاد — اسحب للتدوير');
+    canvasHost.innerHTML = '';
+    canvasHost.appendChild(renderer.domElement);
+
+    // Warm Luxury Gallery Lighting
+    scene.add(new THREE.AmbientLight(0xf6f0e6, 1.3));
+
+    const keyLight = new THREE.DirectionalLight(0xfff4e4, 1.9);
+    keyLight.position.set(2.5, 5.5, 6.0);
+    scene.add(keyLight);
+
+    const overheadSpot = new THREE.PointLight(0xd9b98c, 2.8, 16);
+    overheadSpot.position.set(0, 3.2, 2.2);
+    scene.add(overheadSpot);
+
+    const terracottaRim = new THREE.PointLight(0xb5502f, 2.3, 16);
+    terracottaRim.position.set(-4.2, 1.0, 2.5);
+    scene.add(terracottaRim);
+
+    const oliveRim = new THREE.PointLight(0x5e6b3a, 1.4, 16);
+    oliveRim.position.set(4.2, 0.5, -2.0);
+    scene.add(oliveRim);
+
+    // Architectural Boutique Showroom Group
+    const showroomGroup = new THREE.Group();
+    scene.add(showroomGroup);
+
+    const sharedGeos = [];
+    const sharedMats = [];
+    const loadedTextures = [];
+
+    const trackGeo = (g) => {
+        sharedGeos.push(g);
+        return g;
+    };
+    const trackMat = (m) => {
+        sharedMats.push(m);
+        return m;
+    };
+
+    // Marble Espresso Catwalk Floor + Glowing Brass & Terracotta Rings
+    const pedestalGeo = trackGeo(new THREE.CylinderGeometry(3.45, 3.65, 0.26, 64));
+    const pedestalMat = trackMat(new THREE.MeshStandardMaterial({
+        color: 0x1f1b19,
+        roughness: 0.24,
+        metalness: 0.22,
+    }));
+    const pedestal = new THREE.Mesh(pedestalGeo, pedestalMat);
+    pedestal.position.set(0, -1.55, 0);
+    showroomGroup.add(pedestal);
+
+    const centerDiscGeo = trackGeo(new THREE.CylinderGeometry(2.25, 2.25, 0.04, 48));
+    const centerDiscMat = trackMat(new THREE.MeshStandardMaterial({
+        color: 0x2a2421,
+        roughness: 0.16,
+        metalness: 0.35,
+    }));
+    const centerDisc = new THREE.Mesh(centerDiscGeo, centerDiscMat);
+    centerDisc.position.set(0, -1.42, 0);
+    showroomGroup.add(centerDisc);
+
+    const brassMat = trackMat(new THREE.MeshStandardMaterial({
+        color: 0xd9b98c,
+        roughness: 0.24,
+        metalness: 0.72,
+    }));
+
+    const outerFloorRingGeo = trackGeo(new THREE.TorusGeometry(3.48, 0.045, 16, 96));
+    const outerFloorRing = new THREE.Mesh(outerFloorRingGeo, brassMat);
+    outerFloorRing.rotation.x = Math.PI * 0.5;
+    outerFloorRing.position.y = -1.41;
+    showroomGroup.add(outerFloorRing);
+
+    const innerFloorRingGeo = trackGeo(new THREE.TorusGeometry(2.3, 0.025, 12, 80));
+    const terracottaMat = trackMat(new THREE.MeshStandardMaterial({
+        color: 0xb5502f,
+        roughness: 0.32,
+        metalness: 0.4,
+        emissive: 0x3f1509,
+        emissiveIntensity: 0.35,
+    }));
+    const innerFloorRing = new THREE.Mesh(innerFloorRingGeo, terracottaMat);
+    innerFloorRing.rotation.x = Math.PI * 0.5;
+    innerFloorRing.position.y = -1.41;
+    showroomGroup.add(innerFloorRing);
+
+    // Overhead Gallery Halo Ring + 4 Fluted Rear Perimeter Pillars
+    const topRingGeo = trackGeo(new THREE.TorusGeometry(3.4, 0.042, 16, 96));
+    const topRing = new THREE.Mesh(topRingGeo, brassMat);
+    topRing.rotation.x = Math.PI * 0.5;
+    topRing.position.y = 2.02;
+    showroomGroup.add(topRing);
+
+    const pillarGeo = trackGeo(new THREE.CylinderGeometry(0.085, 0.1, 3.44, 16));
+    const pillarMat = trackMat(new THREE.MeshStandardMaterial({
+        color: 0x362f2c,
+        roughness: 0.45,
+        metalness: 0.2,
+    }));
+    const collarGeo = trackGeo(new THREE.CylinderGeometry(0.12, 0.12, 0.08, 16));
+
+    [Math.PI * 0.66, Math.PI * 0.86, -Math.PI * 0.86, -Math.PI * 0.66].forEach((theta) => {
+        const px = Math.sin(theta) * 3.38;
+        const pz = Math.cos(theta) * 3.38;
+        const col = new THREE.Mesh(pillarGeo, pillarMat);
+        col.position.set(px, 0.3, pz);
+        showroomGroup.add(col);
+
+        const topCollar = new THREE.Mesh(collarGeo, brassMat);
+        topCollar.position.set(px, 1.98, pz);
+        showroomGroup.add(topCollar);
+
+        const baseCollar = new THREE.Mesh(collarGeo, brassMat);
+        baseCollar.position.set(px, -1.39, pz);
+        showroomGroup.add(baseCollar);
     });
 
-    avatars.forEach((avatar, i) => {
-        avatar.addEventListener('click', () => {
-            userPicked = true;
-            layoutCards(i);
-        });
+    // Warm Floating Atelier Dust Particles
+    const dustCount = 55;
+    const dustPositions = new Float32Array(dustCount * 3);
+    for (let i = 0; i < dustCount; i += 1) {
+        const a = (i / dustCount) * Math.PI * 2;
+        const r = 2.5 + (i % 5) * 0.38;
+        dustPositions[i * 3] = Math.sin(a) * r;
+        dustPositions[i * 3 + 1] = ((i % 9) - 4) * 0.45;
+        dustPositions[i * 3 + 2] = Math.cos(a) * r;
+    }
+    const dustGeo = trackGeo(new THREE.BufferGeometry());
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
+    const dustMat = trackMat(new THREE.PointsMaterial({
+        color: 0xd9b98c,
+        size: 0.055,
+        transparent: true,
+        opacity: 0.65,
+    }));
+    const dustPoints = new THREE.Points(dustGeo, dustMat);
+    showroomGroup.add(dustPoints);
+
+    // Rotating 5-Model 3D Display Monolith Carousel
+    const carouselGroup = new THREE.Group();
+    carouselGroup.position.set(0, 0.06, 0);
+    showroomGroup.add(carouselGroup);
+
+    const bezelGeo = trackGeo(new THREE.BoxGeometry(1.78, 2.34, 0.11));
+    const backingGeo = trackGeo(new THREE.BoxGeometry(1.66, 2.22, 0.12));
+    const photoGeo = trackGeo(new THREE.PlaneGeometry(1.66, 2.22));
+    const plinthGeo = trackGeo(new THREE.BoxGeometry(1.42, 0.08, 0.3));
+    const espressoMat = trackMat(new THREE.MeshStandardMaterial({
+        color: 0x262220,
+        roughness: 0.55,
+        metalness: 0.15,
+    }));
+
+    const texLoader = new THREE.TextureLoader();
+    const clickableMeshes = [];
+    const plinthMats = [];
+    const radius = 2.45;
+
+    let isDisposed = false;
+    let isPageHidden = false;
+
+    const renderOnce = () => {
+        if (isDisposed) return;
+        renderer.render(scene, camera);
+    };
+
+    models.forEach((model, i) => {
+        const angle = i * stepAngle;
+        const monolith = new THREE.Group();
+        monolith.position.set(Math.sin(angle) * radius, 0, Math.cos(angle) * radius);
+        monolith.rotation.y = angle;
+
+        const bezel = new THREE.Mesh(bezelGeo, brassMat);
+        bezel.userData.modelIndex = i;
+        monolith.add(bezel);
+        clickableMeshes.push(bezel);
+
+        const backing = new THREE.Mesh(backingGeo, espressoMat);
+        backing.userData.modelIndex = i;
+        monolith.add(backing);
+        clickableMeshes.push(backing);
+
+        const photoMat = trackMat(new THREE.MeshStandardMaterial({
+            color: 0xf6f0e6,
+            roughness: 0.36,
+            metalness: 0.04,
+        }));
+
+        if (model.image) {
+            texLoader.load(model.image, (tex) => {
+                if (isDisposed) {
+                    tex.dispose();
+                    return;
+                }
+                tex.colorSpace = THREE.SRGBColorSpace;
+                loadedTextures.push(tex);
+                photoMat.map = tex;
+                photoMat.color.setHex(0xffffff);
+                photoMat.needsUpdate = true;
+                if (reduced) {
+                    renderOnce();
+                }
+            });
+        }
+
+        const photoPlane = new THREE.Mesh(photoGeo, photoMat);
+        photoPlane.position.z = 0.064;
+        photoPlane.userData.modelIndex = i;
+        monolith.add(photoPlane);
+        clickableMeshes.push(photoPlane);
+
+        const plinthMat = trackMat(new THREE.MeshStandardMaterial({
+            color: 0x2e2926,
+            roughness: 0.35,
+            metalness: 0.3,
+            emissive: 0xb5502f,
+            emissiveIntensity: i === 0 ? 0.45 : 0.05,
+        }));
+        plinthMats.push(plinthMat);
+
+        const plinth = new THREE.Mesh(plinthGeo, plinthMat);
+        plinth.position.set(0, -1.25, 0.04);
+        monolith.add(plinth);
+
+        carouselGroup.add(monolith);
     });
 
-    if (prevBtn) {
-        prevBtn.addEventListener('click', () => {
-            userPicked = true;
-            layoutCards(activeIdx - 1);
+    const highlightPlinth = (idx) => {
+        plinthMats.forEach((mat, i) => {
+            mat.emissiveIntensity = i === idx ? 0.55 : 0.05;
         });
-    }
+    };
 
-    if (nextBtn) {
-        nextBtn.addEventListener('click', () => {
-            userPicked = true;
-            layoutCards(activeIdx + 1);
-        });
-    }
+    let currentRotY = 0;
+    let targetRotY = 0;
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragDistance = 0;
+    let userLocked = false;
+    let scrollCamOffset = 0;
+    let isVisible = true;
+    const t0 = performance.now();
 
-    // Subtle 3D Mouse Tilt on Runway Stage
-    if (runwayStage && !isCoarse && !reduced) {
-        runwayStage.addEventListener('pointermove', (e) => {
-            const rect = runwayStage.getBoundingClientRect();
-            if (!rect.width || !rect.height) {
-                return;
+    const raycaster = new THREE.Raycaster();
+    const ndcPointer = new THREE.Vector2();
+
+    const focusModel = (rawIdx) => {
+        const idx = ((rawIdx % total) + total) % total;
+        const desired = -idx * stepAngle;
+        targetRotY += shortestAngleDiff(desired, targetRotY);
+        syncActiveUI(idx);
+        highlightPlinth(idx);
+        if (reduced) {
+            currentRotY = targetRotY;
+            carouselGroup.rotation.y = currentRotY;
+            renderOnce();
+        }
+    };
+
+    const avatarHandlers = avatars.map((btn, i) => {
+        const handler = () => {
+            userLocked = true;
+            focusModel(i);
+        };
+        btn.addEventListener('click', handler);
+        return { btn, handler };
+    });
+
+    const onPrevClick = () => {
+        userLocked = true;
+        focusModel(activeIdx - 1);
+    };
+    const onNextClick = () => {
+        userLocked = true;
+        focusModel(activeIdx + 1);
+    };
+    prevBtn?.addEventListener('click', onPrevClick);
+    nextBtn?.addEventListener('click', onNextClick);
+
+    const onPointerDown = (e) => {
+        isDragging = true;
+        userLocked = true;
+        dragStartX = e.clientX;
+        dragDistance = 0;
+        renderer.domElement.setPointerCapture?.(e.pointerId);
+    };
+
+    const onPointerMove = (e) => {
+        if (!isDragging) {
+            return;
+        }
+        const dx = e.clientX - dragStartX;
+        dragStartX = e.clientX;
+        dragDistance += Math.abs(dx);
+        targetRotY += dx * 0.0085;
+        if (reduced) {
+            currentRotY = targetRotY;
+            carouselGroup.rotation.y = currentRotY;
+            renderOnce();
+        }
+    };
+
+    const onPointerUp = (e) => {
+        if (!isDragging) {
+            return;
+        }
+        isDragging = false;
+        renderer.domElement.releasePointerCapture?.(e.pointerId);
+
+        if (dragDistance < 7) {
+            const rect = renderer.domElement.getBoundingClientRect();
+            if (rect.width && rect.height) {
+                ndcPointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                ndcPointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+                raycaster.setFromCamera(ndcPointer, camera);
+                const hits = raycaster.intersectObjects(clickableMeshes, false);
+                const hitIdx = hits[0]?.object?.userData?.modelIndex;
+                if (typeof hitIdx === 'number') {
+                    if (hitIdx === activeIdx) {
+                        const targetUrl = safeUrl(models[activeIdx]?.url);
+                        if (targetUrl !== '#') {
+                            window.location.href = targetUrl;
+                        }
+                    } else {
+                        focusModel(hitIdx);
+                    }
+                    return;
+                }
             }
-            const relX = (e.clientX - rect.left) / rect.width - 0.5;
-            const relY = (e.clientY - rect.top) / rect.height - 0.5;
-            runwayStage.style.transform = `rotateY(${(relX * 5).toFixed(2)}deg) rotateX(${(-relY * 4).toFixed(2)}deg)`;
-        });
-        runwayStage.addEventListener('pointerleave', () => {
-            runwayStage.style.transform = '';
-        });
-    }
+        }
 
-    // Non-blocking Scroll Portal Zoom + Parallax Wordmark + Runway Advance
+        const nearest = ((Math.round(-targetRotY / stepAngle) % total) + total) % total;
+        focusModel(nearest);
+    };
+
+    const onPointerCancel = () => {
+        if (!isDragging) return;
+        isDragging = false;
+        const nearest = ((Math.round(-targetRotY / stepAngle) % total) + total) % total;
+        focusModel(nearest);
+    };
+
+    renderer.domElement.addEventListener('pointerdown', onPointerDown);
+    renderer.domElement.addEventListener('pointermove', onPointerMove);
+    renderer.domElement.addEventListener('pointerup', onPointerUp);
+    renderer.domElement.addEventListener('pointercancel', onPointerCancel);
+
+    // Desktop Scroll Camera Push & Parallax Wordmark
     const mm = gsap.matchMedia();
     mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
         const st = ScrollTrigger.create({
@@ -365,27 +513,128 @@ export function initBoutiquePortal3D() {
             scrub: 0.55,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
-                if (archFrame) {
-                    archFrame.style.transform = `scale(${(1 + self.progress * 0.055).toFixed(3)})`;
-                }
+                scrollCamOffset = self.progress * 0.9;
                 if (parallaxWord) {
-                    parallaxWord.style.transform = `translate3d(${(self.progress * 6).toFixed(2)}%, ${(-self.progress * 20).toFixed(2)}px, 0)`;
-                }
-                if (!userPicked) {
-                    const nextIdx = Math.min(total - 1, Math.floor(self.progress * total * 0.85));
-                    if (nextIdx !== activeIdx) {
-                        layoutCards(nextIdx);
-                    }
+                    parallaxWord.style.transform = `translate3d(${(self.progress * 6).toFixed(2)}%, ${(-self.progress * 22).toFixed(2)}px, 0)`;
                 }
             },
         });
 
         return () => {
-            if (archFrame) archFrame.style.transform = '';
+            scrollCamOffset = 0;
             if (parallaxWord) parallaxWord.style.transform = '';
             st.kill();
         };
     });
+
+    const onResize = () => {
+        if (isDisposed) return;
+        const w = Math.max(canvasHost.clientWidth, 1);
+        const h = Math.max(canvasHost.clientHeight, 1);
+        baseCamZ = w < 640 ? 7.15 : 6.25;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        renderer.setSize(w, h);
+        if (reduced) {
+            camera.position.z = baseCamZ;
+            renderOnce();
+        }
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+
+    const observer = new IntersectionObserver(
+        (entries) => {
+            isVisible = Boolean(entries[0]?.isIntersecting);
+            if (isVisible && !isPageHidden && !reduced && !isDisposed && frameId === null) {
+                animateShowroom();
+            }
+        },
+        { threshold: 0.05 }
+    );
+    observer.observe(stage);
+
+    const disposeShowroom = () => {
+        if (isDisposed) return;
+        isDisposed = true;
+        if (frameId !== null) {
+            cancelAnimationFrame(frameId);
+            frameId = null;
+        }
+        observer.disconnect();
+        mm.revert();
+        window.removeEventListener('resize', onResize);
+        window.removeEventListener('pagehide', onPageHide);
+        window.removeEventListener('pageshow', onPageShow);
+        avatarHandlers.forEach(({ btn, handler }) => btn.removeEventListener('click', handler));
+        prevBtn?.removeEventListener('click', onPrevClick);
+        nextBtn?.removeEventListener('click', onNextClick);
+        renderer.domElement.removeEventListener('pointerdown', onPointerDown);
+        renderer.domElement.removeEventListener('pointermove', onPointerMove);
+        renderer.domElement.removeEventListener('pointerup', onPointerUp);
+        renderer.domElement.removeEventListener('pointercancel', onPointerCancel);
+        sharedGeos.forEach((g) => g.dispose());
+        sharedMats.forEach((m) => m.dispose());
+        loadedTextures.forEach((tex) => tex.dispose());
+        renderer.dispose();
+    };
+
+    const onPageHide = (e) => {
+        if (e.persisted) {
+            isPageHidden = true;
+            if (frameId !== null) {
+                cancelAnimationFrame(frameId);
+                frameId = null;
+            }
+            return;
+        }
+        disposeShowroom();
+    };
+
+    const onPageShow = (e) => {
+        if (e.persisted && !isDisposed) {
+            isPageHidden = false;
+            onResize();
+            if (isVisible && !reduced && frameId === null) {
+                animateShowroom();
+            }
+        }
+    };
+
+    window.addEventListener('pagehide', onPageHide);
+    window.addEventListener('pageshow', onPageShow);
+
+    if (reduced) {
+        renderOnce();
+        return;
+    }
+
+    function animateShowroom() {
+        if (!isVisible || isPageHidden || isDisposed) {
+            frameId = null;
+            return;
+        }
+
+        const t = (performance.now() - t0) * 0.001;
+
+        if (!isDragging && !userLocked) {
+            targetRotY -= 0.0022;
+            const nearest = ((Math.round(-targetRotY / stepAngle) % total) + total) % total;
+            if (nearest !== activeIdx) {
+                syncActiveUI(nearest);
+                highlightPlinth(nearest);
+            }
+        }
+
+        currentRotY += (targetRotY - currentRotY) * 0.1;
+        carouselGroup.rotation.y = currentRotY;
+        camera.position.z += ((baseCamZ - scrollCamOffset) - camera.position.z) * 0.08;
+        dustPoints.rotation.y = t * 0.06;
+
+        renderer.render(scene, camera);
+        frameId = requestAnimationFrame(animateShowroom);
+    }
+
+    animateShowroom();
 }
 
 export function initFabricCurtain3D() {
