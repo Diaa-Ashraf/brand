@@ -167,6 +167,31 @@
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M17 8l4 4m0 0l-4 4m4-4H3"/>
                             </svg>
                         </a>
+
+                        {{-- Instant 3D Mannequin Fabric Swatches --}}
+                        <div class="pt-3 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold text-[#EFE7DA]/80">لون قماش المانيكان 3D:</span>
+                            <div class="flex items-center gap-2">
+                                @foreach([
+                                    ['hex' => '#5E6B3A', 'name' => 'زيتوني'],
+                                    ['hex' => '#B5502F', 'name' => 'تيراكوتا'],
+                                    ['hex' => '#D9B98C', 'name' => 'رملي كتان'],
+                                    ['hex' => '#262220', 'name' => 'إسبريسو'],
+                                    ['hex' => '#EFE7DA', 'name' => 'عاجي طبيعي'],
+                                ] as $sIdx => $swatch)
+                                    <button type="button"
+                                            data-hero-fabric-swatch
+                                            data-hex="{{ $swatch['hex'] }}"
+                                            data-name="{{ $swatch['name'] }}"
+                                            data-active="{{ $sIdx === 0 ? '1' : '0' }}"
+                                            aria-pressed="{{ $sIdx === 0 ? 'true' : 'false' }}"
+                                            aria-label="تلوين المانيكان: {{ $swatch['name'] }}"
+                                            title="{{ $swatch['name'] }}"
+                                            style="background-color: {{ $swatch['hex'] }};"
+                                            class="hero-fabric-swatch w-7 h-7 rounded-full border border-white/40 cursor-pointer shrink-0"></button>
+                                @endforeach
+                            </div>
+                        </div>
                     </div>
 
                     {{-- Compact Experience Jump Links --}}
@@ -189,15 +214,33 @@
                 {{-- Left Column: Foreground Unobstructed Three.js 3D Interactive Showroom --}}
                 <div class="lg:col-span-8 space-y-4 order-2">
                     <div class="relative w-full h-[400px] sm:h-[500px] lg:h-[570px] rounded-3xl border border-[#D9B98C]/35 bg-[#1C1816] shadow-2xl overflow-hidden">
-                        {{-- Minimal Top Corner HUD --}}
-                        <div class="absolute top-4 start-4 z-20 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#262220]/90 border border-[#D9B98C]/40 text-[11px] font-black text-[#D9B98C] tabular-nums pointer-events-none">
-                            <span data-portal-counter>01 / 05</span>
-                            <span>·</span>
-                            <span>عرض 3D حي</span>
+                        {{-- Responsive Non-Overlapping Top HUD + 3D Camera Angle Presets --}}
+                        <div class="absolute top-3 inset-x-3 sm:top-4 sm:inset-x-4 z-20 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                            <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#262220]/90 border border-[#D9B98C]/40 text-[10px] sm:text-[11px] font-black text-[#D9B98C] tabular-nums">
+                                <span data-portal-counter>01 / 05</span>
+                                <span>·</span>
+                                <span>عرض 3D حي</span>
+                            </div>
+
+                            <div class="flex flex-wrap items-center gap-1.5 pointer-events-auto">
+                                @foreach([
+                                    ['id' => 'gallery', 'label' => 'منظور الصالة'],
+                                    ['id' => 'mannequin', 'label' => 'تقريب المانيكان'],
+                                    ['id' => 'runway', 'label' => 'ممر الأزياء'],
+                                ] as $cIdx => $camBtn)
+                                    <button type="button"
+                                            data-hero-cam-preset="{{ $camBtn['id'] }}"
+                                            data-active="{{ $cIdx === 0 ? '1' : '0' }}"
+                                            aria-pressed="{{ $cIdx === 0 ? 'true' : 'false' }}"
+                                            class="hero-cam-btn px-2.5 sm:px-3 py-1.5 min-h-[38px] sm:min-h-[40px] rounded-xl bg-[#262220]/90 hover:bg-primary-600 border border-white/20 text-[10px] sm:text-[11px] font-bold text-white transition-colors cursor-pointer">
+                                        {{ $camBtn['label'] }}
+                                    </button>
+                                @endforeach
+                            </div>
                         </div>
 
-                        <div class="hidden sm:block absolute top-4 end-4 z-20 px-3.5 py-1.5 rounded-full bg-[#262220]/85 border border-white/15 text-[11px] font-bold text-[#EFE7DA]/85 pointer-events-none">
-                            اسحب يمين أو شمال لتدوير الصالة 360° أو اضغط على أي موديل
+                        <div class="hidden sm:block absolute bottom-3 start-4 z-20 px-3.5 py-1.5 rounded-full bg-[#262220]/85 border border-white/15 text-[11px] font-bold text-[#EFE7DA]/85 pointer-events-none">
+                            اسحب لتدوير الصالة 360° أو اضغط على أي لوحة منحنية
                         </div>
 
                         {{-- Static Fallback Image (Hidden automatically once WebGL renders cleanly) --}}
@@ -314,6 +357,7 @@
                 <div class="lg:col-span-4 flex justify-center">
                     <div data-tilt-3d
                          data-tilt-max="5"
+                         data-dressing-mirror
                          class="card-3d card-3d-glare relative w-full max-w-[440px] aspect-[4/5] rounded-3xl border-2 border-[#D9B98C]/70 bg-[#EFE7DA] shadow-2xl p-2">
                         <div class="relative w-full h-full rounded-2xl overflow-hidden bg-[#EFE7DA]">
                             @foreach($dressingSteps as $idx => $step)
@@ -341,7 +385,7 @@
                         <a href="{{ $step['url'] }}"
                            data-dressing-card="{{ $idx }}"
                            data-active="{{ $idx === 0 ? '1' : '0' }}"
-                           class="dressing-card-item block p-4 rounded-2xl border border-surface-border bg-white/80 hover:border-primary-500 transition-all">
+                           class="dressing-card-item block p-4 rounded-2xl border border-surface-border bg-white/80 hover:border-primary-500 transition-colors transition-transform transition-opacity duration-300">
                             <div class="flex items-start justify-between gap-3">
                                 <div class="space-y-1">
                                     <span class="text-[10px] font-bold text-primary-600">{{ $step['tag'] }}</span>
@@ -537,9 +581,10 @@
 
                 <div x-ref="arrivalsTrack"
                      data-fashion-grid
-                     class="flex gap-4 sm:gap-5 overflow-x-auto snap-x snap-mandatory pb-4 no-scrollbar">
+                     data-runway-coverflow
+                     class="scene-3d flex gap-4 sm:gap-5 overflow-x-auto snap-x snap-mandatory py-4 no-scrollbar">
                     @foreach($latestProducts as $product)
-                        <div class="w-[74%] sm:w-[44%] md:w-[30%] lg:w-[23.5%] 2xl:w-[19%] shrink-0 snap-start">
+                        <div data-coverflow-item class="w-[74%] sm:w-[44%] md:w-[30%] lg:w-[23.5%] 2xl:w-[19%] shrink-0 snap-start">
                             <x-storefront.ui.product-card :product="$product" />
                         </div>
                     @endforeach

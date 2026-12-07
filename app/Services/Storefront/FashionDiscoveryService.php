@@ -275,4 +275,47 @@ class FashionDiscoveryService
             }
         );
     }
+
+    /**
+     * Render and cache the stateless shop catalog HTML fragment with versioned invalidation.
+     *
+     * @param  array<string, mixed>  $filters
+     * @param  array<string, mixed>  $queryParams
+     */
+    public function getRenderedShopHtml(array $filters, string $sort, int $page, string $path, array $queryParams): string
+    {
+        $render = function () use ($filters, $sort, $page, $path, $queryParams): string {
+            $cachedProducts = $this->catalogRepository->filterCatalog($filters, 12, $page);
+            $products = (clone $cachedProducts)->withPath($path)->appends($queryParams);
+            $filterOptions = $this->catalogRepository->getFilterOptions();
+            $categories = $filterOptions['categories'];
+
+            return view('storefront.partials.shop-content', compact('products', 'categories', 'filterOptions', 'sort'))->render();
+        };
+
+        $searchTerm = is_string($filters['search'] ?? null) ? trim($filters['search']) : '';
+        if ($searchTerm !== '') {
+            return $render();
+        }
+
+        $sortedQuery = $queryParams;
+        ksort($sortedQuery);
+
+        $modules = ['catalog', 'products', 'categories', 'brands', 'sections', 'deals', 'settings'];
+        $versionFingerprint = [
+            'locale' => app()->getLocale(),
+            'base_url' => url('/'),
+            'path' => $path,
+            'page' => $page,
+            'sort' => $sort,
+            'filters' => $filters,
+            'query' => $sortedQuery,
+        ];
+
+        foreach ($modules as $module) {
+            $versionFingerprint["v_{$module}"] = CacheVersion::getVersion($module);
+        }
+
+        return (string) CacheVersion::remember('catalog', 'shop_html', $versionFingerprint, 300, $render);
+    }
 }

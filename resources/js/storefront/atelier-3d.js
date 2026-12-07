@@ -22,6 +22,276 @@ function safeUrl(url) {
     return '#';
 }
 
+function createSculptedMannequin3D(trackGeo, trackMat, initialHex = '#5E6B3A') {
+    const group = new THREE.Group();
+    const targetColor = new THREE.Color(initialHex || '#5E6B3A');
+
+    const garmentMat = trackMat(
+        new THREE.MeshStandardMaterial({
+            color: targetColor.clone(),
+            roughness: 0.52,
+            metalness: 0.08,
+        })
+    );
+    const brassMat = trackMat(
+        new THREE.MeshStandardMaterial({
+            color: 0xd9b98c,
+            roughness: 0.24,
+            metalness: 0.74,
+        })
+    );
+    const charcoalMat = trackMat(
+        new THREE.MeshStandardMaterial({
+            color: 0x262220,
+            roughness: 0.42,
+            metalness: 0.22,
+        })
+    );
+
+    // Sculpted tailored torso silhouette via LatheGeometry
+    const lathePts = [
+        new THREE.Vector2(0.01, -0.78),
+        new THREE.Vector2(0.41, -0.76),
+        new THREE.Vector2(0.37, -0.52),
+        new THREE.Vector2(0.28, -0.2),
+        new THREE.Vector2(0.32, 0.04),
+        new THREE.Vector2(0.42, 0.3),
+        new THREE.Vector2(0.45, 0.5),
+        new THREE.Vector2(0.35, 0.64),
+        new THREE.Vector2(0.15, 0.73),
+        new THREE.Vector2(0.01, 0.74),
+    ];
+    const torsoGeo = trackGeo(new THREE.LatheGeometry(lathePts, 36));
+    const torso = new THREE.Mesh(torsoGeo, garmentMat);
+    torso.scale.set(1.08, 1, 0.74);
+    group.add(torso);
+
+    // Soft pleated lower drape flare for depth and motion
+    const skirtGeo = trackGeo(new THREE.CylinderGeometry(0.37, 0.5, 0.34, 32, 1, true));
+    const skirt = new THREE.Mesh(
+        skirtGeo,
+        trackMat(
+            new THREE.MeshStandardMaterial({
+                color: targetColor.clone(),
+                roughness: 0.58,
+                metalness: 0.06,
+                side: THREE.DoubleSide,
+            })
+        )
+    );
+    skirt.position.y = -0.62;
+    skirt.scale.set(1.08, 1, 0.75);
+    group.add(skirt);
+
+    // Structured shoulder caps + lapel accent ring
+    const shoulderGeo = trackGeo(new THREE.SphereGeometry(0.16, 18, 14));
+    [-0.43, 0.43].forEach((xPos) => {
+        const cap = new THREE.Mesh(shoulderGeo, garmentMat);
+        cap.position.set(xPos, 0.46, 0);
+        cap.scale.set(0.95, 0.85, 0.85);
+        group.add(cap);
+    });
+
+    const beltRingGeo = trackGeo(new THREE.TorusGeometry(0.295, 0.018, 12, 48));
+    const beltRing = new THREE.Mesh(beltRingGeo, brassMat);
+    beltRing.rotation.x = Math.PI * 0.5;
+    beltRing.position.y = -0.2;
+    beltRing.scale.set(1.08, 0.76, 1);
+    group.add(beltRing);
+
+    const collarGeo = trackGeo(new THREE.TorusGeometry(0.17, 0.022, 12, 36));
+    const collar = new THREE.Mesh(collarGeo, brassMat);
+    collar.rotation.x = Math.PI * 0.5;
+    collar.position.y = 0.73;
+    collar.scale.set(1.04, 0.84, 1);
+    group.add(collar);
+
+    const neckGeo = trackGeo(new THREE.CylinderGeometry(0.095, 0.12, 0.14, 20));
+    const neck = new THREE.Mesh(neckGeo, charcoalMat);
+    neck.position.y = 0.8;
+    group.add(neck);
+
+    const finialGeo = trackGeo(new THREE.SphereGeometry(0.105, 20, 14));
+    const finial = new THREE.Mesh(finialGeo, brassMat);
+    finial.position.y = 0.89;
+    group.add(finial);
+
+    // Central brass Atelier stand pole + weighted base disc
+    const poleGeo = trackGeo(new THREE.CylinderGeometry(0.032, 0.038, 0.48, 16));
+    const pole = new THREE.Mesh(poleGeo, brassMat);
+    pole.position.y = -0.95;
+    group.add(pole);
+
+    const baseDiscGeo = trackGeo(new THREE.CylinderGeometry(0.36, 0.42, 0.06, 32));
+    const baseDisc = new THREE.Mesh(baseDiscGeo, charcoalMat);
+    baseDisc.position.y = -1.18;
+    group.add(baseDisc);
+
+    const setColor = (hex, immediate = false) => {
+        try {
+            targetColor.set(hex || '#5E6B3A');
+            if (immediate) {
+                garmentMat.color.copy(targetColor);
+                skirt.material.color.copy(targetColor);
+            }
+        } catch {
+            targetColor.set('#5E6B3A');
+        }
+    };
+
+    const update = (t, lerpFactor = 0.1) => {
+        garmentMat.color.lerp(targetColor, lerpFactor);
+        skirt.material.color.copy(garmentMat.color);
+        const breath = 1 + Math.sin(t * 2.1) * 0.012;
+        torso.scale.set(1.08 * breath, 1, 0.74 * breath);
+        skirt.rotation.y = Math.sin(t * 1.45) * 0.045;
+        group.position.y = Math.sin(t * 1.6) * 0.035;
+    };
+
+    return { group, garmentMat, setColor, update };
+}
+
+function createCurvedFramePanel(
+    trackGeo,
+    trackMat,
+    { arcRadius = 4.6, arcHeight = 2.24, arcTheta = 0.36, brassMat, espressoMat, photoMat, modelIndex = 0 }
+) {
+    const group = new THREE.Group();
+    const hitMeshes = [];
+
+    const photoGeo = trackGeo(
+        new THREE.CylinderGeometry(arcRadius, arcRadius, arcHeight, 26, 1, true, -arcTheta / 2, arcTheta)
+    );
+    const photoMesh = new THREE.Mesh(photoGeo, photoMat);
+    photoMesh.position.z = -arcRadius + 0.05;
+    photoMesh.userData.modelIndex = modelIndex;
+    group.add(photoMesh);
+    hitMeshes.push(photoMesh);
+
+    const bezelGeo = trackGeo(
+        new THREE.CylinderGeometry(
+            arcRadius - 0.028,
+            arcRadius - 0.028,
+            arcHeight + 0.1,
+            26,
+            1,
+            true,
+            -(arcTheta + 0.04) / 2,
+            arcTheta + 0.04
+        )
+    );
+    const doubleBrassMat = trackMat(
+        new THREE.MeshStandardMaterial({
+            color: brassMat.color,
+            roughness: brassMat.roughness,
+            metalness: brassMat.metalness,
+            side: THREE.DoubleSide,
+        })
+    );
+    const bezelMesh = new THREE.Mesh(bezelGeo, doubleBrassMat);
+    bezelMesh.position.z = -arcRadius + 0.05;
+    bezelMesh.userData.modelIndex = modelIndex;
+    group.add(bezelMesh);
+    hitMeshes.push(bezelMesh);
+
+    const backGeo = trackGeo(
+        new THREE.CylinderGeometry(
+            arcRadius - 0.045,
+            arcRadius - 0.045,
+            arcHeight + 0.03,
+            24,
+            1,
+            true,
+            -(arcTheta + 0.02) / 2,
+            arcTheta + 0.02
+        )
+    );
+    const backDoubleMat = trackMat(
+        new THREE.MeshStandardMaterial({
+            color: espressoMat.color,
+            roughness: espressoMat.roughness,
+            metalness: espressoMat.metalness,
+            side: THREE.DoubleSide,
+        })
+    );
+    const backMesh = new THREE.Mesh(backGeo, backDoubleMat);
+    backMesh.position.z = -arcRadius + 0.05;
+    backMesh.userData.modelIndex = modelIndex;
+    group.add(backMesh);
+    hitMeshes.push(backMesh);
+
+    return { group, hitMeshes };
+}
+
+function createAtelierBackPlaqueTexture(title, brand, price) {
+    const canvas = document.createElement('canvas');
+    canvas.width = 512;
+    canvas.height = 680;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+        return null;
+    }
+
+    ctx.fillStyle = '#262220';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    ctx.strokeStyle = '#D9B98C';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(22, 22, canvas.width - 44, canvas.height - 44);
+    ctx.lineWidth = 2;
+    ctx.strokeRect(36, 36, canvas.width - 72, canvas.height - 72);
+
+    ctx.textAlign = 'center';
+    ctx.fillStyle = '#D9B98C';
+    ctx.font = '700 22px Cairo, sans-serif';
+    ctx.fillText('SADEEM ATELIER', canvas.width / 2, 118);
+
+    ctx.fillStyle = '#B5502F';
+    ctx.fillRect(canvas.width / 2 - 58, 146, 116, 4);
+
+    ctx.fillStyle = '#EFE7DA';
+    ctx.font = '600 20px Cairo, sans-serif';
+    ctx.fillText((brand || 'سَديم للأزياء').slice(0, 28), canvas.width / 2, 200);
+
+    // Wrap Arabic title nicely in up to 2 centered lines
+    const cleanTitle = (title || 'قطعة أتيليه سَديم').trim();
+    const words = cleanTitle.split(/\s+/);
+    const lines = [];
+    let line = '';
+    ctx.font = '700 32px Cairo, sans-serif';
+    words.forEach((word) => {
+        const test = line ? `${line} ${word}` : word;
+        if (ctx.measureText(test).width > 380 && line) {
+            lines.push(line);
+            line = word;
+        } else {
+            line = test;
+        }
+    });
+    if (line) lines.push(line);
+
+    ctx.fillStyle = '#FFFFFF';
+    lines.slice(0, 2).forEach((ln, idx) => {
+        ctx.fillText(ln, canvas.width / 2, 310 + idx * 48);
+    });
+
+    if (price) {
+        ctx.fillStyle = '#B5502F';
+        ctx.fillRect(canvas.width / 2 - 120, 456, 240, 62);
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '800 26px Cairo, sans-serif';
+        ctx.fillText(price, canvas.width / 2, 496);
+    }
+
+    ctx.fillStyle = 'rgba(217, 185, 140, 0.72)';
+    ctx.font = '600 18px Cairo, sans-serif';
+    ctx.fillText('خامات طبيعية منتقاة · إصدار محدود', canvas.width / 2, 594);
+
+    const texture = new THREE.CanvasTexture(canvas);
+    texture.colorSpace = THREE.SRGBColorSpace;
+    return texture;
+}
+
 export function initBoutiquePortal3D() {
     const stage = document.querySelector('[data-boutique-portal-stage]');
     if (!stage || stage.dataset.portalBound === '1') {
@@ -294,14 +564,39 @@ export function initBoutiquePortal3D() {
     const dustPoints = new THREE.Points(dustGeo, dustMat);
     showroomGroup.add(dustPoints);
 
-    // Rotating 5-Model 3D Display Monolith Carousel
+    // Volumetric Studio Spotlight Beams
+    const beamGeo = trackGeo(new THREE.ConeGeometry(1.55, 3.8, 28, 1, true));
+    const beamMat = trackMat(
+        new THREE.MeshBasicMaterial({
+            color: 0xd9b98c,
+            transparent: true,
+            opacity: 0.055,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+        })
+    );
+    const centerBeam = new THREE.Mesh(beamGeo, beamMat);
+    centerBeam.position.set(0, 0.35, 0);
+    showroomGroup.add(centerBeam);
+
+    const frontBeam = new THREE.Mesh(beamGeo, beamMat);
+    frontBeam.position.set(0, 0.35, 2.35);
+    frontBeam.scale.set(0.85, 1, 0.85);
+    showroomGroup.add(frontBeam);
+
+    // Central Sculpted Living Mannequin on Showroom Catwalk (positioned beside Look 01 for clear Day-1 framing)
+    const mannequin = createSculptedMannequin3D(trackGeo, trackMat, models[0]?.colorHex || '#5E6B3A');
+    const mannequinAnchor = new THREE.Group();
+    mannequinAnchor.position.set(-1.32, -0.22, 1.82);
+    mannequinAnchor.add(mannequin.group);
+    showroomGroup.add(mannequinAnchor);
+
+    // Curved 5-Model 3D Display Carousel
     const carouselGroup = new THREE.Group();
-    carouselGroup.position.set(0, 0.06, 0);
+    carouselGroup.position.set(0.38, 0.14, -0.25);
     showroomGroup.add(carouselGroup);
 
-    const bezelGeo = trackGeo(new THREE.BoxGeometry(1.78, 2.34, 0.11));
-    const backingGeo = trackGeo(new THREE.BoxGeometry(1.66, 2.22, 0.12));
-    const photoGeo = trackGeo(new THREE.PlaneGeometry(1.66, 2.22));
     const plinthGeo = trackGeo(new THREE.BoxGeometry(1.42, 0.08, 0.3));
     const espressoMat = trackMat(new THREE.MeshStandardMaterial({
         color: 0x262220,
@@ -312,7 +607,7 @@ export function initBoutiquePortal3D() {
     const texLoader = new THREE.TextureLoader();
     const clickableMeshes = [];
     const plinthMats = [];
-    const radius = 2.45;
+    const radius = 2.55;
 
     let isDisposed = false;
     let isPageHidden = false;
@@ -327,16 +622,6 @@ export function initBoutiquePortal3D() {
         const monolith = new THREE.Group();
         monolith.position.set(Math.sin(angle) * radius, 0, Math.cos(angle) * radius);
         monolith.rotation.y = angle;
-
-        const bezel = new THREE.Mesh(bezelGeo, brassMat);
-        bezel.userData.modelIndex = i;
-        monolith.add(bezel);
-        clickableMeshes.push(bezel);
-
-        const backing = new THREE.Mesh(backingGeo, espressoMat);
-        backing.userData.modelIndex = i;
-        monolith.add(backing);
-        clickableMeshes.push(backing);
 
         const photoMat = trackMat(new THREE.MeshStandardMaterial({
             color: 0xf6f0e6,
@@ -361,11 +646,17 @@ export function initBoutiquePortal3D() {
             });
         }
 
-        const photoPlane = new THREE.Mesh(photoGeo, photoMat);
-        photoPlane.position.z = 0.064;
-        photoPlane.userData.modelIndex = i;
-        monolith.add(photoPlane);
-        clickableMeshes.push(photoPlane);
+        const curvedPanel = createCurvedFramePanel(trackGeo, trackMat, {
+            arcRadius: 4.4,
+            arcHeight: 2.22,
+            arcTheta: 0.37,
+            brassMat,
+            espressoMat,
+            photoMat,
+            modelIndex: i,
+        });
+        monolith.add(curvedPanel.group);
+        clickableMeshes.push(...curvedPanel.hitMeshes);
 
         const plinthMat = trackMat(new THREE.MeshStandardMaterial({
             color: 0x2e2926,
@@ -402,12 +693,91 @@ export function initBoutiquePortal3D() {
     const raycaster = new THREE.Raycaster();
     const ndcPointer = new THREE.Vector2();
 
+    const swatchButtons = Array.from(stage.querySelectorAll('[data-hero-fabric-swatch]'));
+    const camPresetButtons = Array.from(stage.querySelectorAll('[data-hero-cam-preset]'));
+    let activeCamPreset = 'gallery';
+    let targetCamX = 0;
+    let targetCamY = 0.45;
+    let targetLookX = 0;
+    let targetLookY = 0.05;
+    let currentLookX = 0;
+    let currentLookY = 0.05;
+    let presetZoomDelta = 0;
+
+    const applyCameraPreset = (preset) => {
+        activeCamPreset = preset;
+        if (preset === 'mannequin') {
+            targetCamX = -1.1;
+            targetCamY = 0.25;
+            targetLookX = -1.32;
+            targetLookY = 0.04;
+            presetZoomDelta = -2.15;
+        } else if (preset === 'runway') {
+            targetCamX = 0;
+            targetCamY = -0.45;
+            targetLookX = 0;
+            targetLookY = 0.3;
+            presetZoomDelta = -0.45;
+        } else {
+            targetCamX = 0;
+            targetCamY = 0.45;
+            targetLookX = 0;
+            targetLookY = 0.05;
+            presetZoomDelta = 0;
+        }
+        camPresetButtons.forEach((btn) => {
+            const active = btn.dataset.heroCamPreset === preset;
+            btn.dataset.active = active ? '1' : '0';
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        if (reduced) {
+            camera.position.x = targetCamX;
+            camera.position.y = targetCamY;
+            camera.position.z = Math.max(3.3, baseCamZ + presetZoomDelta);
+            currentLookX = targetLookX;
+            currentLookY = targetLookY;
+            camera.lookAt(currentLookX, currentLookY, 0);
+            renderOnce();
+        }
+    };
+
+    const camHandlers = camPresetButtons.map((btn) => {
+        const handler = () => {
+            applyCameraPreset(btn.dataset.heroCamPreset || 'gallery');
+        };
+        btn.addEventListener('click', handler);
+        return { btn, handler };
+    });
+
+    const swatchHandlers = swatchButtons.map((btn) => {
+        const handler = () => {
+            const hex = btn.dataset.hex || '#5E6B3A';
+            const name = btn.dataset.name || '';
+            mannequin.setColor(hex, reduced);
+            swatchButtons.forEach((s) => {
+                const active = s === btn;
+                s.dataset.active = active ? '1' : '0';
+                s.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+            if (stickyDot) stickyDot.style.backgroundColor = hex;
+            if (stickyColorName && name) stickyColorName.textContent = name;
+            if (reduced) {
+                renderOnce();
+            }
+        };
+        btn.addEventListener('click', handler);
+        return { btn, handler };
+    });
+
     const focusModel = (rawIdx) => {
         const idx = ((rawIdx % total) + total) % total;
         const desired = -idx * stepAngle;
         targetRotY += shortestAngleDiff(desired, targetRotY);
         syncActiveUI(idx);
         highlightPlinth(idx);
+        if (models[idx]?.colorHex) {
+            mannequin.setColor(models[idx].colorHex, reduced);
+        }
         if (reduced) {
             currentRotY = targetRotY;
             carouselGroup.rotation.y = currentRotY;
@@ -566,6 +936,8 @@ export function initBoutiquePortal3D() {
         window.removeEventListener('pagehide', onPageHide);
         window.removeEventListener('pageshow', onPageShow);
         avatarHandlers.forEach(({ btn, handler }) => btn.removeEventListener('click', handler));
+        swatchHandlers.forEach(({ btn, handler }) => btn.removeEventListener('click', handler));
+        camHandlers.forEach(({ btn, handler }) => btn.removeEventListener('click', handler));
         prevBtn?.removeEventListener('click', onPrevClick);
         nextBtn?.removeEventListener('click', onNextClick);
         renderer.domElement.removeEventListener('pointerdown', onPointerDown);
@@ -622,12 +994,24 @@ export function initBoutiquePortal3D() {
             if (nearest !== activeIdx) {
                 syncActiveUI(nearest);
                 highlightPlinth(nearest);
+                if (models[nearest]?.colorHex) {
+                    mannequin.setColor(models[nearest].colorHex);
+                }
             }
         }
 
         currentRotY += (targetRotY - currentRotY) * 0.1;
         carouselGroup.rotation.y = currentRotY;
-        camera.position.z += ((baseCamZ - scrollCamOffset) - camera.position.z) * 0.08;
+        mannequin.update(t, 0.08);
+        mannequinAnchor.rotation.y = -currentRotY * 0.35 + Math.sin(t * 0.8) * 0.18;
+
+        const desiredCamZ = Math.max(3.3, baseCamZ + presetZoomDelta - scrollCamOffset);
+        camera.position.x += (targetCamX - camera.position.x) * 0.08;
+        camera.position.z += (desiredCamZ - camera.position.z) * 0.08;
+        camera.position.y += (targetCamY - camera.position.y) * 0.08;
+        currentLookX += (targetLookX - currentLookX) * 0.08;
+        currentLookY += (targetLookY - currentLookY) * 0.08;
+        camera.lookAt(currentLookX, currentLookY, 0);
         dustPoints.rotation.y = t * 0.06;
 
         renderer.render(scene, camera);
@@ -753,8 +1137,8 @@ export function initDressingScroll3D() {
             layer.style.transform = isActive
                 ? 'perspective(1100px) translate3d(0, 0, 0) scale(1) rotateY(0deg)'
                 : isPast
-                    ? 'perspective(1100px) translate3d(0, -14px, -40px) scale(0.95) rotateY(4deg)'
-                    : 'perspective(1100px) translate3d(0, 18px, 30px) scale(1.03) rotateY(-4deg)';
+                    ? 'perspective(1100px) translate3d(0, -16px, -48px) scale(0.94) rotateY(10deg)'
+                    : 'perspective(1100px) translate3d(0, 18px, 34px) scale(1.03) rotateY(-10deg)';
             layer.setAttribute('aria-hidden', isActive ? 'false' : 'true');
         });
 
@@ -998,12 +1382,18 @@ export function initProductViewer3D() {
     }
     viewer.dataset.viewerBound = '1';
 
+    const modeButtons = Array.from(viewer.querySelectorAll('[data-product-3d-mode]'));
     const toggleBtn = viewer.querySelector('[data-product-3d-toggle]');
     const stage2d = viewer.querySelector('[data-product-2d-stage]');
     const stage3d = viewer.querySelector('[data-product-3d-stage]');
     const canvasHost = viewer.querySelector('[data-product-3d-canvas]');
+    const zoomInBtn = viewer.querySelector('[data-product-3d-zoom="in"]');
+    const zoomOutBtn = viewer.querySelector('[data-product-3d-zoom="out"]');
+    const spinBtn = viewer.querySelector('[data-product-3d-spin]');
+    const lightBtn = viewer.querySelector('[data-product-3d-light]');
+    const lightLabel = lightBtn?.querySelector('[data-product-3d-light-label]');
 
-    if (!toggleBtn || !stage2d || !stage3d || !canvasHost) {
+    if (!stage2d || !stage3d || !canvasHost) {
         return;
     }
 
@@ -1013,28 +1403,41 @@ export function initProductViewer3D() {
     if (currentImageUrl === '#') {
         currentImageUrl = '';
     }
+    let currentColorHex = viewer.dataset.initialColor || '#5E6B3A';
 
     let loadSeq = 0;
-    let is3dOpen = false;
+    let activeMode = '2d';
     let isDisposed = false;
     let isPageHidden = false;
     let isVisible = true;
+    let isAutoSpin = !reduced;
+    let lightingMood = 'warm';
     let frameId = null;
     let renderer = null;
     let scene = null;
     let camera = null;
     let slabGroup = null;
+    let mannequinGroup = null;
+    let mannequinHelper = null;
     let photoMat = null;
     let activeTex = null;
+    let backPlaqueTex = null;
+    let ambientLight = null;
+    let keyLight = null;
+    let brassRim = null;
+    let warmFill = null;
     let targetRotY = 0.25;
     let currentRotY = 0.25;
     let targetRotX = 0;
     let currentRotX = 0;
+    let targetCamZ = 4.85;
+    let currentCamZ = 4.85;
     let isDragging = false;
     let dragStartX = 0;
     let dragStartY = 0;
     let texLoader = null;
     let observer = null;
+    const t0 = performance.now();
 
     const sharedGeos = [];
     const sharedMats = [];
@@ -1050,6 +1453,35 @@ export function initProductViewer3D() {
     const renderOnce = () => {
         if (renderer && scene && camera && !isDisposed) {
             renderer.render(scene, camera);
+        }
+    };
+
+    const applyLightingMood = (mood) => {
+        lightingMood = mood;
+        if (ambientLight && keyLight && brassRim && warmFill) {
+            if (mood === 'evening') {
+                ambientLight.color.setHex(0xefe7da);
+                ambientLight.intensity = 0.68;
+                keyLight.intensity = 1.35;
+                brassRim.intensity = 3.6;
+                warmFill.intensity = 2.9;
+            } else {
+                ambientLight.color.setHex(0xf6f0e6);
+                ambientLight.intensity = 1.38;
+                keyLight.intensity = 1.9;
+                brassRim.intensity = 2.4;
+                warmFill.intensity = 1.6;
+            }
+        }
+        if (lightBtn) {
+            lightBtn.dataset.active = mood === 'evening' ? '1' : '0';
+            lightBtn.setAttribute('aria-pressed', mood === 'evening' ? 'true' : 'false');
+        }
+        if (lightLabel) {
+            lightLabel.textContent = mood === 'evening' ? 'إضاءة سهرة' : 'إضاءة نهارية';
+        }
+        if (reduced && activeMode !== '2d') {
+            renderOnce();
         }
     };
 
@@ -1071,14 +1503,14 @@ export function initProductViewer3D() {
             photoMat.map = tex;
             photoMat.color.setHex(0xffffff);
             photoMat.needsUpdate = true;
-            if (reduced || !is3dOpen) {
+            if (reduced || activeMode === '2d') {
                 renderOnce();
             }
         });
     };
 
     const onResize = () => {
-        if (!renderer || !camera || isDisposed || !is3dOpen) return;
+        if (!renderer || !camera || isDisposed || activeMode === '2d') return;
         const w = Math.max(canvasHost.clientWidth, 1);
         const h = Math.max(canvasHost.clientHeight, 1);
         camera.aspect = w / h;
@@ -1103,13 +1535,17 @@ export function initProductViewer3D() {
         dragStartX = e.clientX;
         dragStartY = e.clientY;
         targetRotY += dx * 0.011;
-        targetRotX = Math.max(-0.32, Math.min(0.32, targetRotX + dy * 0.005));
+        targetRotX = Math.max(-0.34, Math.min(0.34, targetRotX + dy * 0.005));
         if (reduced) {
             currentRotY = targetRotY;
             currentRotX = targetRotX;
             if (slabGroup) {
                 slabGroup.rotation.y = currentRotY;
                 slabGroup.rotation.x = currentRotX;
+            }
+            if (mannequinGroup) {
+                mannequinGroup.rotation.y = currentRotY;
+                mannequinGroup.rotation.x = currentRotX * 0.6;
             }
             renderOnce();
         }
@@ -1122,18 +1558,28 @@ export function initProductViewer3D() {
     };
 
     function animateProduct() {
-        if (!isVisible || isPageHidden || isDisposed || !is3dOpen || reduced) {
+        if (!isVisible || isPageHidden || isDisposed || activeMode === '2d' || reduced) {
             frameId = null;
             return;
         }
-        if (!isDragging) {
-            targetRotY += 0.0032;
+        const t = (performance.now() - t0) * 0.001;
+        if (!isDragging && isAutoSpin) {
+            targetRotY += activeMode === 'mannequin' ? 0.0042 : 0.0032;
         }
         currentRotY += (targetRotY - currentRotY) * 0.12;
         currentRotX += (targetRotX - currentRotX) * 0.12;
-        if (slabGroup) {
+        currentCamZ += (targetCamZ - currentCamZ) * 0.12;
+        if (camera) {
+            camera.position.z = currentCamZ;
+        }
+        if (slabGroup && slabGroup.visible) {
             slabGroup.rotation.y = currentRotY;
             slabGroup.rotation.x = currentRotX;
+        }
+        if (mannequinGroup && mannequinGroup.visible) {
+            mannequinGroup.rotation.y = currentRotY;
+            mannequinGroup.rotation.x = currentRotX * 0.6;
+            mannequinHelper?.update(t, 0.1);
         }
         renderOnce();
         frameId = requestAnimationFrame(animateProduct);
@@ -1158,7 +1604,7 @@ export function initProductViewer3D() {
         const h0 = Math.max(canvasHost.clientHeight, 1);
         scene = new THREE.Scene();
         camera = new THREE.PerspectiveCamera(38, w0 / h0, 0.1, 40);
-        camera.position.set(0, 0.1, 4.9);
+        camera.position.set(0, 0.1, currentCamZ);
 
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
         renderer.setSize(w0, h0);
@@ -1169,31 +1615,36 @@ export function initProductViewer3D() {
         canvasHost.innerHTML = '';
         canvasHost.appendChild(renderer.domElement);
 
-        scene.add(new THREE.AmbientLight(0xf6f0e6, 1.35));
-        const keyLight = new THREE.DirectionalLight(0xfff4e4, 1.9);
+        ambientLight = new THREE.AmbientLight(0xf6f0e6, 1.38);
+        scene.add(ambientLight);
+        keyLight = new THREE.DirectionalLight(0xfff4e4, 1.9);
         keyLight.position.set(3, 4.5, 5);
         scene.add(keyLight);
 
-        const brassRim = new THREE.PointLight(0xd9b98c, 2.4, 14);
+        brassRim = new THREE.PointLight(0xd9b98c, 2.4, 14);
         brassRim.position.set(3.5, 2, -2.5);
         scene.add(brassRim);
 
-        const warmFill = new THREE.PointLight(0xb5502f, 1.6, 14);
+        warmFill = new THREE.PointLight(0xb5502f, 1.6, 14);
         warmFill.position.set(-3.5, -1.5, 2.5);
         scene.add(warmFill);
 
-        const brassMat = trackMat(new THREE.MeshStandardMaterial({
-            color: 0xd9b98c,
-            roughness: 0.25,
-            metalness: 0.68,
-        }));
-        const espressoMat = trackMat(new THREE.MeshStandardMaterial({
-            color: 0x262220,
-            roughness: 0.45,
-            metalness: 0.2,
-        }));
+        const brassMat = trackMat(
+            new THREE.MeshStandardMaterial({
+                color: 0xd9b98c,
+                roughness: 0.25,
+                metalness: 0.68,
+            })
+        );
+        const espressoMat = trackMat(
+            new THREE.MeshStandardMaterial({
+                color: 0x262220,
+                roughness: 0.45,
+                metalness: 0.2,
+            })
+        );
 
-        // Catwalk Floor Pedestal
+        // Catwalk Floor Pedestal + Overhead Volumetric Beam
         const baseMesh = new THREE.Mesh(
             trackGeo(new THREE.CylinderGeometry(1.65, 1.8, 0.16, 48)),
             espressoMat
@@ -1209,41 +1660,89 @@ export function initProductViewer3D() {
         baseRing.position.set(0, -1.53, 0);
         scene.add(baseRing);
 
-        // 3D Brushed-Brass Framed Product Slab
+        const spotBeam = new THREE.Mesh(
+            trackGeo(new THREE.ConeGeometry(1.5, 3.6, 28, 1, true)),
+            trackMat(
+                new THREE.MeshBasicMaterial({
+                    color: 0xd9b98c,
+                    transparent: true,
+                    opacity: 0.05,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false,
+                    side: THREE.DoubleSide,
+                })
+            )
+        );
+        spotBeam.position.set(0, 0.22, 0);
+        scene.add(spotBeam);
+
+        // Mode 1: Curved 3D Framed Product Slab + Engraved Atelier Back Certificate
         slabGroup = new THREE.Group();
         slabGroup.position.set(0, 0.08, 0);
         slabGroup.rotation.y = currentRotY;
         scene.add(slabGroup);
 
-        const bezel = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(2.04, 2.68, 0.12)), brassMat);
-        slabGroup.add(bezel);
-
-        const innerBody = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.92, 2.56, 0.13)), espressoMat);
-        slabGroup.add(innerBody);
-
-        photoMat = trackMat(new THREE.MeshStandardMaterial({
-            color: 0xf6f0e6,
-            roughness: 0.36,
-            metalness: 0.04,
-        }));
-        const frontPhoto = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(1.92, 2.56)), photoMat);
-        frontPhoto.position.z = 0.069;
-        slabGroup.add(frontPhoto);
-
-        // Back Atelier Signature Emblem Plate (visible when rotated 180 deg)
-        const backPlate = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(1.3, 1.8, 0.02)), brassMat);
-        backPlate.position.z = -0.068;
-        slabGroup.add(backPlate);
-
-        const backInner = new THREE.Mesh(
-            trackGeo(new THREE.BoxGeometry(1.16, 1.66, 0.026)),
-            trackMat(new THREE.MeshStandardMaterial({ color: 0xb5502f, roughness: 0.45, metalness: 0.15 }))
+        photoMat = trackMat(
+            new THREE.MeshStandardMaterial({
+                color: 0xf6f0e6,
+                roughness: 0.36,
+                metalness: 0.04,
+            })
         );
-        backInner.position.z = -0.072;
-        slabGroup.add(backInner);
+        const curvedPanel = createCurvedFramePanel(trackGeo, trackMat, {
+            arcRadius: 4.5,
+            arcHeight: 2.58,
+            arcTheta: 0.43,
+            brassMat,
+            espressoMat,
+            photoMat,
+            modelIndex: 0,
+        });
+        slabGroup.add(curvedPanel.group);
+
+        backPlaqueTex = createAtelierBackPlaqueTexture(
+            viewer.dataset.productTitle || '',
+            viewer.dataset.productBrand || '',
+            viewer.dataset.productPrice || ''
+        );
+        if (backPlaqueTex) {
+            const backPlaqueMat = trackMat(
+                new THREE.MeshStandardMaterial({
+                    map: backPlaqueTex,
+                    roughness: 0.35,
+                    metalness: 0.14,
+                })
+            );
+            const backPlaque = new THREE.Mesh(
+                trackGeo(new THREE.PlaneGeometry(1.78, 2.38)),
+                backPlaqueMat
+            );
+            backPlaque.rotation.y = Math.PI;
+            backPlaque.position.z = -0.095;
+            slabGroup.add(backPlaque);
+        }
+
+        // Mode 2: Interactive Color-Reactive Tailored Mannequin Bust
+        mannequinGroup = new THREE.Group();
+        mannequinGroup.position.set(0, -0.02, 0);
+        mannequinGroup.visible = false;
+        scene.add(mannequinGroup);
+
+        mannequinHelper = createSculptedMannequin3D(trackGeo, trackMat, currentColorHex);
+        mannequinHelper.group.scale.set(1.36, 1.36, 1.36);
+        mannequinGroup.add(mannequinHelper.group);
+
+        const haloRing = new THREE.Mesh(
+            trackGeo(new THREE.TorusGeometry(1.05, 0.015, 10, 64)),
+            brassMat
+        );
+        haloRing.rotation.set(Math.PI * 0.42, 0.25, 0);
+        haloRing.position.y = 0.05;
+        mannequinGroup.add(haloRing);
 
         texLoader = new THREE.TextureLoader();
         loadProductTexture(currentImageUrl);
+        applyLightingMood(lightingMood);
 
         renderer.domElement.addEventListener('pointerdown', onPointerDown);
         renderer.domElement.addEventListener('pointermove', onPointerMove);
@@ -1254,7 +1753,7 @@ export function initProductViewer3D() {
         observer = new IntersectionObserver(
             (entries) => {
                 isVisible = Boolean(entries[0]?.isIntersecting);
-                if (isVisible && is3dOpen && !isPageHidden && !reduced && frameId === null) {
+                if (isVisible && activeMode !== '2d' && !isPageHidden && !reduced && frameId === null) {
                     animateProduct();
                 }
             },
@@ -1265,20 +1764,23 @@ export function initProductViewer3D() {
         return true;
     };
 
-    const toggleLabelEl = toggleBtn.querySelector('[data-product-3d-label]');
+    const toggleLabelEl = toggleBtn?.querySelector('[data-product-3d-label]');
 
-    const onToggleClick = () => {
-        const nextOpen = !is3dOpen;
-        if (nextOpen) {
+    const setMode = (nextMode) => {
+        const normalized = nextMode === 'slab' || nextMode === 'mannequin' ? nextMode : '2d';
+        if (normalized !== '2d') {
             stage2d.classList.add('hidden');
             stage3d.classList.remove('hidden');
             if (!ensureWebGL()) {
                 stage3d.classList.add('hidden');
                 stage2d.classList.remove('hidden');
-                toggleBtn.disabled = true;
+                activeMode = '2d';
                 return;
             }
-            is3dOpen = true;
+            activeMode = normalized;
+            if (slabGroup) slabGroup.visible = normalized === 'slab';
+            if (mannequinGroup) mannequinGroup.visible = normalized === 'mannequin';
+
             requestAnimationFrame(() => {
                 onResize();
                 if (reduced) {
@@ -1288,7 +1790,7 @@ export function initProductViewer3D() {
                 }
             });
         } else {
-            is3dOpen = false;
+            activeMode = '2d';
             if (frameId !== null) {
                 cancelAnimationFrame(frameId);
                 frameId = null;
@@ -1297,12 +1799,74 @@ export function initProductViewer3D() {
             stage2d.classList.remove('hidden');
         }
 
-        toggleBtn.dataset.active = is3dOpen ? '1' : '0';
-        toggleBtn.setAttribute('aria-pressed', is3dOpen ? 'true' : 'false');
-        if (toggleLabelEl) {
-            toggleLabelEl.textContent = is3dOpen ? 'العودة لعرض الصور' : 'معاينة 3D تفاعلية (360°)';
+        modeButtons.forEach((btn) => {
+            const modeVal = btn.getAttribute('data-product-3d-mode') || '';
+            const active = modeVal === activeMode;
+            btn.dataset.active = active ? '1' : '0';
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+
+        if (toggleBtn && modeButtons.length <= 1) {
+            toggleBtn.dataset.active = activeMode !== '2d' ? '1' : '0';
+            toggleBtn.setAttribute('aria-pressed', activeMode !== '2d' ? 'true' : 'false');
+            if (toggleLabelEl) {
+                toggleLabelEl.textContent = activeMode !== '2d' ? 'العودة لعرض الصور' : 'معاينة 3D تفاعلية (360°)';
+            }
         }
     };
+
+    const modeHandlers = modeButtons.map((btn) => {
+        const handler = () => {
+            const requested = btn.getAttribute('data-product-3d-mode') || '2d';
+            setMode(requested);
+        };
+        btn.addEventListener('click', handler);
+        return { btn, handler };
+    });
+
+    const onLegacyToggle = () => {
+        if (modeButtons.length > 1) return;
+        setMode(activeMode === '2d' ? 'slab' : '2d');
+    };
+    if (toggleBtn && modeButtons.length <= 1) {
+        toggleBtn.addEventListener('click', onLegacyToggle);
+    }
+
+    const onZoomIn = () => {
+        targetCamZ = Math.max(3.15, targetCamZ - 0.55);
+        if (reduced && camera) {
+            currentCamZ = targetCamZ;
+            camera.position.z = currentCamZ;
+            renderOnce();
+        }
+    };
+    const onZoomOut = () => {
+        targetCamZ = Math.min(6.3, targetCamZ + 0.55);
+        if (reduced && camera) {
+            currentCamZ = targetCamZ;
+            camera.position.z = currentCamZ;
+            renderOnce();
+        }
+    };
+    const onToggleSpin = () => {
+        isAutoSpin = !isAutoSpin;
+        if (spinBtn) {
+            spinBtn.dataset.active = isAutoSpin ? '1' : '0';
+            spinBtn.setAttribute('aria-pressed', isAutoSpin ? 'true' : 'false');
+        }
+    };
+    if (spinBtn) {
+        spinBtn.dataset.active = isAutoSpin ? '1' : '0';
+        spinBtn.setAttribute('aria-pressed', isAutoSpin ? 'true' : 'false');
+    }
+    const onToggleLight = () => {
+        applyLightingMood(lightingMood === 'warm' ? 'evening' : 'warm');
+    };
+
+    zoomInBtn?.addEventListener('click', onZoomIn);
+    zoomOutBtn?.addEventListener('click', onZoomOut);
+    spinBtn?.addEventListener('click', onToggleSpin);
+    lightBtn?.addEventListener('click', onToggleLight);
 
     const onImageChange = (e) => {
         const nextUrl = safeUrl(e.detail?.url || '');
@@ -1315,6 +1879,17 @@ export function initProductViewer3D() {
         }
     };
 
+    const onColorChange = (e) => {
+        const hex = e.detail?.hex;
+        if (typeof hex === 'string' && hex.trim()) {
+            currentColorHex = hex.trim();
+            mannequinHelper?.setColor(currentColorHex, reduced);
+            if (reduced && activeMode === 'mannequin') {
+                renderOnce();
+            }
+        }
+    };
+
     const disposeProductViewer = () => {
         if (isDisposed) return;
         isDisposed = true;
@@ -1323,8 +1898,16 @@ export function initProductViewer3D() {
             frameId = null;
         }
         observer?.disconnect();
-        toggleBtn.removeEventListener('click', onToggleClick);
+        modeHandlers.forEach(({ btn, handler }) => btn.removeEventListener('click', handler));
+        if (toggleBtn && modeButtons.length <= 1) {
+            toggleBtn.removeEventListener('click', onLegacyToggle);
+        }
+        zoomInBtn?.removeEventListener('click', onZoomIn);
+        zoomOutBtn?.removeEventListener('click', onZoomOut);
+        spinBtn?.removeEventListener('click', onToggleSpin);
+        lightBtn?.removeEventListener('click', onToggleLight);
         window.removeEventListener('sadeem:product-image-change', onImageChange);
+        window.removeEventListener('sadeem:product-color-change', onColorChange);
         window.removeEventListener('resize', onResize);
         window.removeEventListener('pagehide', onPageHide);
         window.removeEventListener('pageshow', onPageShow);
@@ -1336,6 +1919,7 @@ export function initProductViewer3D() {
             sharedGeos.forEach((g) => g.dispose());
             sharedMats.forEach((m) => m.dispose());
             activeTex?.dispose();
+            backPlaqueTex?.dispose();
             renderer.dispose();
         }
     };
@@ -1356,16 +1940,20 @@ export function initProductViewer3D() {
         if (e.persisted && !isDisposed) {
             isPageHidden = false;
             onResize();
-            if (is3dOpen && isVisible && !reduced && frameId === null) {
+            if (activeMode !== '2d' && isVisible && !reduced && frameId === null) {
                 animateProduct();
             }
         }
     };
 
-    toggleBtn.addEventListener('click', onToggleClick);
     window.addEventListener('sadeem:product-image-change', onImageChange);
+    window.addEventListener('sadeem:product-color-change', onColorChange);
     window.addEventListener('pagehide', onPageHide);
     window.addEventListener('pageshow', onPageShow);
+
+    if (window.location.hash === '#stage-3d') {
+        setMode('slab');
+    }
 }
 
 export function initAmbientAtelierBanner3D() {
@@ -1564,11 +2152,453 @@ export function initAmbientAtelierBanner3D() {
     animateBanner();
 }
 
+export function initRunwayCoverflow3D() {
+    if (prefersReducedMotion() || window.matchMedia('(pointer: coarse)').matches) {
+        return;
+    }
+
+    const track = document.querySelector('[data-runway-coverflow]');
+    if (!track || track.dataset.coverflowBound === '1') {
+        return;
+    }
+    track.dataset.coverflowBound = '1';
+
+    const items = Array.from(track.querySelectorAll('[data-coverflow-item]'));
+    if (!items.length) {
+        return;
+    }
+
+    let rafId = null;
+    const updateCoverflow = () => {
+        rafId = null;
+        const rect = track.getBoundingClientRect();
+        if (!rect.width) return;
+        const centerX = rect.left + rect.width * 0.5;
+        const halfSpan = Math.max(rect.width * 0.54, 1);
+
+        items.forEach((item) => {
+            const r = item.getBoundingClientRect();
+            const itemCenter = r.left + r.width * 0.5;
+            const rawNorm = (itemCenter - centerX) / halfSpan;
+            const norm = Math.max(-1, Math.min(1, rawNorm));
+            const absN = Math.abs(norm);
+            const rotY = -norm * 12;
+            const tz = (1 - absN) * 22 - 10;
+            const sc = 1 - absN * 0.055;
+            item.style.transform = `perspective(1200px) rotateY(${rotY.toFixed(2)}deg) translateZ(${tz.toFixed(1)}px) scale(${sc.toFixed(3)})`;
+        });
+    };
+
+    const scheduleUpdate = () => {
+        if (rafId !== null) return;
+        rafId = requestAnimationFrame(updateCoverflow);
+    };
+
+    track.addEventListener('scroll', scheduleUpdate, { passive: true });
+    window.addEventListener('resize', scheduleUpdate, { passive: true });
+    window.addEventListener(
+        'pagehide',
+        (e) => {
+            if (!e.persisted) {
+                track.removeEventListener('scroll', scheduleUpdate);
+                window.removeEventListener('resize', scheduleUpdate);
+                if (rafId !== null) cancelAnimationFrame(rafId);
+            }
+        },
+        { once: true }
+    );
+
+    updateCoverflow();
+}
+
+export function initShopRunway3D() {
+    const stage = document.querySelector('[data-shop-3d-stage]');
+    if (!stage || stage.dataset.shopRunwayBound === '1') {
+        return;
+    }
+    stage.dataset.shopRunwayBound = '1';
+
+    const canvasHost = stage.querySelector('[data-shop-3d-canvas]');
+    const fallbackEl = stage.querySelector('[data-shop-3d-fallback]');
+    const itemEls = Array.from(stage.querySelectorAll('[data-shop-3d-item]'));
+    const prevBtn = stage.querySelector('[data-shop-3d-prev]');
+    const nextBtn = stage.querySelector('[data-shop-3d-next]');
+    const titleEl = stage.querySelector('[data-shop-3d-title]');
+    const priceEl = stage.querySelector('[data-shop-3d-price]');
+    const linkEl = stage.querySelector('[data-shop-3d-link]');
+    const counterEl = stage.querySelector('[data-shop-3d-counter]');
+
+    const items = itemEls.map((el) => ({
+        title: el.dataset.title || '',
+        price: el.dataset.price || '',
+        image: el.dataset.image || '',
+        url: el.dataset.url || '#',
+    }));
+
+    if (!canvasHost || !items.length) {
+        return;
+    }
+
+    const reduced = prefersReducedMotion();
+    const total = items.length;
+    const stepAngle = (Math.PI * 2) / total;
+    let activeIdx = 0;
+
+    const syncActiveUI = (rawIdx) => {
+        const idx = ((rawIdx % total) + total) % total;
+        activeIdx = idx;
+        const activeItem = items[idx];
+
+        itemEls.forEach((btn, i) => {
+            const active = i === idx;
+            btn.dataset.active = active ? '1' : '0';
+            btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+        });
+        if (titleEl) titleEl.textContent = activeItem.title;
+        if (priceEl) priceEl.textContent = activeItem.price;
+        if (linkEl) linkEl.setAttribute('href', safeUrl(activeItem.url));
+        if (counterEl) {
+            counterEl.textContent = `${String(idx + 1).padStart(2, '0')} / ${String(total).padStart(2, '0')}`;
+        }
+        const fallbackImg = fallbackEl?.querySelector('img');
+        if (fallbackImg && fallbackEl && !fallbackEl.classList.contains('hidden')) {
+            if (activeItem.image) fallbackImg.src = activeItem.image;
+            fallbackImg.alt = activeItem.title;
+        }
+    };
+    syncActiveUI(0);
+
+    let renderer;
+    try {
+        renderer = new THREE.WebGLRenderer({
+            alpha: true,
+            antialias: true,
+            powerPreference: 'high-performance',
+        });
+    } catch {
+        itemEls.forEach((btn, i) => btn.addEventListener('click', () => syncActiveUI(i)));
+        prevBtn?.addEventListener('click', () => syncActiveUI(activeIdx - 1));
+        nextBtn?.addEventListener('click', () => syncActiveUI(activeIdx + 1));
+        return;
+    }
+
+    if (fallbackEl) fallbackEl.classList.add('hidden');
+
+    const scene = new THREE.Scene();
+    const w0 = Math.max(canvasHost.clientWidth, 1);
+    const h0 = Math.max(canvasHost.clientHeight, 1);
+    const camera = new THREE.PerspectiveCamera(39, w0 / h0, 0.1, 45);
+    let baseCamZ = w0 < 540 ? 6.8 : 5.75;
+    camera.position.set(0, 0.42, baseCamZ);
+    camera.lookAt(0, 0.04, 0);
+
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
+    renderer.setSize(w0, h0);
+    renderer.outputColorSpace = THREE.SRGBColorSpace;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.08;
+    renderer.domElement.className = 'w-full h-full block';
+    canvasHost.innerHTML = '';
+    canvasHost.appendChild(renderer.domElement);
+
+    scene.add(new THREE.AmbientLight(0xf6f0e6, 1.32));
+    const keyLight = new THREE.DirectionalLight(0xfff4e4, 1.85);
+    keyLight.position.set(2.5, 5, 5.5);
+    scene.add(keyLight);
+
+    const terracottaRim = new THREE.PointLight(0xb5502f, 2.2, 14);
+    terracottaRim.position.set(-3.8, 1.2, 2.2);
+    scene.add(terracottaRim);
+
+    const brassRim = new THREE.PointLight(0xd9b98c, 2.2, 14);
+    brassRim.position.set(3.8, 1.8, -1.5);
+    scene.add(brassRim);
+
+    const sharedGeos = [];
+    const sharedMats = [];
+    const loadedTextures = [];
+    const trackGeo = (g) => {
+        sharedGeos.push(g);
+        return g;
+    };
+    const trackMat = (m) => {
+        sharedMats.push(m);
+        return m;
+    };
+
+    const brassMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xd9b98c, roughness: 0.24, metalness: 0.72 }));
+    const espressoMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x262220, roughness: 0.5, metalness: 0.18 }));
+
+    const pedestal = new THREE.Mesh(
+        trackGeo(new THREE.CylinderGeometry(3.0, 3.2, 0.22, 56)),
+        trackMat(new THREE.MeshStandardMaterial({ color: 0x1c1816, roughness: 0.26, metalness: 0.24 }))
+    );
+    pedestal.position.y = -1.45;
+    scene.add(pedestal);
+
+    const haloRing = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(3.04, 0.036, 14, 84)), brassMat);
+    haloRing.rotation.x = Math.PI * 0.5;
+    haloRing.position.y = -1.33;
+    scene.add(haloRing);
+
+    const centerMannequin = createSculptedMannequin3D(trackGeo, trackMat, '#B5502F');
+    const mannequinAnchor = new THREE.Group();
+    mannequinAnchor.position.set(-1.18, -0.24, 1.48);
+    mannequinAnchor.add(centerMannequin.group);
+    scene.add(mannequinAnchor);
+
+    const carouselGroup = new THREE.Group();
+    carouselGroup.position.set(0.32, 0.1, -0.22);
+    scene.add(carouselGroup);
+
+    const texLoader = new THREE.TextureLoader();
+    const clickableMeshes = [];
+    let isDisposed = false;
+    let isPageHidden = false;
+    let isVisible = true;
+    let frameId = null;
+    const t0 = performance.now();
+
+    const renderOnce = () => {
+        if (!isDisposed) renderer.render(scene, camera);
+    };
+
+    const panelRadius = 2.18;
+    items.forEach((item, i) => {
+        const angle = i * stepAngle;
+        const slot = new THREE.Group();
+        slot.position.set(Math.sin(angle) * panelRadius, 0, Math.cos(angle) * panelRadius);
+        slot.rotation.y = angle;
+
+        const photoMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xf6f0e6, roughness: 0.35, metalness: 0.04 }));
+        if (item.image) {
+            texLoader.load(item.image, (tex) => {
+                if (isDisposed) {
+                    tex.dispose();
+                    return;
+                }
+                tex.colorSpace = THREE.SRGBColorSpace;
+                loadedTextures.push(tex);
+                photoMat.map = tex;
+                photoMat.color.setHex(0xffffff);
+                photoMat.needsUpdate = true;
+                if (reduced) renderOnce();
+            });
+        }
+
+        const curved = createCurvedFramePanel(trackGeo, trackMat, {
+            arcRadius: 4.1,
+            arcHeight: 1.98,
+            arcTheta: 0.35,
+            brassMat,
+            espressoMat,
+            photoMat,
+            modelIndex: i,
+        });
+        slot.add(curved.group);
+        clickableMeshes.push(...curved.hitMeshes);
+        carouselGroup.add(slot);
+    });
+
+    let targetRotY = 0;
+    let currentRotY = 0;
+    let isDragging = false;
+    let dragStartX = 0;
+    let dragDistance = 0;
+    let userLocked = false;
+    const paletteCycle = ['#B5502F', '#5E6B3A', '#D9B98C', '#262220', '#C45B38'];
+    const raycaster = new THREE.Raycaster();
+    const ndcPointer = new THREE.Vector2();
+
+    const focusItem = (rawIdx) => {
+        const idx = ((rawIdx % total) + total) % total;
+        const desired = -idx * stepAngle;
+        targetRotY += shortestAngleDiff(desired, targetRotY);
+        syncActiveUI(idx);
+        centerMannequin.setColor(paletteCycle[idx % paletteCycle.length], reduced);
+        if (reduced) {
+            currentRotY = targetRotY;
+            carouselGroup.rotation.y = currentRotY;
+            renderOnce();
+        }
+    };
+
+    const itemHandlers = itemEls.map((btn, i) => {
+        const handler = () => {
+            userLocked = true;
+            focusItem(i);
+        };
+        btn.addEventListener('click', handler);
+        return { btn, handler };
+    });
+
+    const onPrev = () => {
+        userLocked = true;
+        focusItem(activeIdx - 1);
+    };
+    const onNext = () => {
+        userLocked = true;
+        focusItem(activeIdx + 1);
+    };
+    prevBtn?.addEventListener('click', onPrev);
+    nextBtn?.addEventListener('click', onNext);
+
+    const onPointerDown = (e) => {
+        isDragging = true;
+        userLocked = true;
+        dragStartX = e.clientX;
+        dragDistance = 0;
+        renderer.domElement.setPointerCapture?.(e.pointerId);
+    };
+    const onPointerMove = (e) => {
+        if (!isDragging) return;
+        const dx = e.clientX - dragStartX;
+        dragStartX = e.clientX;
+        dragDistance += Math.abs(dx);
+        targetRotY += dx * 0.009;
+        if (reduced) {
+            currentRotY = targetRotY;
+            carouselGroup.rotation.y = currentRotY;
+            renderOnce();
+        }
+    };
+    const onPointerUp = (e) => {
+        if (!isDragging) return;
+        isDragging = false;
+        renderer.domElement.releasePointerCapture?.(e.pointerId);
+        if (dragDistance < 7) {
+            const rect = renderer.domElement.getBoundingClientRect();
+            if (rect.width && rect.height) {
+                ndcPointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+                ndcPointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+                raycaster.setFromCamera(ndcPointer, camera);
+                const hits = raycaster.intersectObjects(clickableMeshes, false);
+                const hitIdx = hits[0]?.object?.userData?.modelIndex;
+                if (typeof hitIdx === 'number') {
+                    if (hitIdx === activeIdx) {
+                        const targetUrl = safeUrl(items[activeIdx]?.url);
+                        if (targetUrl !== '#') window.location.href = targetUrl;
+                    } else {
+                        focusItem(hitIdx);
+                    }
+                    return;
+                }
+            }
+        }
+        focusItem(Math.round(-targetRotY / stepAngle));
+    };
+
+    renderer.domElement.addEventListener('pointerdown', onPointerDown);
+    renderer.domElement.addEventListener('pointermove', onPointerMove);
+    renderer.domElement.addEventListener('pointerup', onPointerUp);
+    renderer.domElement.addEventListener('pointercancel', onPointerUp);
+
+    const onResize = () => {
+        if (isDisposed) return;
+        const w = Math.max(canvasHost.clientWidth, 1);
+        const h = Math.max(canvasHost.clientHeight, 1);
+        baseCamZ = w < 540 ? 6.8 : 5.75;
+        camera.aspect = w / h;
+        camera.updateProjectionMatrix();
+        camera.position.z = baseCamZ;
+        renderer.setSize(w, h);
+        if (reduced) renderOnce();
+    };
+    window.addEventListener('resize', onResize, { passive: true });
+
+    const observer = new IntersectionObserver(
+        (entries) => {
+            isVisible = Boolean(entries[0]?.isIntersecting);
+            if (isVisible && !isPageHidden && !reduced && !isDisposed && frameId === null) {
+                animateShopRunway();
+            }
+        },
+        { threshold: 0.05 }
+    );
+    observer.observe(stage);
+
+    const disposeShopRunway = () => {
+        if (isDisposed) return;
+        isDisposed = true;
+        if (frameId !== null) {
+            cancelAnimationFrame(frameId);
+            frameId = null;
+        }
+        observer.disconnect();
+        itemHandlers.forEach(({ btn, handler }) => btn.removeEventListener('click', handler));
+        prevBtn?.removeEventListener('click', onPrev);
+        nextBtn?.removeEventListener('click', onNext);
+        renderer.domElement.removeEventListener('pointerdown', onPointerDown);
+        renderer.domElement.removeEventListener('pointermove', onPointerMove);
+        renderer.domElement.removeEventListener('pointerup', onPointerUp);
+        renderer.domElement.removeEventListener('pointercancel', onPointerUp);
+        window.removeEventListener('resize', onResize);
+        window.removeEventListener('pagehide', onPageHide);
+        window.removeEventListener('pageshow', onPageShow);
+        sharedGeos.forEach((g) => g.dispose());
+        sharedMats.forEach((m) => m.dispose());
+        loadedTextures.forEach((tex) => tex.dispose());
+        renderer.dispose();
+    };
+
+    const onPageHide = (e) => {
+        if (e.persisted) {
+            isPageHidden = true;
+            if (frameId !== null) {
+                cancelAnimationFrame(frameId);
+                frameId = null;
+            }
+            return;
+        }
+        disposeShopRunway();
+    };
+    const onPageShow = (e) => {
+        if (e.persisted && !isDisposed) {
+            isPageHidden = false;
+            onResize();
+            if (isVisible && !reduced && frameId === null) animateShopRunway();
+        }
+    };
+    window.addEventListener('pagehide', onPageHide);
+    window.addEventListener('pageshow', onPageShow);
+
+    if (reduced) {
+        renderOnce();
+        return;
+    }
+
+    function animateShopRunway() {
+        if (!isVisible || isPageHidden || isDisposed) {
+            frameId = null;
+            return;
+        }
+        const t = (performance.now() - t0) * 0.001;
+        if (!isDragging && !userLocked) {
+            targetRotY -= 0.0024;
+            const nearest = ((Math.round(-targetRotY / stepAngle) % total) + total) % total;
+            if (nearest !== activeIdx) {
+                syncActiveUI(nearest);
+                centerMannequin.setColor(paletteCycle[nearest % paletteCycle.length]);
+            }
+        }
+        currentRotY += (targetRotY - currentRotY) * 0.1;
+        carouselGroup.rotation.y = currentRotY;
+        centerMannequin.update(t, 0.08);
+        mannequinAnchor.rotation.y = -currentRotY * 0.4 + Math.sin(t * 0.9) * 0.2;
+        renderer.render(scene, camera);
+        frameId = requestAnimationFrame(animateShopRunway);
+    }
+
+    animateShopRunway();
+}
+
 export function initAtelier3D() {
     initBoutiquePortal3D();
     initProductViewer3D();
+    initShopRunway3D();
     initAmbientAtelierBanner3D();
     initTilt3D();
+    initRunwayCoverflow3D();
     initDressingScroll3D();
     initWardrobeDoors3D();
     initFabricCurtain3D();

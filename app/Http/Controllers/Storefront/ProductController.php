@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Http\Resources\Storefront\Product\QuickViewProductResource;
 use App\Interfaces\Product\ProductCatalogRepositoryInterface;
 use App\Services\CouponService;
+use App\Services\Storefront\FashionDiscoveryService;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,6 +18,7 @@ class ProductController extends Controller
     public function __construct(
         private readonly ProductCatalogRepositoryInterface $catalogRepository,
         private readonly CouponService $couponService,
+        private readonly FashionDiscoveryService $discoveryService,
     ) {}
 
     /**
@@ -51,13 +53,15 @@ class ProductController extends Controller
             'sort' => $sort,
         ];
 
-        $cachedProducts = $this->catalogRepository->filterCatalog($filters, 12, max(1, (int) $request->integer('page', 1)));
-        $products = $this->rebindPaginator($cachedProducts, $request);
+        $shopContentHtml = $this->discoveryService->getRenderedShopHtml(
+            $filters,
+            $sort,
+            max(1, (int) $request->integer('page', 1)),
+            $request->url(),
+            $request->except('page'),
+        );
 
-        $filterOptions = $this->catalogRepository->getFilterOptions();
-        $categories = $filterOptions['categories'];
-
-        return view('storefront.products.shop', compact('products', 'categories', 'filterOptions', 'sort'));
+        return view('storefront.products.shop', ['shopContentHtml' => $shopContentHtml]);
     }
 
     /**

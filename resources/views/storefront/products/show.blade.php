@@ -35,6 +35,9 @@
         })
         ->all();
 
+    $defaultVariantForColor = collect($variantsPayload)->first(static fn (array $v): bool => ($v['stock_quantity'] ?? 0) > 0) ?? ($variantsPayload[0] ?? null);
+    $initialColorHex = $defaultVariantForColor['color_hex'] ?? '#5E6B3A';
+
     $imagesPayload = $product->images
         ->values()
         ->map(static fn ($img): array => [
@@ -95,7 +98,15 @@
          images: @js($imagesPayload),
          fallbackStock: {{ $isInStock ? $availableStock : 0 }},
      })"
-     x-init="$watch('activeImage', (url) => window.dispatchEvent(new CustomEvent('sadeem:product-image-change', { detail: { url } })))">
+     x-init="
+         $watch('activeImage', (url) => window.dispatchEvent(new CustomEvent('sadeem:product-image-change', { detail: { url } })));
+         $watch('selectedColorId', (cid) => {
+             const found = colors().find((c) => c.id === cid);
+             if (found) {
+                 window.dispatchEvent(new CustomEvent('sadeem:product-color-change', { detail: { hex: found.hex, name: found.name } }));
+             }
+         });
+     ">
 
     <div class="w-full px-4 sm:px-8 lg:px-12 2xl:px-20 space-y-8">
 
@@ -120,22 +131,44 @@
         <div class="bg-white border border-surface-border rounded-2xl p-5 sm:p-8 shadow-sm">
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
 
-                {{-- Gallery & Interactive 3D Viewer Column --}}
-                <div class="lg:col-span-6 space-y-4 scene-3d"
+                {{-- Gallery & Interactive 3D Studio Column --}}
+                <div id="stage-3d"
+                     class="lg:col-span-6 space-y-4 scene-3d"
                      data-product-3d-viewer
-                     data-initial-image="{{ $defaultImage }}">
-                    <div class="flex items-center justify-between gap-3">
-                        <span class="text-xs font-bold text-charcoal-muted">استعرض القطعة</span>
-                        <button type="button"
-                                data-product-3d-toggle
-                                data-active="0"
-                                aria-pressed="false"
-                                class="product-3d-toggle px-4 py-2 min-h-[40px] rounded-xl border border-surface-border bg-canvas-base hover:border-primary-600 text-xs font-bold text-charcoal-heading inline-flex items-center gap-2 transition-colors cursor-pointer">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
-                            </svg>
-                            <span data-product-3d-label>معاينة 3D تفاعلية (360°)</span>
-                        </button>
+                     data-initial-image="{{ $defaultImage }}"
+                     data-initial-color="{{ $initialColorHex }}"
+                     data-product-title="{{ $product->name }}"
+                     data-product-brand="{{ $product->brand?->name ?? settings('site_name', 'سَديم للأزياء') }}"
+                     data-product-price="{{ $isQuoteOnly ? 'تواصل للسعر' : number_format($finalPrice, 0) . ' ج.م' }}">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <span class="text-xs font-bold text-charcoal-muted">استوديو عرض القطعة</span>
+                        <div class="inline-flex flex-wrap items-center gap-1.5 p-1 rounded-xl bg-canvas-subtle border border-surface-border">
+                            <button type="button"
+                                    data-product-3d-mode="2d"
+                                    data-active="1"
+                                    aria-pressed="true"
+                                    class="product-3d-mode-btn px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-bold text-charcoal-heading transition-colors cursor-pointer">
+                                صور الاستوديو
+                            </button>
+                            <button type="button"
+                                    data-product-3d-mode="slab"
+                                    data-product-3d-toggle
+                                    data-active="0"
+                                    aria-pressed="false"
+                                    class="product-3d-mode-btn px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-bold text-charcoal-heading inline-flex items-center gap-1.5 transition-colors cursor-pointer">
+                                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+                                </svg>
+                                <span data-product-3d-label>عرض 3D 360°</span>
+                            </button>
+                            <button type="button"
+                                    data-product-3d-mode="mannequin"
+                                    data-active="0"
+                                    aria-pressed="false"
+                                    class="product-3d-mode-btn px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-bold text-charcoal-heading transition-colors cursor-pointer">
+                                مجسم اللون 3D
+                            </button>
+                        </div>
                     </div>
 
                     {{-- 2D Photo Stage with Subtle 3D Pointer Tilt --}}
@@ -158,13 +191,47 @@
                         @endif
                     </div>
 
-                    {{-- Interactive Three.js 360 Product Slab Stage --}}
+                    {{-- Interactive Three.js 360 Product Studio Stage --}}
                     <div data-product-3d-stage
                          class="hidden relative aspect-[3/4] rounded-2xl border border-[#D9B98C]/40 bg-[#1C1816] shadow-xl overflow-hidden">
                         <div class="absolute top-3 start-3 z-10 px-3 py-1.5 rounded-full bg-[#262220]/90 border border-[#D9B98C]/35 text-[11px] font-bold text-[#D9B98C] pointer-events-none">
-                            اسحب لتدوير القطعة 360°
+                            اسحب لتدوير المجسم أو اللوحة 360°
                         </div>
                         <div data-product-3d-canvas class="showroom-3d-viewport w-full h-full"></div>
+
+                        {{-- Bottom Studio Controls: Zoom, Spin, Atelier Lighting --}}
+                        <div class="absolute bottom-3 inset-x-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-auto">
+                            <div class="flex items-center gap-1.5">
+                                <button type="button"
+                                        data-product-3d-zoom="in"
+                                        aria-label="تكبير العرض 3D"
+                                        class="product-3d-ctrl-btn w-9 h-9 rounded-lg bg-[#262220]/90 hover:bg-primary-600 border border-[#D9B98C]/35 text-white text-sm font-black flex items-center justify-center cursor-pointer">
+                                    +
+                                </button>
+                                <button type="button"
+                                        data-product-3d-zoom="out"
+                                        aria-label="تصغير العرض 3D"
+                                        class="product-3d-ctrl-btn w-9 h-9 rounded-lg bg-[#262220]/90 hover:bg-primary-600 border border-[#D9B98C]/35 text-white text-sm font-black flex items-center justify-center cursor-pointer">
+                                    -
+                                </button>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button"
+                                        data-product-3d-spin
+                                        data-active="1"
+                                        aria-pressed="true"
+                                        class="product-3d-ctrl-btn px-3 h-9 rounded-lg bg-[#262220]/90 border border-[#D9B98C]/35 text-[11px] font-bold text-white cursor-pointer">
+                                    دوران تلقائي
+                                </button>
+                                <button type="button"
+                                        data-product-3d-light
+                                        data-active="0"
+                                        aria-pressed="false"
+                                        class="product-3d-ctrl-btn px-3 h-9 rounded-lg bg-[#262220]/90 border border-[#D9B98C]/35 text-[11px] font-bold text-white cursor-pointer">
+                                    <span data-product-3d-light-label>إضاءة نهارية</span>
+                                </button>
+                            </div>
+                        </div>
                     </div>
 
                     {{-- Thumbnails --}}

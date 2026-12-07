@@ -23,20 +23,23 @@
          dir="rtl"
          x-data="productCard({ defaultImage: @js($defaultImage), addUrl: @js(route('AddToCart', $product->id)) })">
 
-    {{-- Editorial Portrait Media Frame --}}
-    <div class="relative aspect-[3/4] bg-canvas-subtle overflow-hidden rounded-t-2xl">
-        <a href="{{ $detailUrl }}" class="block w-full h-full">
-            <img :src="activeImage"
-                 src="{{ $defaultImage }}"
-                 alt="{{ $product->name }}"
-                 loading="lazy"
-                 class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300">
-        </a>
+    {{-- Editorial Portrait Media Frame (inner overflow-hidden preserves 3D depth on floating controls) --}}
+    <div class="relative aspect-[3/4] bg-canvas-subtle">
+        <div class="absolute inset-0 rounded-t-2xl overflow-hidden">
+            <a href="{{ $detailUrl }}" class="block w-full h-full">
+                <img :src="activeImage"
+                     src="{{ $defaultImage }}"
+                     alt="{{ $product->name }}"
+                     loading="lazy"
+                     class="w-full h-full object-cover group-hover:scale-[1.03] transition-transform duration-300">
+            </a>
+        </div>
 
-        {{-- Quick View Trigger --}}
+        {{-- Quick View Trigger (pops forward on 3D tilt) --}}
         <button type="button"
+                data-depth-z="22"
                 @click.prevent="$dispatch('open-quick-view', { id: {{ $product->id }} })"
-                class="absolute top-3 end-3 w-11 h-11 rounded-full bg-white/95 hover:bg-charcoal-heading text-charcoal-heading hover:text-white border border-surface-border flex items-center justify-center shadow-sm transition-colors cursor-pointer"
+                class="absolute top-3 end-3 z-10 w-11 h-11 rounded-full bg-white/95 hover:bg-charcoal-heading text-charcoal-heading hover:text-white border border-surface-border flex items-center justify-center shadow-sm transition-colors cursor-pointer"
                 title="معاينة سريعة"
                 aria-label="معاينة سريعة {{ $product->name }}">
             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -45,8 +48,18 @@
             </svg>
         </button>
 
+        {{-- Floating 3D Studio Direct Link --}}
+        <a href="{{ $detailUrl }}#stage-3d"
+           data-depth-z="26"
+           class="absolute bottom-3 start-3 z-10 px-3 py-1.5 min-h-[36px] rounded-full bg-[#262220]/90 hover:bg-primary-600 border border-[#D9B98C]/45 text-white text-[11px] font-bold inline-flex items-center gap-1.5 shadow-md transition-colors">
+            <svg class="w-3.5 h-3.5 text-[#D9B98C]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 16V8a2 2 0 00-1-1.73l-7-4a2 2 0 00-2 0l-7 4A2 2 0 003 8v8a2 2 0 001 1.73l7 4a2 2 0 002 0l7-4A2 2 0 0021 16z"/>
+            </svg>
+            <span>معاينة 3D</span>
+        </a>
+
         {{-- Top Badges --}}
-        <div class="absolute top-3 start-3 flex flex-col items-start gap-1.5 pointer-events-none">
+        <div data-depth-z="24" class="absolute top-3 start-3 z-10 flex flex-col items-start gap-1.5 pointer-events-none">
             @if($hasDiscount && $discountPercent > 0)
                 <span class="px-2.5 py-1 rounded-full bg-primary-600 text-white text-[11px] font-bold tabular-nums shadow-sm">
                     خصم {{ $discountPercent }}%
