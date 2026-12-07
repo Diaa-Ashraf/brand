@@ -5,7 +5,7 @@
     <div class="w-full px-4 sm:px-8 lg:px-12 2xl:px-20 space-y-8">
         <nav class="text-xs text-charcoal-muted"><a href="{{ route('site.home') }}" class="hover:text-primary-700">الرئيسية</a> / <b class="text-charcoal-heading">فروعنا</b></nav>
         <section data-reveal-3d class="relative overflow-hidden bg-[#262220] text-white border border-[#D9B98C]/30 p-8 sm:p-12 rounded-3xl shadow-xl">
-            <div data-atelier-banner-3d class="hidden md:block absolute inset-0 w-full h-full opacity-75 pointer-events-none z-0"></div>
+            <div data-atelier-banner-3d class="block absolute inset-0 w-full h-full opacity-55 md:opacity-75 pointer-events-none z-0"></div>
             <div class="relative z-10">
                 <span class="text-xs text-accent-300 tracking-widest">زورونا</span>
                 <h1 class="mt-3 text-3xl sm:text-4xl font-black text-white">فروع {{ settings('site_name', 'سَديم للأزياء') }}</h1>

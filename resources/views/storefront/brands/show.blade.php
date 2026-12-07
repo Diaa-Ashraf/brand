@@ -9,7 +9,7 @@
 
         {{-- Brand Header --}}
         <div data-reveal-3d class="relative overflow-hidden bg-[#262220] text-white border border-[#D9B98C]/30 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-6">
-            <div data-atelier-banner-3d class="hidden md:block absolute inset-0 w-full h-full opacity-75 pointer-events-none z-0"></div>
+            <div data-atelier-banner-3d class="block absolute inset-0 w-full h-full opacity-55 md:opacity-75 pointer-events-none z-0"></div>
             <div class="relative z-10 flex items-center gap-5 min-w-0 flex-1">
                 <div class="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl bg-white border border-[#D9B98C]/40 p-3 flex items-center justify-center shrink-0 overflow-hidden shadow-md">
                     @if($brand->image_url)

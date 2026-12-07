@@ -26,7 +26,7 @@
 
         {{-- Category Dark 3D Atelier Header --}}
         <div data-reveal-3d class="relative overflow-hidden bg-[#262220] text-white border border-[#D9B98C]/30 rounded-3xl p-6 sm:p-8 shadow-xl flex flex-col md:flex-row md:items-end justify-between gap-4">
-            <div data-atelier-banner-3d class="hidden md:block absolute inset-0 w-full h-full opacity-75 pointer-events-none z-0"></div>
+            <div data-atelier-banner-3d class="block absolute inset-0 w-full h-full opacity-55 md:opacity-75 pointer-events-none z-0"></div>
             <div class="relative z-10">
                 <nav class="flex items-center gap-2 text-xs text-[#D9B98C] mb-2">
                     <a href="{{ route('site.home') }}" class="hover:text-white transition-colors">الرئيسية</a>

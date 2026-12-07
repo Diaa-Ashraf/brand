@@ -16,7 +16,7 @@
 
  <!-- Hero Section -->
  <div data-reveal-3d class="relative overflow-hidden rounded-3xl bg-[#262220] border border-[#D9B98C]/30 text-white p-6 sm:p-12 shadow-xl">
- <div data-atelier-banner-3d class="hidden md:block absolute inset-0 w-full h-full opacity-75 pointer-events-none z-0"></div>
+ <div data-atelier-banner-3d class="block absolute inset-0 w-full h-full opacity-55 md:opacity-75 pointer-events-none z-0"></div>
  <div class="relative z-10 max-w-2xl space-y-4">
  <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-accent-300/20 text-accent-200 border border-accent-300/30 text-xs font-bold">
  <svg class="w-3.5 h-3.5 text-accent-200" fill="none" stroke="currentColor" viewBox="0 0 24 24">

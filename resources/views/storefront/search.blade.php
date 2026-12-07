@@ -16,7 +16,7 @@
 
  <!-- Dark Espresso 3D Search Header -->
  <div data-reveal-3d class="relative overflow-hidden bg-[#262220] text-white rounded-3xl p-6 sm:p-10 border border-[#D9B98C]/30 shadow-xl space-y-4 text-center">
- <div data-atelier-banner-3d class="hidden md:block absolute inset-0 w-full h-full opacity-75 pointer-events-none z-0"></div>
+ <div data-atelier-banner-3d class="block absolute inset-0 w-full h-full opacity-55 md:opacity-75 pointer-events-none z-0"></div>
  <div class="relative z-10 max-w-3xl mx-auto space-y-4">
  <h1 class="text-2xl sm:text-3xl font-black text-white">
  @if($queryText)

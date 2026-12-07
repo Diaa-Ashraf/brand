@@ -591,6 +591,15 @@ body:not(.horus-admin-shell) :is(a, button, input, select, textarea):focus-visib
         cursor: grabbing;
     }
 
+    .product-3d-viewport {
+        touch-action: none;
+        cursor: grab;
+    }
+
+    .product-3d-viewport:active {
+        cursor: grabbing;
+    }
+
     .runway-avatar-btn {
         transition: border-color 220ms ease, background-color 220ms ease, transform 220ms ease;
     }

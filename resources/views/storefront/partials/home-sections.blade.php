@@ -282,32 +282,32 @@
                     </div>
 
                     {{-- 4 Clickable Layer Steps --}}
-                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-1 gap-2.5">
+                    <div class="grid grid-cols-2 lg:grid-cols-1 gap-2 sm:gap-2.5">
                         @foreach($dressingSteps as $idx => $step)
                             <button type="button"
                                     data-dressing-dot="{{ $idx }}"
                                     data-active="{{ $idx === 0 ? '1' : '0' }}"
                                     aria-pressed="{{ $idx === 0 ? 'true' : 'false' }}"
-                                    class="dressing-step-btn w-full min-h-[54px] text-start p-3.5 rounded-2xl border border-surface-border bg-canvas-subtle hover:border-primary-400 transition-colors flex items-center justify-between gap-3 cursor-pointer">
-                                <div class="flex items-center gap-3 min-w-0">
-                                    <span class="w-8 h-8 rounded-xl bg-[#262220] text-white text-xs font-black flex items-center justify-center shrink-0 tabular-nums">{{ $step['num'] }}</span>
+                                    class="dressing-step-btn w-full min-h-[50px] sm:min-h-[54px] text-start p-2.5 sm:p-3.5 rounded-2xl border border-surface-border bg-canvas-subtle hover:border-primary-400 transition-colors flex items-center justify-between gap-2 sm:gap-3 cursor-pointer">
+                                <div class="flex items-center gap-2 sm:gap-3 min-w-0">
+                                    <span class="w-7 h-7 sm:w-8 sm:h-8 rounded-xl bg-[#262220] text-white text-[11px] sm:text-xs font-black flex items-center justify-center shrink-0 tabular-nums">{{ $step['num'] }}</span>
                                     <div class="min-w-0">
                                         <span class="text-[10px] font-bold text-primary-700 block">{{ $step['tag'] }}</span>
-                                        <span class="text-xs sm:text-sm font-bold text-charcoal-heading truncate block">{{ $step['title'] }}</span>
+                                        <span class="text-[11px] sm:text-sm font-bold text-charcoal-heading truncate block">{{ $step['title'] }}</span>
                                     </div>
                                 </div>
-                                <span class="text-[11px] font-black text-charcoal-muted shrink-0 tabular-nums">{{ $step['price'] }}</span>
+                                <span class="hidden sm:inline text-[11px] font-black text-charcoal-muted shrink-0 tabular-nums">{{ $step['price'] }}</span>
                             </button>
                         @endforeach
                     </div>
                 </div>
 
                 {{-- Center Framed 3D Dressing Studio Mirror --}}
-                <div class="lg:col-span-4 flex justify-center">
+                <div class="order-first lg:order-none lg:col-span-4 flex justify-center">
                     <div data-tilt-3d
                          data-tilt-max="5"
                          data-dressing-mirror
-                         class="card-3d card-3d-glare relative w-full max-w-[440px] aspect-[4/5] rounded-3xl border-2 border-[#D9B98C]/70 bg-[#EFE7DA] shadow-2xl p-2">
+                         class="card-3d card-3d-glare touch-pan-y relative w-full max-w-[440px] aspect-[4/5] rounded-3xl border-2 border-[#D9B98C]/70 bg-[#EFE7DA] shadow-2xl p-2">
                         <div class="relative w-full h-full rounded-2xl overflow-hidden bg-[#EFE7DA]">
                             @foreach($dressingSteps as $idx => $step)
                                 <div data-dressing-step="{{ $idx }}"
@@ -389,7 +389,7 @@
 
                 {{-- 3D Double Wardrobe Stage --}}
                 <div data-wardrobe-stage
-                     class="wardrobe-stage relative min-h-[540px] lg:min-h-[600px] rounded-3xl overflow-hidden bg-[#EFE7DA] border-2 border-[#D9B98C]/50 shadow-2xl">
+                     class="wardrobe-stage relative min-h-[420px] sm:min-h-[540px] lg:min-h-[600px] rounded-3xl overflow-hidden bg-[#EFE7DA] border-2 border-[#D9B98C]/50 shadow-2xl">
                     {{-- Brushed Gold Hanging Rod inside Closet --}}
                     <div class="relative z-10 pt-7 px-6 sm:px-12 pointer-events-none">
                         <div class="h-1.5 w-full rounded-full bg-gradient-to-l from-[#D9B98C] via-[#B5502F]/60 to-[#D9B98C] shadow-sm"></div>
@@ -458,7 +458,7 @@
 
                     {{-- Interactive 3D Double Fluted Wardrobe Doors --}}
                     <div data-wardrobe-doors-overlay
-                         class="wardrobe-scene absolute inset-0 z-20 grid grid-cols-2"
+                         class="wardrobe-scene absolute inset-0 z-20 grid grid-cols-2 cursor-pointer"
                          aria-hidden="true">
                         {{-- Right Wing in RTL (positioned first in grid) --}}
                         <div data-wardrobe-door-right
@@ -730,7 +730,7 @@
 
                     {{-- Wind-Blown Linen Curtain Drape Overlay --}}
                     <div data-curtain-overlay
-                         class="curtain-scene absolute inset-0 z-20 grid grid-cols-2"
+                         class="curtain-scene absolute inset-0 z-20 grid grid-cols-2 cursor-pointer"
                          aria-hidden="true">
                         <div data-curtain-right
                              class="curtain-panel curtain-panel-right relative h-full overflow-hidden border-e border-[#D9B98C]/50 shadow-2xl flex items-center justify-end p-6 sm:p-10">

@@ -9,7 +9,7 @@
     <div class="w-full px-4 sm:px-8 lg:px-12 2xl:px-20 space-y-8">
         <nav class="text-xs text-charcoal-muted"><a href="{{ route('site.home') }}" class="hover:text-primary-700">الرئيسية</a> / <b class="text-charcoal-heading">العروض</b></nav>
         <section data-reveal-3d class="rounded-3xl bg-[#262220] text-white border border-[#D9B98C]/30 p-8 sm:p-12 relative overflow-hidden shadow-xl">
-            <div data-atelier-banner-3d class="hidden md:block absolute inset-0 w-full h-full opacity-75 pointer-events-none z-0"></div>
+            <div data-atelier-banner-3d class="block absolute inset-0 w-full h-full opacity-55 md:opacity-75 pointer-events-none z-0"></div>
             <div class="relative z-10"><span class="text-xs text-accent-300 tracking-widest">{{ settings('site_name', 'سَديم للأزياء') }}</span><h1 class="mt-3 text-3xl sm:text-4xl font-black text-white">تخفيضات <span class="text-accent-300">الموسم</span></h1><p class="mt-3 max-w-2xl text-sm leading-7 text-accent-100/80">اكتشف القطع المختارة بأسعار خاصة وعروض محدودة لفترة الموسم.</p><a class="inline-block mt-5 px-5 py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold transition-colors" href="https://wa.me/{{ $storeWhatsApp }}">تواصل عبر واتساب</a></div>
             <span class="absolute -end-4 -bottom-20 text-[190px] font-serif text-white/[.04] pointer-events-none">س</span>
         </section>

@@ -7,7 +7,7 @@
 <div class="bg-canvas-base min-h-screen py-8 sm:py-12" dir="rtl">
     <div class="w-full px-4 sm:px-8 lg:px-12 2xl:px-20 space-y-8">
         <div data-reveal-3d class="relative overflow-hidden rounded-3xl bg-[#262220] text-white border border-[#D9B98C]/30 p-6 sm:p-10 shadow-xl flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-            <div data-atelier-banner-3d class="hidden md:block absolute inset-0 w-full h-full opacity-75 pointer-events-none z-0"></div>
+            <div data-atelier-banner-3d class="block absolute inset-0 w-full h-full opacity-55 md:opacity-75 pointer-events-none z-0"></div>
             <div class="relative z-10 space-y-2">
                 <span class="text-xs font-bold tracking-widest text-accent-300">شركاء الأناقة</span>
                 <h1 class="text-2xl sm:text-4xl font-black text-white">دليل الماركات</h1>

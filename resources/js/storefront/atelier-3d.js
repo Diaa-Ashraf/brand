@@ -712,7 +712,19 @@ export function initFashionTunnelHero3D() {
     const w0 = Math.max(canvasHost.clientWidth, 1);
     const h0 = Math.max(canvasHost.clientHeight, 1);
     const camera = new THREE.PerspectiveCamera(48, w0 / h0, 0.1, 70);
-    camera.position.set(0.32, 0.25, 3.6);
+    let portraitZOffset = 0;
+    let portraitLookXDamp = 1;
+    const applyCameraMetrics = (w, h) => {
+        const aspect = w / Math.max(h, 1);
+        const isPortrait = aspect < 0.88;
+        camera.fov = isPortrait ? Math.min(62, 48 + (0.88 - aspect) * 30) : 48;
+        portraitZOffset = isPortrait ? 1.05 : 0;
+        portraitLookXDamp = isPortrait ? 0.6 : 1;
+        camera.aspect = aspect;
+        camera.updateProjectionMatrix();
+    };
+    applyCameraMetrics(w0, h0);
+    camera.position.set(0.32, 0.25, 3.6 + portraitZOffset);
     camera.lookAt(0, 0.08, -8);
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -999,13 +1011,13 @@ export function initFashionTunnelHero3D() {
     };
 
     const applyTunnelPose = (prog) => {
-        const camZ = sampleTrack(stopCamZ, prog);
-        const camX = sampleTrack(stopCamX, prog) + hoverPtrX * 0.48;
+        const camZ = sampleTrack(stopCamZ, prog) + portraitZOffset;
+        const camX = sampleTrack(stopCamX, prog) * portraitLookXDamp + hoverPtrX * 0.48;
         const camY = 0.22 + hoverPtrY * 0.26;
         camera.position.set(camX, camY, camZ);
 
         // Lock look-target progression to camera progress so camera never overtakes lookZ during flight
-        const lookX = sampleTrack(stopLookX, prog) + hoverPtrX * 0.28;
+        const lookX = sampleTrack(stopLookX, prog) * portraitLookXDamp + hoverPtrX * 0.28;
         const lookY = 0.05 + hoverPtrY * 0.18;
         const lookZ = Math.min(sampleTrack(stopLookZ, prog), camZ - 3.5);
         camera.lookAt(lookX, lookY, lookZ);
@@ -1112,19 +1124,38 @@ export function initFashionTunnelHero3D() {
     renderer.domElement.addEventListener('pointerup', onPointerUp);
     renderer.domElement.addEventListener('pointercancel', onPointerCancel);
 
+    let touchUnlockStartX = 0;
+    let touchUnlockStartY = 0;
     const onWheelUnlock = () => {
         userLockedStop = false;
     };
+    const onTouchUnlockStart = (e) => {
+        const touch = e.touches?.[0];
+        if (!touch) return;
+        touchUnlockStartX = touch.clientX;
+        touchUnlockStartY = touch.clientY;
+    };
+    const onTouchUnlockMove = (e) => {
+        if (!userLockedStop) return;
+        const touch = e.touches?.[0];
+        if (!touch) return;
+        const dx = Math.abs(touch.clientX - touchUnlockStartX);
+        const dy = Math.abs(touch.clientY - touchUnlockStartY);
+        if (dy > 18 && dy > dx * 1.4) {
+            userLockedStop = false;
+        }
+    };
     window.addEventListener('wheel', onWheelUnlock, { passive: true });
+    window.addEventListener('touchstart', onTouchUnlockStart, { passive: true });
+    window.addEventListener('touchmove', onTouchUnlockMove, { passive: true });
 
     // Non-pinning Scroll Scrub keeps Top HUD cleanly visible below site header while advancing depth on scroll
-    const mm = gsap.matchMedia();
-    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
+    const bindScrollScrub = (startVal) => {
         const st = ScrollTrigger.create({
             trigger: stage,
-            start: 'top 140px',
+            start: startVal,
             end: 'bottom top',
-            scrub: 0.55,
+            scrub: 0.5,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
                 if (userLockedStop) return;
@@ -1139,17 +1170,20 @@ export function initFashionTunnelHero3D() {
         return () => {
             st.kill();
         };
-    });
+    };
+
+    const mm = gsap.matchMedia();
+    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => bindScrollScrub('top 140px'));
+    mm.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => bindScrollScrub('top 100px'));
 
     const onResize = () => {
         if (isDisposed) return;
         const w = Math.max(canvasHost.clientWidth, 1);
         const h = Math.max(canvasHost.clientHeight, 1);
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
+        applyCameraMetrics(w, h);
         renderer.setSize(w, h);
+        applyTunnelPose(currentProgress);
         if (reduced) {
-            applyTunnelPose(currentProgress);
             renderOnce();
         }
     };
@@ -1189,6 +1223,8 @@ export function initFashionTunnelHero3D() {
         renderer.domElement.removeEventListener('pointerup', onPointerUp);
         renderer.domElement.removeEventListener('pointercancel', onPointerCancel);
         window.removeEventListener('wheel', onWheelUnlock);
+        window.removeEventListener('touchstart', onTouchUnlockStart);
+        window.removeEventListener('touchmove', onTouchUnlockMove);
         window.removeEventListener('resize', onResize);
         window.removeEventListener('pagehide', onPageHide);
         window.removeEventListener('pageshow', onPageShow);
@@ -1294,7 +1330,7 @@ export function initFabricCurtain3D() {
         scrollTrigger: {
             trigger: stage,
             start: 'top 78%',
-            end: 'center 38%',
+            end: () => (window.innerWidth < 768 ? 'top 32%' : 'center 38%'),
             scrub: 0.75,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
@@ -1308,41 +1344,48 @@ export function initFabricCurtain3D() {
         .fromTo(curtainOverlay, { opacity: 1 }, { opacity: 0.08, ease: 'power2.out', duration: 0.9 }, 0.15)
         .fromTo(content, { scale: 0.94, opacity: 0.35 }, { scale: 1, opacity: 1, ease: 'power2.out', duration: 0.85 }, 0.12);
 
-    if (toggleBtn) {
-        toggleBtn.addEventListener('click', () => {
-            const nextOpen = !stage.classList.contains('is-curtain-open');
-            syncCurtainState(nextOpen);
-            gsap.to(curtainLeft, {
-                xPercent: nextOpen ? -102 : 0,
-                scaleX: nextOpen ? 0.42 : 1,
-                rotateY: nextOpen ? 22 : 0,
-                duration: 0.4,
-                ease: 'power3.out',
-                overwrite: 'auto',
-            });
-            gsap.to(curtainRight, {
-                xPercent: nextOpen ? 102 : 0,
-                scaleX: nextOpen ? 0.42 : 1,
-                rotateY: nextOpen ? -22 : 0,
-                duration: 0.4,
-                ease: 'power3.out',
-                overwrite: 'auto',
-            });
-            gsap.to(curtainOverlay, {
-                opacity: nextOpen ? 0.08 : 1,
-                duration: 0.35,
-                ease: 'power2.out',
-                overwrite: 'auto',
-            });
-            gsap.to(content, {
-                scale: nextOpen ? 1 : 0.94,
-                opacity: nextOpen ? 1 : 0.4,
-                duration: 0.35,
-                ease: 'power2.out',
-                overwrite: 'auto',
-            });
+    const setCurtainOpen = (nextOpen) => {
+        syncCurtainState(nextOpen);
+        gsap.to(curtainLeft, {
+            xPercent: nextOpen ? -102 : 0,
+            scaleX: nextOpen ? 0.42 : 1,
+            rotateY: nextOpen ? 22 : 0,
+            duration: 0.4,
+            ease: 'power3.out',
+            overwrite: 'auto',
         });
-    }
+        gsap.to(curtainRight, {
+            xPercent: nextOpen ? 102 : 0,
+            scaleX: nextOpen ? 0.42 : 1,
+            rotateY: nextOpen ? -22 : 0,
+            duration: 0.4,
+            ease: 'power3.out',
+            overwrite: 'auto',
+        });
+        gsap.to(curtainOverlay, {
+            opacity: nextOpen ? 0.08 : 1,
+            duration: 0.35,
+            ease: 'power2.out',
+            overwrite: 'auto',
+        });
+        gsap.to(content, {
+            scale: nextOpen ? 1 : 0.94,
+            opacity: nextOpen ? 1 : 0.4,
+            duration: 0.35,
+            ease: 'power2.out',
+            overwrite: 'auto',
+        });
+    };
+
+    toggleBtn?.addEventListener('click', () => {
+        setCurtainOpen(!stage.classList.contains('is-curtain-open'));
+    });
+
+    curtainOverlay.addEventListener('click', () => {
+        if (!stage.classList.contains('is-curtain-open')) {
+            setCurtainOpen(true);
+        }
+    });
 }
 
 export function initDressingScroll3D() {
@@ -1352,6 +1395,7 @@ export function initDressingScroll3D() {
     }
     stage.dataset.dressingBound = '1';
 
+    const mirrorEl = stage.querySelector('[data-dressing-mirror]');
     const layers = Array.from(stage.querySelectorAll('[data-dressing-step]'));
     const cards = Array.from(stage.querySelectorAll('[data-dressing-card]'));
     const dots = Array.from(stage.querySelectorAll('[data-dressing-dot]'));
@@ -1364,6 +1408,8 @@ export function initDressingScroll3D() {
 
     let activeIndex = 0;
     let desktopTrigger = null;
+    let mobileManualLock = false;
+    let lastScrollY = window.scrollY;
 
     const activateStep = (rawIdx) => {
         const idx = Math.max(0, Math.min(layers.length - 1, rawIdx));
@@ -1414,10 +1460,49 @@ export function initDressingScroll3D() {
                     ((idx + 0.08) / layers.length) * (desktopTrigger.end - desktopTrigger.start);
                 window.scrollTo({ top: targetY, behavior: 'smooth' });
             } else {
+                mobileManualLock = true;
+                lastScrollY = window.scrollY;
                 activateStep(idx);
             }
         });
     });
+
+    if (mirrorEl) {
+        let swipeDownX = 0;
+        let swipeDownY = 0;
+        let swiping = false;
+        mirrorEl.addEventListener(
+            'pointerdown',
+            (e) => {
+                swiping = true;
+                swipeDownX = e.clientX;
+                swipeDownY = e.clientY;
+            },
+            { passive: true }
+        );
+        mirrorEl.addEventListener(
+            'pointerup',
+            (e) => {
+                if (!swiping) return;
+                swiping = false;
+                const dx = e.clientX - swipeDownX;
+                const dy = e.clientY - swipeDownY;
+                if (Math.abs(dx) > 36 && Math.abs(dx) > Math.abs(dy) * 1.25) {
+                    mobileManualLock = true;
+                    lastScrollY = window.scrollY;
+                    activateStep(activeIndex + (dx < 0 ? 1 : -1));
+                }
+            },
+            { passive: true }
+        );
+        mirrorEl.addEventListener(
+            'pointercancel',
+            () => {
+                swiping = false;
+            },
+            { passive: true }
+        );
+    }
 
     const mm = gsap.matchMedia();
     mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
@@ -1443,6 +1528,36 @@ export function initDressingScroll3D() {
 
         return () => {
             desktopTrigger = null;
+            st.kill();
+        };
+    });
+
+    mm.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => {
+        const st = ScrollTrigger.create({
+            trigger: stage,
+            start: 'top 65%',
+            end: 'bottom 45%',
+            scrub: 0.35,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+                if (mobileManualLock) {
+                    if (Math.abs(window.scrollY - lastScrollY) > 120) {
+                        mobileManualLock = false;
+                    } else {
+                        return;
+                    }
+                }
+                const nextStep = Math.min(
+                    layers.length - 1,
+                    Math.floor(self.progress * (layers.length - 0.02))
+                );
+                if (nextStep !== activeIndex) {
+                    activateStep(nextStep);
+                }
+            },
+        });
+
+        return () => {
             st.kill();
         };
     });
@@ -1484,7 +1599,7 @@ export function initWardrobeDoors3D() {
         scrollTrigger: {
             trigger: stage,
             start: 'top 76%',
-            end: 'center 36%',
+            end: () => (window.innerWidth < 768 ? 'top 30%' : 'center 36%'),
             scrub: 0.75,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
@@ -1506,45 +1621,52 @@ export function initWardrobeDoors3D() {
         );
     }
 
-    if (toggleBtn) {
-        toggleBtn.addEventListener('click', () => {
-            const nextOpen = !stage.classList.contains('is-wardrobe-open');
-            syncWardrobeState(nextOpen);
-            gsap.to(doorLeft, {
-                rotateY: nextOpen ? -106 : 0,
-                duration: 0.4,
-                ease: 'power3.out',
-                overwrite: 'auto',
-            });
-            gsap.to(doorRight, {
-                rotateY: nextOpen ? 106 : 0,
-                duration: 0.4,
-                ease: 'power3.out',
-                overwrite: 'auto',
-            });
-            gsap.to(interior, {
-                scale: nextOpen ? 1 : 0.94,
-                opacity: nextOpen ? 1 : 0.4,
+    const setWardrobeOpen = (nextOpen) => {
+        syncWardrobeState(nextOpen);
+        gsap.to(doorLeft, {
+            rotateY: nextOpen ? -106 : 0,
+            duration: 0.4,
+            ease: 'power3.out',
+            overwrite: 'auto',
+        });
+        gsap.to(doorRight, {
+            rotateY: nextOpen ? 106 : 0,
+            duration: 0.4,
+            ease: 'power3.out',
+            overwrite: 'auto',
+        });
+        gsap.to(interior, {
+            scale: nextOpen ? 1 : 0.94,
+            opacity: nextOpen ? 1 : 0.4,
+            duration: 0.35,
+            ease: 'power2.out',
+            overwrite: 'auto',
+        });
+        if (rackItems.length > 0 && nextOpen) {
+            gsap.to(rackItems, {
+                y: 0,
+                opacity: 1,
+                stagger: 0.04,
                 duration: 0.35,
                 ease: 'power2.out',
                 overwrite: 'auto',
             });
-            if (rackItems.length > 0 && nextOpen) {
-                gsap.to(rackItems, {
-                    y: 0,
-                    opacity: 1,
-                    stagger: 0.04,
-                    duration: 0.35,
-                    ease: 'power2.out',
-                    overwrite: 'auto',
-                });
-            }
-        });
-    }
+        }
+    };
+
+    toggleBtn?.addEventListener('click', () => {
+        setWardrobeOpen(!stage.classList.contains('is-wardrobe-open'));
+    });
+
+    doorsOverlay.addEventListener('click', () => {
+        if (!stage.classList.contains('is-wardrobe-open')) {
+            setWardrobeOpen(true);
+        }
+    });
 }
 
 export function initTilt3D() {
-    if (prefersReducedMotion() || window.matchMedia('(pointer: coarse)').matches) {
+    if (prefersReducedMotion()) {
         return;
     }
 
@@ -1560,46 +1682,34 @@ export function initTilt3D() {
         let rafId = null;
         let resetTimer = null;
 
-        card.addEventListener('pointerenter', () => {
+        const applyTilt = (relX, relY, scaleRatio = 1) => {
             if (resetTimer) {
                 clearTimeout(resetTimer);
                 resetTimer = null;
             }
             card.classList.remove('is-tilt-resetting');
-        });
+            const clampedX = Math.max(0, Math.min(1, relX));
+            const clampedY = Math.max(0, Math.min(1, relY));
+            const rotY = (clampedX - 0.5) * (maxDeg * 2 * scaleRatio);
+            const rotX = (0.5 - clampedY) * (maxDeg * 2 * scaleRatio);
 
-        card.addEventListener('pointermove', (e) => {
-            if (rafId !== null) {
-                cancelAnimationFrame(rafId);
-            }
-            rafId = requestAnimationFrame(() => {
-                card.classList.remove('is-tilt-resetting');
-                const rect = card.getBoundingClientRect();
-                if (!rect.width || !rect.height) {
-                    return;
-                }
-                const relX = (e.clientX - rect.left) / rect.width;
-                const relY = (e.clientY - rect.top) / rect.height;
-                const rotY = (relX - 0.5) * (maxDeg * 2);
-                const rotX = (0.5 - relY) * (maxDeg * 2);
+            card.style.transform = `perspective(1100px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale3d(1.015, 1.015, 1.015)`;
+            card.style.setProperty('--glare-x', `${(clampedX * 100).toFixed(1)}%`);
+            card.style.setProperty('--glare-y', `${(clampedY * 100).toFixed(1)}%`);
+            card.style.setProperty('--glare-opacity', '1');
 
-                card.style.transform = `perspective(1100px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(2)}deg) scale3d(1.015, 1.015, 1.015)`;
-                card.style.setProperty('--glare-x', `${(relX * 100).toFixed(1)}%`);
-                card.style.setProperty('--glare-y', `${(relY * 100).toFixed(1)}%`);
-                card.style.setProperty('--glare-opacity', '1');
-
-                depthLayers.forEach((layer) => {
-                    const z = Number(layer.dataset.depthZ || 24);
-                    const shiftX = (relX - 0.5) * (z * 0.25);
-                    const shiftY = (relY - 0.5) * (z * 0.25);
-                    layer.style.transform = `translate3d(${shiftX.toFixed(1)}px, ${shiftY.toFixed(1)}px, ${z}px)`;
-                });
+            depthLayers.forEach((layer) => {
+                const z = Number(layer.dataset.depthZ || 24);
+                const shiftX = (clampedX - 0.5) * (z * 0.25 * scaleRatio);
+                const shiftY = (clampedY - 0.5) * (z * 0.25 * scaleRatio);
+                layer.style.transform = `translate3d(${shiftX.toFixed(1)}px, ${shiftY.toFixed(1)}px, ${z}px)`;
             });
-        });
+        };
 
-        card.addEventListener('pointerleave', () => {
+        const resetTilt = () => {
             if (rafId !== null) {
                 cancelAnimationFrame(rafId);
+                rafId = null;
             }
             card.classList.add('is-tilt-resetting');
             card.style.transform = 'perspective(1100px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)';
@@ -1611,7 +1721,58 @@ export function initTilt3D() {
             resetTimer = setTimeout(() => {
                 card.classList.remove('is-tilt-resetting');
             }, 300);
+        };
+
+        card.addEventListener('pointerenter', (e) => {
+            if (e.pointerType === 'touch') return;
+            if (resetTimer) {
+                clearTimeout(resetTimer);
+                resetTimer = null;
+            }
+            card.classList.remove('is-tilt-resetting');
         });
+
+        card.addEventListener('pointermove', (e) => {
+            if (e.pointerType === 'touch') return;
+            if (rafId !== null) {
+                cancelAnimationFrame(rafId);
+            }
+            rafId = requestAnimationFrame(() => {
+                const rect = card.getBoundingClientRect();
+                if (!rect.width || !rect.height) return;
+                applyTilt((e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height, 1);
+            });
+        });
+
+        card.addEventListener('pointerleave', (e) => {
+            if (e.pointerType === 'touch') return;
+            resetTilt();
+        });
+
+        card.addEventListener(
+            'pointerdown',
+            (e) => {
+                if (e.pointerType !== 'touch') return;
+                const rect = card.getBoundingClientRect();
+                if (!rect.width || !rect.height) return;
+                applyTilt((e.clientX - rect.left) / rect.width, (e.clientY - rect.top) / rect.height, 0.6);
+            },
+            { passive: true }
+        );
+        card.addEventListener(
+            'pointerup',
+            (e) => {
+                if (e.pointerType === 'touch') resetTilt();
+            },
+            { passive: true }
+        );
+        card.addEventListener(
+            'pointercancel',
+            (e) => {
+                if (e.pointerType === 'touch') resetTilt();
+            },
+            { passive: true }
+        );
     });
 }
 
@@ -1675,10 +1836,14 @@ export function initProductViewer3D() {
     let targetRotX = 0;
     let currentRotX = 0;
     let targetCamZ = 4.85;
+    let defaultCamZ = 4.85;
+    let userZoomDelta = 0;
     let currentCamZ = 4.85;
     let isDragging = false;
     let dragStartX = 0;
     let dragStartY = 0;
+    let prevPinchDist = null;
+    const activePointers = new Map();
     let texLoader = null;
     let observer = null;
     const t0 = performance.now();
@@ -1755,52 +1920,113 @@ export function initProductViewer3D() {
         });
     };
 
+    const syncViewportCamera = (w, h) => {
+        const aspect = w / Math.max(h, 1);
+        const isPortrait = aspect < 0.8;
+        defaultCamZ = isPortrait ? 5.55 : 4.85;
+        targetCamZ = Math.max(3.15, Math.min(6.5, defaultCamZ + userZoomDelta));
+        if (!camera) return;
+        camera.fov = isPortrait ? 44 : 38;
+        camera.aspect = aspect;
+        camera.updateProjectionMatrix();
+    };
+
     const onResize = () => {
         if (!renderer || !camera || isDisposed || activeMode === '2d') return;
         const w = Math.max(canvasHost.clientWidth, 1);
         const h = Math.max(canvasHost.clientHeight, 1);
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
+        syncViewportCamera(w, h);
         renderer.setSize(w, h);
         if (reduced) {
+            currentCamZ = targetCamZ;
+            camera.position.z = currentCamZ;
             renderOnce();
         }
     };
 
+    const getPinchDistance = () => {
+        const pts = Array.from(activePointers.values());
+        if (pts.length < 2) return null;
+        return Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+    };
+
+    const applyReducedProductPose = () => {
+        currentRotY = targetRotY;
+        currentRotX = targetRotX;
+        currentCamZ = targetCamZ;
+        if (camera) camera.position.z = currentCamZ;
+        if (slabGroup) {
+            slabGroup.rotation.y = currentRotY;
+            slabGroup.rotation.x = currentRotX;
+        }
+        if (mannequinGroup) {
+            mannequinGroup.rotation.y = currentRotY;
+            mannequinGroup.rotation.x = currentRotX * 0.6;
+        }
+        renderOnce();
+    };
+
     const onPointerDown = (e) => {
-        isDragging = true;
-        dragStartX = e.clientX;
-        dragStartY = e.clientY;
-        renderer?.domElement.setPointerCapture?.(e.pointerId);
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        if (activePointers.size >= 2) {
+            isDragging = false;
+            prevPinchDist = getPinchDistance();
+        } else {
+            isDragging = true;
+            dragStartX = e.clientX;
+            dragStartY = e.clientY;
+            prevPinchDist = null;
+        }
+        try {
+            renderer?.domElement.setPointerCapture?.(e.pointerId);
+        } catch {
+            // Ignore synthetic pointer capture failures
+        }
     };
 
     const onPointerMove = (e) => {
+        if (!activePointers.has(e.pointerId)) return;
+        activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+        if (activePointers.size >= 2) {
+            const dist = getPinchDistance();
+            if (dist !== null && prevPinchDist !== null) {
+                userZoomDelta = Math.max(-2.1, Math.min(1.65, userZoomDelta - (dist - prevPinchDist) * 0.012));
+                targetCamZ = Math.max(3.15, Math.min(6.5, defaultCamZ + userZoomDelta));
+                if (reduced) applyReducedProductPose();
+            }
+            prevPinchDist = dist;
+            return;
+        }
+
         if (!isDragging) return;
         const dx = e.clientX - dragStartX;
         const dy = e.clientY - dragStartY;
         dragStartX = e.clientX;
         dragStartY = e.clientY;
         targetRotY += dx * 0.011;
-        targetRotX = Math.max(-0.34, Math.min(0.34, targetRotX + dy * 0.005));
+        targetRotX = Math.max(-0.38, Math.min(0.38, targetRotX + dy * 0.005));
         if (reduced) {
-            currentRotY = targetRotY;
-            currentRotX = targetRotX;
-            if (slabGroup) {
-                slabGroup.rotation.y = currentRotY;
-                slabGroup.rotation.x = currentRotX;
-            }
-            if (mannequinGroup) {
-                mannequinGroup.rotation.y = currentRotY;
-                mannequinGroup.rotation.x = currentRotX * 0.6;
-            }
-            renderOnce();
+            applyReducedProductPose();
         }
     };
 
     const onPointerUp = (e) => {
-        if (!isDragging) return;
-        isDragging = false;
-        renderer?.domElement.releasePointerCapture?.(e.pointerId);
+        activePointers.delete(e.pointerId);
+        prevPinchDist = null;
+        try {
+            renderer?.domElement.releasePointerCapture?.(e.pointerId);
+        } catch {
+            // Ignore synthetic pointer release failures
+        }
+        if (activePointers.size === 1) {
+            const [remaining] = activePointers.values();
+            isDragging = true;
+            dragStartX = remaining.x;
+            dragStartY = remaining.y;
+        } else {
+            isDragging = false;
+        }
     };
 
     function animateProduct() {
@@ -1856,6 +2082,8 @@ export function initProductViewer3D() {
         }
         weaveTex = createFabricWeaveTexture();
         camera = new THREE.PerspectiveCamera(38, w0 / h0, 0.1, 40);
+        syncViewportCamera(w0, h0);
+        currentCamZ = targetCamZ;
         camera.position.set(0, 0.1, currentCamZ);
 
         renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
@@ -2087,7 +2315,8 @@ export function initProductViewer3D() {
     }
 
     const onZoomIn = () => {
-        targetCamZ = Math.max(3.15, targetCamZ - 0.55);
+        userZoomDelta = Math.max(-2.1, userZoomDelta - 0.55);
+        targetCamZ = Math.max(3.15, Math.min(6.5, defaultCamZ + userZoomDelta));
         if (reduced && camera) {
             currentCamZ = targetCamZ;
             camera.position.z = currentCamZ;
@@ -2095,7 +2324,8 @@ export function initProductViewer3D() {
         }
     };
     const onZoomOut = () => {
-        targetCamZ = Math.min(6.3, targetCamZ + 0.55);
+        userZoomDelta = Math.min(1.65, userZoomDelta + 0.55);
+        targetCamZ = Math.max(3.15, Math.min(6.5, defaultCamZ + userZoomDelta));
         if (reduced && camera) {
             currentCamZ = targetCamZ;
             camera.position.z = currentCamZ;
@@ -2183,7 +2413,6 @@ export function initProductViewer3D() {
         lightBtn?.removeEventListener('click', onToggleLight);
         window.removeEventListener('sadeem:product-image-change', onImageChange);
         window.removeEventListener('sadeem:product-color-change', onColorChange);
-        window.removeEventListener('wheel', onWheelUnlock);
         window.removeEventListener('resize', onResize);
         window.removeEventListener('pagehide', onPageHide);
         window.removeEventListener('pageshow', onPageShow);
@@ -2278,8 +2507,20 @@ export function initAmbientAtelierBanner3D() {
     scene.add(keyLight);
 
     const group = new THREE.Group();
-    group.position.set(-1.55, 0, 0);
     scene.add(group);
+
+    const applyBannerViewport = (w) => {
+        if (w < 768) {
+            group.position.set(0, 0, 0);
+            group.scale.setScalar(0.84);
+            camera.position.z = 6.4;
+        } else {
+            group.position.set(-1.55, 0, 0);
+            group.scale.setScalar(1);
+            camera.position.z = 5.8;
+        }
+    };
+    applyBannerViewport(w0);
 
     const ring1Geo = new THREE.TorusGeometry(1.45, 0.028, 14, 80);
     const ring1Mat = new THREE.MeshStandardMaterial({
@@ -2341,12 +2582,21 @@ export function initAmbientAtelierBanner3D() {
     };
     window.addEventListener('pointermove', onPointerMove, { passive: true });
 
+    const onScrollTilt = () => {
+        if (!isVisible || !isCoarse || isPageHidden) return;
+        pointerY = Math.max(-0.85, Math.min(0.85, (window.scrollY % 600) / 300 - 0.6));
+    };
+    if (isCoarse) {
+        window.addEventListener('scroll', onScrollTilt, { passive: true });
+    }
+
     const onResize = () => {
         if (isDisposed || getComputedStyle(host).display === 'none') return;
         const w = Math.max(host.clientWidth, 1);
         const h = Math.max(host.clientHeight, 1);
         camera.aspect = w / h;
         camera.updateProjectionMatrix();
+        applyBannerViewport(w);
         renderer.setSize(w, h);
     };
     window.addEventListener('resize', onResize, { passive: true });
@@ -2371,7 +2621,7 @@ export function initAmbientAtelierBanner3D() {
         }
         observer.disconnect();
         window.removeEventListener('pointermove', onPointerMove);
-        window.removeEventListener('wheel', onWheelUnlock);
+        window.removeEventListener('scroll', onScrollTilt);
         window.removeEventListener('resize', onResize);
         window.removeEventListener('pagehide', onPageHide);
         window.removeEventListener('pageshow', onPageShow);
@@ -2432,7 +2682,7 @@ export function initAmbientAtelierBanner3D() {
 }
 
 export function initRunwayCoverflow3D() {
-    if (prefersReducedMotion() || window.matchMedia('(pointer: coarse)').matches) {
+    if (prefersReducedMotion()) {
         return;
     }
 
@@ -2452,6 +2702,7 @@ export function initRunwayCoverflow3D() {
         rafId = null;
         const rect = track.getBoundingClientRect();
         if (!rect.width) return;
+        const isNarrow = rect.width < 640;
         const centerX = rect.left + rect.width * 0.5;
         const halfSpan = Math.max(rect.width * 0.54, 1);
 
@@ -2461,8 +2712,8 @@ export function initRunwayCoverflow3D() {
             const rawNorm = (itemCenter - centerX) / halfSpan;
             const norm = Math.max(-1, Math.min(1, rawNorm));
             const absN = Math.abs(norm);
-            const rotY = -norm * 12;
-            const tz = (1 - absN) * 22 - 10;
+            const rotY = -norm * (isNarrow ? 8.5 : 12);
+            const tz = (1 - absN) * (isNarrow ? 16 : 22) - 8;
             const sc = 1 - absN * 0.055;
             item.style.transform = `perspective(1200px) rotateY(${rotY.toFixed(2)}deg) translateZ(${tz.toFixed(1)}px) scale(${sc.toFixed(3)})`;
         });
@@ -2673,6 +2924,33 @@ export function initShopRunway3D() {
     carouselGroup.position.set(0.34, 0.06, -0.22);
     scene.add(carouselGroup);
 
+    const applyShopViewport = (w, h) => {
+        const aspect = w / Math.max(h, 1);
+        if (w < 640) {
+            baseCamZ = 7.25;
+            camera.fov = 44;
+            camera.position.set(0, 0.36, baseCamZ);
+            carouselGroup.position.set(0, -0.05, -0.15);
+            prismGroup.position.set(-1.12, 0.82, 0.45);
+            prismGroup.scale.setScalar(0.62);
+            prismBaseRing.visible = false;
+            pedestal.scale.setScalar(0.9);
+        } else {
+            baseCamZ = 5.75;
+            camera.fov = 39;
+            camera.position.set(0, 0.42, baseCamZ);
+            carouselGroup.position.set(0.34, 0.06, -0.22);
+            prismGroup.position.set(-1.32, 0.0, 1.48);
+            prismGroup.scale.setScalar(1.0);
+            prismBaseRing.visible = true;
+            pedestal.scale.setScalar(1.0);
+        }
+        camera.aspect = aspect;
+        camera.updateProjectionMatrix();
+        camera.lookAt(0, 0.04, 0);
+    };
+    applyShopViewport(w0, h0);
+
     const panelRadius = 2.12;
     const overheadRail = new THREE.Mesh(
         trackGeo(new THREE.TorusGeometry(panelRadius, 0.036, 14, 84)),
@@ -2797,7 +3075,8 @@ export function initShopRunway3D() {
         const dx = e.clientX - dragStartX;
         dragStartX = e.clientX;
         dragDistance += Math.abs(dx);
-        targetRotY += dx * 0.009;
+        const sensitivity = e.pointerType === 'touch' ? 0.012 : 0.009;
+        targetRotY += dx * sensitivity;
         if (reduced) {
             currentRotY = targetRotY;
             carouselGroup.rotation.y = currentRotY;
@@ -2839,10 +3118,7 @@ export function initShopRunway3D() {
         if (isDisposed) return;
         const w = Math.max(canvasHost.clientWidth, 1);
         const h = Math.max(canvasHost.clientHeight, 1);
-        baseCamZ = w < 540 ? 6.8 : 5.75;
-        camera.aspect = w / h;
-        camera.updateProjectionMatrix();
-        camera.position.z = baseCamZ;
+        applyShopViewport(w, h);
         renderer.setSize(w, h);
         if (reduced) renderOnce();
     };
@@ -2874,7 +3150,6 @@ export function initShopRunway3D() {
         renderer.domElement.removeEventListener('pointermove', onPointerMove);
         renderer.domElement.removeEventListener('pointerup', onPointerUp);
         renderer.domElement.removeEventListener('pointercancel', onPointerUp);
-        window.removeEventListener('wheel', onWheelUnlock);
         window.removeEventListener('resize', onResize);
         window.removeEventListener('pagehide', onPageHide);
         window.removeEventListener('pageshow', onPageShow);

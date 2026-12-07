@@ -194,11 +194,11 @@
                     {{-- Interactive Three.js 360 Product Studio Stage --}}
                     <div data-product-3d-stage
                          class="hidden relative aspect-[3/4] rounded-2xl border border-[#D9B98C]/40 bg-[#1C1816] shadow-xl overflow-hidden">
-                        <div class="absolute top-3 inset-x-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
-                            <div class="px-3 py-1.5 rounded-full bg-[#262220]/90 border border-[#D9B98C]/35 text-[10px] sm:text-[11px] font-bold text-[#D9B98C]">
-                                اسحب لتدوير المجسم أو الفاترينة 360°
+                        <div class="absolute top-2.5 inset-x-2.5 sm:top-3 sm:inset-x-3 z-10 flex items-center justify-between gap-1.5 sm:gap-2 pointer-events-none">
+                            <div class="px-2.5 py-1 sm:px-3 sm:py-1.5 rounded-full bg-[#262220]/90 border border-[#D9B98C]/35 text-[10px] sm:text-[11px] font-bold text-[#D9B98C] truncate">
+                                اسحب 360° · قرّب بإصبعين
                             </div>
-                            <div class="flex items-center gap-1 pointer-events-auto">
+                            <div class="flex items-center gap-1 pointer-events-auto shrink-0">
                                 @foreach([
                                     ['id' => 'linen', 'label' => 'كتان'],
                                     ['id' => 'silk', 'label' => 'حرير'],
@@ -208,16 +208,16 @@
                                             data-product-3d-fabric="{{ $fab['id'] }}"
                                             data-active="{{ $fIdx === 0 ? '1' : '0' }}"
                                             aria-pressed="{{ $fIdx === 0 ? 'true' : 'false' }}"
-                                            class="fabric-type-btn px-2.5 py-1 min-h-[32px] rounded-lg bg-[#262220]/90 border border-[#D9B98C]/35 text-[10px] font-bold text-white transition-colors cursor-pointer">
+                                            class="fabric-type-btn px-2 sm:px-2.5 py-1 min-h-[30px] sm:min-h-[32px] rounded-lg bg-[#262220]/90 border border-[#D9B98C]/35 text-[10px] font-bold text-white transition-colors cursor-pointer">
                                         {{ $fab['label'] }}
                                     </button>
                                 @endforeach
                             </div>
                         </div>
-                        <div data-product-3d-canvas class="showroom-3d-viewport w-full h-full"></div>
+                        <div data-product-3d-canvas class="product-3d-viewport w-full h-full"></div>
 
                         {{-- Bottom Studio Controls: Zoom, Spin, Atelier Lighting --}}
-                        <div class="absolute bottom-3 inset-x-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-auto">
+                        <div class="absolute bottom-2.5 inset-x-2.5 sm:bottom-3 sm:inset-x-3 z-10 flex flex-wrap items-center justify-between gap-1.5 sm:gap-2 pointer-events-auto">
                             <div class="flex items-center gap-1.5">
                                 <button type="button"
                                         data-product-3d-zoom="in"
@@ -237,14 +237,14 @@
                                         data-product-3d-spin
                                         data-active="1"
                                         aria-pressed="true"
-                                        class="product-3d-ctrl-btn px-3 h-9 rounded-lg bg-[#262220]/90 border border-[#D9B98C]/35 text-[11px] font-bold text-white cursor-pointer">
+                                        class="product-3d-ctrl-btn px-2.5 sm:px-3 h-9 rounded-lg bg-[#262220]/90 border border-[#D9B98C]/35 text-[10px] sm:text-[11px] font-bold text-white cursor-pointer">
                                     دوران تلقائي
                                 </button>
                                 <button type="button"
                                         data-product-3d-light
                                         data-active="0"
                                         aria-pressed="false"
-                                        class="product-3d-ctrl-btn px-3 h-9 rounded-lg bg-[#262220]/90 border border-[#D9B98C]/35 text-[11px] font-bold text-white cursor-pointer">
+                                        class="product-3d-ctrl-btn px-2.5 sm:px-3 h-9 rounded-lg bg-[#262220]/90 border border-[#D9B98C]/35 text-[10px] sm:text-[11px] font-bold text-white cursor-pointer">
                                     <span data-product-3d-light-label>إضاءة نهارية</span>
                                 </button>
                             </div>

@@ -9,7 +9,7 @@
 
         {{-- Collection Hero Banner --}}
         <div data-reveal-3d class="relative rounded-3xl bg-[#262220] text-white overflow-hidden border border-[#D9B98C]/30 shadow-xl">
-            <div data-atelier-banner-3d class="hidden md:block absolute inset-0 w-full h-full opacity-75 pointer-events-none z-0"></div>
+            <div data-atelier-banner-3d class="block absolute inset-0 w-full h-full opacity-55 md:opacity-75 pointer-events-none z-0"></div>
             <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 items-center">
                 <div class="lg:col-span-7 p-6 sm:p-10 space-y-4">
                     <div class="flex flex-wrap items-center gap-2 text-xs font-bold">

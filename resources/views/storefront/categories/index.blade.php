@@ -16,7 +16,7 @@
 
         <!-- Atelier 3D Header Section -->
         <div data-reveal-3d class="relative overflow-hidden rounded-2xl sm:rounded-3xl bg-[#262220] text-white p-6 sm:p-10 shadow-xl border border-[#D9B98C]/30">
-            <div data-atelier-banner-3d class="hidden md:block absolute inset-0 w-full h-full opacity-75 pointer-events-none z-0"></div>
+            <div data-atelier-banner-3d class="block absolute inset-0 w-full h-full opacity-55 md:opacity-75 pointer-events-none z-0"></div>
             <div class="relative z-10 max-w-2xl space-y-3">
                 <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-black bg-accent-300 text-charcoal-heading shadow-xs">
                     <span>تشكيلة أزياء متكاملة لكل الفصول</span>
