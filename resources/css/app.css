@@ -604,10 +604,14 @@ body:not(.horus-admin-shell) :is(a, button, input, select, textarea):focus-visib
     .product-3d-toggle[data-active='1'],
     .product-3d-mode-btn[data-active='1'],
     .shop-view-btn[data-active='1'],
-    .hero-cam-btn[data-active='1'] {
+    .tunnel-stop-btn[data-active='1'] {
         background-color: #B5502F;
-        border-color: #B5502F;
+        border-color: #D9B98C;
         color: #FFFFFF;
+    }
+
+    .tunnel-stop-btn {
+        transition: background-color 200ms ease, border-color 200ms ease, color 200ms ease, transform 200ms ease;
     }
 
     .product-3d-ctrl-btn {
