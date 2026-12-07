@@ -166,7 +166,7 @@
                                     data-active="0"
                                     aria-pressed="false"
                                     class="product-3d-mode-btn px-3 py-1.5 min-h-[36px] rounded-lg text-xs font-bold text-charcoal-heading transition-colors cursor-pointer">
-                                مجسم اللون 3D
+                                مجسم الجاكيت 3D
                             </button>
                         </div>
                     </div>
@@ -194,8 +194,25 @@
                     {{-- Interactive Three.js 360 Product Studio Stage --}}
                     <div data-product-3d-stage
                          class="hidden relative aspect-[3/4] rounded-2xl border border-[#D9B98C]/40 bg-[#1C1816] shadow-xl overflow-hidden">
-                        <div class="absolute top-3 start-3 z-10 px-3 py-1.5 rounded-full bg-[#262220]/90 border border-[#D9B98C]/35 text-[11px] font-bold text-[#D9B98C] pointer-events-none">
-                            اسحب لتدوير المجسم أو اللوحة 360°
+                        <div class="absolute top-3 inset-x-3 z-10 flex flex-wrap items-center justify-between gap-2 pointer-events-none">
+                            <div class="px-3 py-1.5 rounded-full bg-[#262220]/90 border border-[#D9B98C]/35 text-[10px] sm:text-[11px] font-bold text-[#D9B98C]">
+                                اسحب لتدوير المجسم أو الفاترينة 360°
+                            </div>
+                            <div class="flex items-center gap-1 pointer-events-auto">
+                                @foreach([
+                                    ['id' => 'linen', 'label' => 'كتان'],
+                                    ['id' => 'silk', 'label' => 'حرير'],
+                                    ['id' => 'velvet', 'label' => 'مخمل'],
+                                ] as $fIdx => $fab)
+                                    <button type="button"
+                                            data-product-3d-fabric="{{ $fab['id'] }}"
+                                            data-active="{{ $fIdx === 0 ? '1' : '0' }}"
+                                            aria-pressed="{{ $fIdx === 0 ? 'true' : 'false' }}"
+                                            class="fabric-type-btn px-2.5 py-1 min-h-[32px] rounded-lg bg-[#262220]/90 border border-[#D9B98C]/35 text-[10px] font-bold text-white transition-colors cursor-pointer">
+                                        {{ $fab['label'] }}
+                                    </button>
+                                @endforeach
+                            </div>
                         </div>
                         <div data-product-3d-canvas class="showroom-3d-viewport w-full h-full"></div>
 

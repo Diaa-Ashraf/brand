@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -22,117 +23,294 @@ function safeUrl(url) {
     return '#';
 }
 
-function createSculptedMannequin3D(trackGeo, trackMat, initialHex = '#5E6B3A') {
+function createStudioEnvironment(renderer) {
+    try {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        const envScene = new RoomEnvironment();
+        const envRT = pmrem.fromScene(envScene, 0.04);
+        envScene.dispose();
+        pmrem.dispose();
+        return envRT;
+    } catch {
+        return null;
+    }
+}
+
+function createFabricWeaveTexture() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    ctx.fillStyle = '#808080';
+    ctx.fillRect(0, 0, 256, 256);
+
+    for (let y = 0; y < 256; y += 4) {
+        ctx.fillStyle = y % 8 === 0 ? 'rgba(255,255,255,0.16)' : 'rgba(20,20,20,0.16)';
+        ctx.fillRect(0, y, 256, 2);
+    }
+    for (let x = 0; x < 256; x += 4) {
+        ctx.fillStyle = x % 8 === 0 ? 'rgba(255,255,255,0.14)' : 'rgba(15,15,15,0.14)';
+        ctx.fillRect(x, 0, 2, 256);
+    }
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(7, 7);
+    return tex;
+}
+
+function createTailoredGarment3D(trackGeo, trackMat, weaveTex, initialHex = '#5E6B3A', initialFabric = 'linen') {
     const group = new THREE.Group();
     const targetColor = new THREE.Color(initialHex || '#5E6B3A');
 
     const garmentMat = trackMat(
-        new THREE.MeshStandardMaterial({
+        new THREE.MeshPhysicalMaterial({
             color: targetColor.clone(),
-            roughness: 0.52,
-            metalness: 0.08,
+            roughness: 0.82,
+            metalness: 0.02,
+            sheen: 0.35,
+            sheenRoughness: 0.72,
+            sheenColor: new THREE.Color(0xefe7da),
+            clearcoat: 0.0,
+            bumpMap: weaveTex || null,
+            bumpScale: 0.036,
+            roughnessMap: weaveTex || null,
+        })
+    );
+    const liningMat = trackMat(
+        new THREE.MeshPhysicalMaterial({
+            color: 0xefe7da,
+            roughness: 0.72,
+            metalness: 0.02,
+            sheen: 0.4,
+            bumpMap: weaveTex || null,
+            bumpScale: 0.015,
+        })
+    );
+    const walnutMat = trackMat(
+        new THREE.MeshPhysicalMaterial({
+            color: 0x4b3326,
+            roughness: 0.32,
+            metalness: 0.06,
+            clearcoat: 0.48,
+            clearcoatRoughness: 0.2,
         })
     );
     const brassMat = trackMat(
         new THREE.MeshStandardMaterial({
             color: 0xd9b98c,
-            roughness: 0.24,
-            metalness: 0.74,
+            roughness: 0.18,
+            metalness: 0.9,
         })
     );
-    const charcoalMat = trackMat(
+    const buttonMat = trackMat(
         new THREE.MeshStandardMaterial({
-            color: 0x262220,
-            roughness: 0.42,
-            metalness: 0.22,
+            color: 0x1c1816,
+            roughness: 0.28,
+            metalness: 0.25,
         })
     );
 
-    // Sculpted tailored torso silhouette via LatheGeometry
-    const lathePts = [
-        new THREE.Vector2(0.01, -0.78),
-        new THREE.Vector2(0.41, -0.76),
-        new THREE.Vector2(0.37, -0.52),
-        new THREE.Vector2(0.28, -0.2),
-        new THREE.Vector2(0.32, 0.04),
-        new THREE.Vector2(0.42, 0.3),
-        new THREE.Vector2(0.45, 0.5),
-        new THREE.Vector2(0.35, 0.64),
-        new THREE.Vector2(0.15, 0.73),
-        new THREE.Vector2(0.01, 0.74),
-    ];
-    const torsoGeo = trackGeo(new THREE.LatheGeometry(lathePts, 36));
-    const torso = new THREE.Mesh(torsoGeo, garmentMat);
-    torso.scale.set(1.08, 1, 0.74);
-    group.add(torso);
+    const hangerPivot = new THREE.Group();
+    hangerPivot.position.set(0, 0.95, 0);
+    group.add(hangerPivot);
 
-    // Soft pleated lower drape flare for depth and motion
-    const skirtGeo = trackGeo(new THREE.CylinderGeometry(0.37, 0.5, 0.34, 32, 1, true));
-    const skirt = new THREE.Mesh(
-        skirtGeo,
-        trackMat(
-            new THREE.MeshStandardMaterial({
-                color: targetColor.clone(),
-                roughness: 0.58,
-                metalness: 0.06,
-                side: THREE.DoubleSide,
-            })
-        )
+    const garmentBody = new THREE.Group();
+    garmentBody.position.set(0, -0.95, 0);
+    hangerPivot.add(garmentBody);
+
+    // Sculpted Walnut Hanger + Brushed Brass Swivel Hook
+    const hangerCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-0.46, 0.56, 0.0),
+        new THREE.Vector3(-0.22, 0.68, 0.02),
+        new THREE.Vector3(0.0, 0.75, 0.0),
+        new THREE.Vector3(0.22, 0.68, 0.02),
+        new THREE.Vector3(0.46, 0.56, 0.0),
+    ]);
+    const hangerMesh = new THREE.Mesh(
+        trackGeo(new THREE.TubeGeometry(hangerCurve, 28, 0.028, 12, false)),
+        walnutMat
     );
-    skirt.position.y = -0.62;
-    skirt.scale.set(1.08, 1, 0.75);
-    group.add(skirt);
+    garmentBody.add(hangerMesh);
 
-    // Structured shoulder caps + lapel accent ring
-    const shoulderGeo = trackGeo(new THREE.SphereGeometry(0.16, 18, 14));
-    [-0.43, 0.43].forEach((xPos) => {
-        const cap = new THREE.Mesh(shoulderGeo, garmentMat);
-        cap.position.set(xPos, 0.46, 0);
-        cap.scale.set(0.95, 0.85, 0.85);
-        group.add(cap);
+    const hookCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(0, 0.75, 0),
+        new THREE.Vector3(0, 0.94, 0),
+        new THREE.Vector3(0.06, 1.07, 0),
+        new THREE.Vector3(-0.04, 1.15, 0),
+        new THREE.Vector3(-0.09, 1.04, 0),
+    ]);
+    const hookMesh = new THREE.Mesh(
+        trackGeo(new THREE.TubeGeometry(hookCurve, 22, 0.017, 10, false)),
+        brassMat
+    );
+    garmentBody.add(hookMesh);
+
+    // Beveled Jacket Torso Silhouette (ExtrudeGeometry)
+    const jacketShape = new THREE.Shape();
+    jacketShape.moveTo(-0.46, -0.78);
+    jacketShape.lineTo(0.46, -0.78);
+    jacketShape.quadraticCurveTo(0.41, -0.42, 0.34, -0.14);
+    jacketShape.quadraticCurveTo(0.41, 0.18, 0.48, 0.46);
+    jacketShape.quadraticCurveTo(0.46, 0.6, 0.2, 0.67);
+    jacketShape.lineTo(0.11, 0.72);
+    jacketShape.lineTo(0.0, 0.54);
+    jacketShape.lineTo(-0.11, 0.72);
+    jacketShape.lineTo(-0.2, 0.67);
+    jacketShape.quadraticCurveTo(-0.46, 0.6, -0.48, 0.46);
+    jacketShape.quadraticCurveTo(-0.41, 0.18, -0.34, -0.14);
+    jacketShape.quadraticCurveTo(-0.41, -0.42, -0.46, -0.78);
+
+    const torsoGeo = trackGeo(
+        new THREE.ExtrudeGeometry(jacketShape, {
+            depth: 0.22,
+            bevelEnabled: true,
+            bevelThickness: 0.055,
+            bevelSize: 0.036,
+            bevelSegments: 4,
+            curveSegments: 16,
+        })
+    );
+    torsoGeo.translate(0, 0, -0.11);
+    const torsoMesh = new THREE.Mesh(torsoGeo, garmentMat);
+    garmentBody.add(torsoMesh);
+
+    // Ivory Cotton Inner Shirt Visible Inside V-Opening
+    const teeShape = new THREE.Shape();
+    teeShape.moveTo(-0.14, 0.2);
+    teeShape.lineTo(0.14, 0.2);
+    teeShape.lineTo(0.16, 0.68);
+    teeShape.quadraticCurveTo(0, 0.6, -0.16, 0.68);
+    teeShape.closePath();
+
+    const teeGeo = trackGeo(
+        new THREE.ExtrudeGeometry(teeShape, {
+            depth: 0.05,
+            bevelEnabled: true,
+            bevelThickness: 0.015,
+            bevelSize: 0.01,
+            bevelSegments: 2,
+        })
+    );
+    teeGeo.translate(0, 0, 0.125);
+    garmentBody.add(new THREE.Mesh(teeGeo, liningMat));
+
+    // Notched Left & Right Tailored Lapels + Folded Collar
+    [-1, 1].forEach((side) => {
+        const lapel = new THREE.Shape();
+        lapel.moveTo(0, 0.16);
+        lapel.lineTo(side * 0.15, 0.69);
+        lapel.lineTo(side * 0.25, 0.56);
+        lapel.lineTo(side * 0.19, 0.45);
+        lapel.lineTo(side * 0.22, 0.36);
+        lapel.lineTo(side * 0.04, 0.14);
+        lapel.closePath();
+
+        const lapelGeo = trackGeo(
+            new THREE.ExtrudeGeometry(lapel, {
+                depth: 0.035,
+                bevelEnabled: true,
+                bevelThickness: 0.012,
+                bevelSize: 0.008,
+                bevelSegments: 2,
+            })
+        );
+        lapelGeo.translate(0, 0, 0.155);
+        garmentBody.add(new THREE.Mesh(lapelGeo, garmentMat));
     });
 
-    const beltRingGeo = trackGeo(new THREE.TorusGeometry(0.295, 0.018, 12, 48));
-    const beltRing = new THREE.Mesh(beltRingGeo, brassMat);
-    beltRing.rotation.x = Math.PI * 0.5;
-    beltRing.position.y = -0.2;
-    beltRing.scale.set(1.08, 0.76, 1);
-    group.add(beltRing);
+    const collarArc = trackGeo(new THREE.TorusGeometry(0.165, 0.042, 12, 24, Math.PI * 1.15));
+    const collarMesh = new THREE.Mesh(collarArc, garmentMat);
+    collarMesh.rotation.set(Math.PI * 0.52, 0, -Math.PI * 0.075);
+    collarMesh.position.set(0, 0.69, 0.01);
+    garmentBody.add(collarMesh);
 
-    const collarGeo = trackGeo(new THREE.TorusGeometry(0.17, 0.022, 12, 36));
-    const collar = new THREE.Mesh(collarGeo, brassMat);
-    collar.rotation.x = Math.PI * 0.5;
-    collar.position.y = 0.73;
-    collar.scale.set(1.04, 0.84, 1);
-    group.add(collar);
+    // Draped Architectural Sleeves + Tailored Cuffs
+    const cuffGeo = trackGeo(new THREE.CylinderGeometry(0.115, 0.11, 0.11, 18));
+    const tinyBtnGeo = trackGeo(new THREE.CylinderGeometry(0.018, 0.018, 0.012, 12));
+    [-1, 1].forEach((side) => {
+        const sleeveCurve = new THREE.CatmullRomCurve3([
+            new THREE.Vector3(side * 0.44, 0.52, 0.0),
+            new THREE.Vector3(side * 0.58, 0.22, 0.03),
+            new THREE.Vector3(side * 0.62, -0.08, 0.07),
+            new THREE.Vector3(side * 0.6, -0.34, 0.11),
+        ]);
+        const sleeveGeo = trackGeo(new THREE.TubeGeometry(sleeveCurve, 22, 0.112, 14, false));
+        const sleeveMesh = new THREE.Mesh(sleeveGeo, garmentMat);
+        sleeveMesh.scale.set(1, 1, 0.88);
+        garmentBody.add(sleeveMesh);
 
-    const neckGeo = trackGeo(new THREE.CylinderGeometry(0.095, 0.12, 0.14, 20));
-    const neck = new THREE.Mesh(neckGeo, charcoalMat);
-    neck.position.y = 0.8;
-    group.add(neck);
+        const cuffMesh = new THREE.Mesh(cuffGeo, garmentMat);
+        cuffMesh.position.set(side * 0.6, -0.36, 0.115);
+        cuffMesh.rotation.z = side * 0.06;
+        cuffMesh.scale.set(1, 1, 0.88);
+        garmentBody.add(cuffMesh);
 
-    const finialGeo = trackGeo(new THREE.SphereGeometry(0.105, 20, 14));
-    const finial = new THREE.Mesh(finialGeo, brassMat);
-    finial.position.y = 0.89;
-    group.add(finial);
+        const cuffBtn = new THREE.Mesh(tinyBtnGeo, brassMat);
+        cuffBtn.rotation.x = Math.PI * 0.5;
+        cuffBtn.position.set(side * 0.6, -0.36, 0.215);
+        garmentBody.add(cuffBtn);
+    });
 
-    // Central brass Atelier stand pole + weighted base disc
-    const poleGeo = trackGeo(new THREE.CylinderGeometry(0.032, 0.038, 0.48, 16));
-    const pole = new THREE.Mesh(poleGeo, brassMat);
-    pole.position.y = -0.95;
-    group.add(pole);
+    // Chest Pockets, Center Seam & Horn Buttons
+    const pocketGeo = trackGeo(new THREE.BoxGeometry(0.17, 0.18, 0.035));
+    const flapGeo = trackGeo(new THREE.BoxGeometry(0.185, 0.045, 0.042));
+    [-0.22, 0.22].forEach((px) => {
+        const pocket = new THREE.Mesh(pocketGeo, garmentMat);
+        pocket.position.set(px, 0.12, 0.155);
+        garmentBody.add(pocket);
 
-    const baseDiscGeo = trackGeo(new THREE.CylinderGeometry(0.36, 0.42, 0.06, 32));
-    const baseDisc = new THREE.Mesh(baseDiscGeo, charcoalMat);
-    baseDisc.position.y = -1.18;
-    group.add(baseDisc);
+        const flap = new THREE.Mesh(flapGeo, garmentMat);
+        flap.position.set(px, 0.21, 0.16);
+        garmentBody.add(flap);
+    });
+
+    const frontBtnGeo = trackGeo(new THREE.CylinderGeometry(0.028, 0.028, 0.02, 16));
+    [0.06, -0.18, -0.42].forEach((by) => {
+        const btn = new THREE.Mesh(frontBtnGeo, buttonMat);
+        btn.rotation.x = Math.PI * 0.5;
+        btn.position.set(0, by, 0.172);
+        garmentBody.add(btn);
+    });
+
+    const setFabric = (type) => {
+        if (type === 'silk') {
+            garmentMat.roughness = 0.26;
+            garmentMat.metalness = 0.14;
+            garmentMat.sheen = 0.92;
+            garmentMat.sheenRoughness = 0.22;
+            garmentMat.clearcoat = 0.56;
+            garmentMat.clearcoatRoughness = 0.16;
+            garmentMat.bumpScale = 0.008;
+        } else if (type === 'velvet') {
+            garmentMat.roughness = 0.94;
+            garmentMat.metalness = 0.0;
+            garmentMat.sheen = 1.0;
+            garmentMat.sheenRoughness = 0.44;
+            garmentMat.clearcoat = 0.0;
+            garmentMat.bumpScale = 0.024;
+        } else {
+            garmentMat.roughness = 0.82;
+            garmentMat.metalness = 0.02;
+            garmentMat.sheen = 0.35;
+            garmentMat.sheenRoughness = 0.72;
+            garmentMat.clearcoat = 0.0;
+            garmentMat.bumpScale = 0.036;
+        }
+        garmentMat.needsUpdate = true;
+    };
+
+    setFabric(initialFabric);
 
     const setColor = (hex, immediate = false) => {
         try {
             targetColor.set(hex || '#5E6B3A');
             if (immediate) {
                 garmentMat.color.copy(targetColor);
-                skirt.material.color.copy(targetColor);
+                garmentMat.sheenColor.copy(targetColor).lerp(new THREE.Color(0xefe7da), 0.55);
             }
         } catch {
             targetColor.set('#5E6B3A');
@@ -141,84 +319,223 @@ function createSculptedMannequin3D(trackGeo, trackMat, initialHex = '#5E6B3A') {
 
     const update = (t, lerpFactor = 0.1) => {
         garmentMat.color.lerp(targetColor, lerpFactor);
-        skirt.material.color.copy(garmentMat.color);
-        const breath = 1 + Math.sin(t * 2.1) * 0.012;
-        torso.scale.set(1.08 * breath, 1, 0.74 * breath);
-        skirt.rotation.y = Math.sin(t * 1.45) * 0.045;
-        group.position.y = Math.sin(t * 1.6) * 0.035;
+        garmentMat.sheenColor.copy(garmentMat.color).lerp(new THREE.Color(0xefe7da), 0.52);
+        hangerPivot.rotation.z = Math.sin(t * 1.45) * 0.038;
+        hangerPivot.rotation.y = Math.sin(t * 0.9) * 0.14;
+        group.position.y = Math.sin(t * 1.55) * 0.03;
     };
 
-    return { group, garmentMat, setColor, update };
+    return { group, garmentMat, setColor, setFabric, update };
 }
 
-function createCurvedFramePanel(
+function createFlowingSilkWave3D(
     trackGeo,
     trackMat,
-    { arcRadius = 4.6, arcHeight = 2.24, arcTheta = 0.36, brassMat, espressoMat, photoMat, modelIndex = 0 }
+    weaveTex,
+    { width = 9.5, height = 5.0, segX = 44, segY = 20, initialHex = '#B5502F' } = {}
+) {
+    const geo = trackGeo(new THREE.PlaneGeometry(width, height, segX, segY));
+    const basePos = new Float32Array(geo.attributes.position.array);
+    const targetColor = new THREE.Color(initialHex || '#B5502F');
+
+    const mat = trackMat(
+        new THREE.MeshPhysicalMaterial({
+            color: targetColor.clone(),
+            roughness: 0.3,
+            metalness: 0.1,
+            sheen: 0.95,
+            sheenRoughness: 0.28,
+            sheenColor: new THREE.Color(0xd9b98c),
+            clearcoat: 0.38,
+            clearcoatRoughness: 0.22,
+            bumpMap: weaveTex || null,
+            bumpScale: 0.012,
+            side: THREE.DoubleSide,
+            transparent: true,
+            opacity: 0.82,
+        })
+    );
+
+    const mesh = new THREE.Mesh(geo, mat);
+
+    const setColor = (hex, immediate = false) => {
+        try {
+            targetColor.set(hex || '#B5502F');
+            if (immediate) {
+                mat.color.copy(targetColor);
+            }
+        } catch {
+            targetColor.set('#B5502F');
+        }
+    };
+
+    const update = (t, pointerX = 0, pointerY = 0) => {
+        mat.color.lerp(targetColor, 0.05);
+        const pos = geo.attributes.position;
+        const arr = pos.array;
+        const count = pos.count;
+
+        for (let i = 0; i < count; i += 1) {
+            const idx = i * 3;
+            const bx = basePos[idx];
+            const by = basePos[idx + 1];
+            const w1 = Math.sin(bx * 0.85 + t * 1.55) * 0.24;
+            const w2 = Math.cos(by * 1.15 - t * 1.2) * 0.16;
+            const w3 = Math.sin((bx + by) * 0.55 + t * 0.95) * 0.12;
+            const ripple = Math.exp(-((bx * 0.22 - pointerX) ** 2 + (by * 0.32 - pointerY) ** 2)) * 0.34;
+            arr[idx + 2] = basePos[idx + 2] + w1 + w2 + w3 + ripple;
+        }
+        pos.needsUpdate = true;
+        geo.computeVertexNormals();
+    };
+
+    return { mesh, mat, setColor, update };
+}
+
+function createAtelierArchPortal3D(trackGeo, trackMat, brassMat, walnutMat) {
+    const portal = new THREE.Group();
+
+    const outerArchGeo = trackGeo(new THREE.TorusGeometry(2.65, 0.048, 14, 72, Math.PI));
+    const outerArch = new THREE.Mesh(outerArchGeo, brassMat);
+    outerArch.position.y = 0.45;
+    portal.add(outerArch);
+
+    const innerArchGeo = trackGeo(new THREE.TorusGeometry(2.22, 0.028, 12, 64, Math.PI));
+    const innerArch = new THREE.Mesh(innerArchGeo, walnutMat);
+    innerArch.position.set(0, 0.45, 0.08);
+    portal.add(innerArch);
+
+    const colGeo = trackGeo(new THREE.CylinderGeometry(0.068, 0.084, 2.05, 16));
+    const capGeo = trackGeo(new THREE.CylinderGeometry(0.11, 0.08, 0.1, 16));
+    [-2.65, 2.65].forEach((x) => {
+        const col = new THREE.Mesh(colGeo, walnutMat);
+        col.position.set(x, -0.58, 0);
+        portal.add(col);
+
+        const capTop = new THREE.Mesh(capGeo, brassMat);
+        capTop.position.set(x, 0.45, 0);
+        portal.add(capTop);
+
+        const capBot = new THREE.Mesh(capGeo, brassMat);
+        capBot.position.set(x, -1.55, 0);
+        portal.add(capBot);
+    });
+
+    const railBarGeo = trackGeo(new THREE.CylinderGeometry(0.024, 0.024, 4.44, 14));
+    const railBar = new THREE.Mesh(railBarGeo, brassMat);
+    railBar.rotation.z = Math.PI * 0.5;
+    railBar.position.set(0, 1.38, 0.08);
+    portal.add(railBar);
+
+    return portal;
+}
+
+function createGlassVitrineCard3D(
+    trackGeo,
+    trackMat,
+    {
+        width = 1.62,
+        height = 2.16,
+        brassMat,
+        espressoMat,
+        photoMat,
+        backPlaqueMat = null,
+        modelIndex = 0,
+        withHook = false,
+    }
 ) {
     const group = new THREE.Group();
     const hitMeshes = [];
 
-    const photoGeo = trackGeo(
-        new THREE.CylinderGeometry(arcRadius, arcRadius, arcHeight, 26, 1, true, -arcTheta / 2, arcTheta)
+    const glassMat = trackMat(
+        new THREE.MeshPhysicalMaterial({
+            color: 0xffffff,
+            roughness: 0.05,
+            metalness: 0.04,
+            clearcoat: 1.0,
+            clearcoatRoughness: 0.04,
+            transparent: true,
+            opacity: 0.13,
+            depthWrite: false,
+        })
     );
-    const photoMesh = new THREE.Mesh(photoGeo, photoMat);
-    photoMesh.position.z = -arcRadius + 0.05;
+
+    const photoMesh = new THREE.Mesh(
+        trackGeo(new THREE.PlaneGeometry(width - 0.12, height - 0.12)),
+        photoMat
+    );
+    photoMesh.position.z = 0.026;
     photoMesh.userData.modelIndex = modelIndex;
     group.add(photoMesh);
     hitMeshes.push(photoMesh);
 
-    const bezelGeo = trackGeo(
-        new THREE.CylinderGeometry(
-            arcRadius - 0.028,
-            arcRadius - 0.028,
-            arcHeight + 0.1,
-            26,
-            1,
-            true,
-            -(arcTheta + 0.04) / 2,
-            arcTheta + 0.04
-        )
+    const backBox = new THREE.Mesh(
+        trackGeo(new THREE.BoxGeometry(width - 0.06, height - 0.06, 0.07)),
+        espressoMat
     );
-    const doubleBrassMat = trackMat(
-        new THREE.MeshStandardMaterial({
-            color: brassMat.color,
-            roughness: brassMat.roughness,
-            metalness: brassMat.metalness,
-            side: THREE.DoubleSide,
-        })
-    );
-    const bezelMesh = new THREE.Mesh(bezelGeo, doubleBrassMat);
-    bezelMesh.position.z = -arcRadius + 0.05;
-    bezelMesh.userData.modelIndex = modelIndex;
-    group.add(bezelMesh);
-    hitMeshes.push(bezelMesh);
+    backBox.position.z = -0.02;
+    backBox.userData.modelIndex = modelIndex;
+    group.add(backBox);
+    hitMeshes.push(backBox);
 
-    const backGeo = trackGeo(
-        new THREE.CylinderGeometry(
-            arcRadius - 0.045,
-            arcRadius - 0.045,
-            arcHeight + 0.03,
-            24,
-            1,
-            true,
-            -(arcTheta + 0.02) / 2,
-            arcTheta + 0.02
-        )
+    if (backPlaqueMat) {
+        const plaqueMesh = new THREE.Mesh(
+            trackGeo(new THREE.PlaneGeometry(width - 0.18, height - 0.18)),
+            backPlaqueMat
+        );
+        plaqueMesh.rotation.y = Math.PI;
+        plaqueMesh.position.z = -0.062;
+        plaqueMesh.userData.modelIndex = modelIndex;
+        group.add(plaqueMesh);
+        hitMeshes.push(plaqueMesh);
+    }
+
+    const barT = 0.055;
+    const barD = 0.12;
+    const topBar = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(width, barT, barD)), brassMat);
+    topBar.position.set(0, (height - barT) / 2, 0.01);
+    topBar.userData.modelIndex = modelIndex;
+    group.add(topBar);
+
+    const botBar = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(width, barT, barD)), brassMat);
+    botBar.position.set(0, -(height - barT) / 2, 0.01);
+    botBar.userData.modelIndex = modelIndex;
+    group.add(botBar);
+
+    const leftBar = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(barT, height - barT * 2, barD)), brassMat);
+    leftBar.position.set(-(width - barT) / 2, 0, 0.01);
+    leftBar.userData.modelIndex = modelIndex;
+    group.add(leftBar);
+
+    const rightBar = new THREE.Mesh(trackGeo(new THREE.BoxGeometry(barT, height - barT * 2, barD)), brassMat);
+    rightBar.position.set((width - barT) / 2, 0, 0.01);
+    rightBar.userData.modelIndex = modelIndex;
+    group.add(rightBar);
+    hitMeshes.push(topBar, botBar, leftBar, rightBar);
+
+    const glassMesh = new THREE.Mesh(
+        trackGeo(new THREE.PlaneGeometry(width - 0.09, height - 0.09)),
+        glassMat
     );
-    const backDoubleMat = trackMat(
-        new THREE.MeshStandardMaterial({
-            color: espressoMat.color,
-            roughness: espressoMat.roughness,
-            metalness: espressoMat.metalness,
-            side: THREE.DoubleSide,
-        })
-    );
-    const backMesh = new THREE.Mesh(backGeo, backDoubleMat);
-    backMesh.position.z = -arcRadius + 0.05;
-    backMesh.userData.modelIndex = modelIndex;
-    group.add(backMesh);
-    hitMeshes.push(backMesh);
+    glassMesh.position.z = 0.068;
+    group.add(glassMesh);
+
+    if (withHook) {
+        const stem = new THREE.Mesh(
+            trackGeo(new THREE.CylinderGeometry(0.018, 0.018, 0.22, 10)),
+            brassMat
+        );
+        stem.position.set(0, height / 2 + 0.11, 0.01);
+        group.add(stem);
+
+        const hook = new THREE.Mesh(
+            trackGeo(new THREE.TorusGeometry(0.075, 0.016, 10, 20, Math.PI * 1.25)),
+            brassMat
+        );
+        hook.position.set(0, height / 2 + 0.25, 0.01);
+        hook.rotation.z = -Math.PI * 0.12;
+        group.add(hook);
+    }
 
     return { group, hitMeshes };
 }
@@ -413,6 +730,12 @@ export function initBoutiquePortal3D() {
     }
 
     const scene = new THREE.Scene();
+    const envRT = createStudioEnvironment(renderer);
+    if (envRT) {
+        scene.environment = envRT.texture;
+        scene.environmentIntensity = 0.78;
+    }
+    const weaveTex = createFabricWeaveTexture();
     const w0 = Math.max(canvasHost.clientWidth, 1);
     const h0 = Math.max(canvasHost.clientHeight, 1);
     const camera = new THREE.PerspectiveCamera(40, w0 / h0, 0.1, 60);
@@ -424,14 +747,14 @@ export function initBoutiquePortal3D() {
     renderer.setSize(w0, h0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.06;
     renderer.domElement.className = 'w-full h-full block';
     renderer.domElement.setAttribute('aria-label', 'صالة عرض سَديم ثلاثية الأبعاد — اسحب للتدوير');
     canvasHost.innerHTML = '';
     canvasHost.appendChild(renderer.domElement);
 
-    // Warm Luxury Gallery Lighting
-    scene.add(new THREE.AmbientLight(0xf6f0e6, 1.3));
+    // Warm Luxury Gallery Lighting + IBL Studio Reflections
+    scene.add(new THREE.AmbientLight(0xf6f0e6, 0.85));
 
     const keyLight = new THREE.DirectionalLight(0xfff4e4, 1.9);
     keyLight.position.set(2.5, 5.5, 6.0);
@@ -441,11 +764,11 @@ export function initBoutiquePortal3D() {
     overheadSpot.position.set(0, 3.2, 2.2);
     scene.add(overheadSpot);
 
-    const terracottaRim = new THREE.PointLight(0xb5502f, 2.3, 16);
+    const terracottaRim = new THREE.PointLight(0xb5502f, 2.4, 16);
     terracottaRim.position.set(-4.2, 1.0, 2.5);
     scene.add(terracottaRim);
 
-    const oliveRim = new THREE.PointLight(0x5e6b3a, 1.4, 16);
+    const oliveRim = new THREE.PointLight(0x5e6b3a, 1.5, 16);
     oliveRim.position.set(4.2, 0.5, -2.0);
     scene.add(oliveRim);
 
@@ -466,148 +789,119 @@ export function initBoutiquePortal3D() {
         return m;
     };
 
-    // Marble Espresso Catwalk Floor + Glowing Brass & Terracotta Rings
-    const pedestalGeo = trackGeo(new THREE.CylinderGeometry(3.45, 3.65, 0.26, 64));
-    const pedestalMat = trackMat(new THREE.MeshStandardMaterial({
-        color: 0x1f1b19,
-        roughness: 0.24,
-        metalness: 0.22,
+    const brassMat = trackMat(new THREE.MeshStandardMaterial({
+        color: 0xd9b98c,
+        roughness: 0.2,
+        metalness: 0.88,
     }));
-    const pedestal = new THREE.Mesh(pedestalGeo, pedestalMat);
+    const walnutMat = trackMat(new THREE.MeshPhysicalMaterial({
+        color: 0x3b2820,
+        roughness: 0.36,
+        metalness: 0.08,
+        clearcoat: 0.42,
+    }));
+    const espressoMat = trackMat(new THREE.MeshStandardMaterial({
+        color: 0x221d1b,
+        roughness: 0.42,
+        metalness: 0.2,
+    }));
+
+    // Marble Espresso Catwalk Floor + Glowing Brass & Terracotta Rings
+    const pedestal = new THREE.Mesh(
+        trackGeo(new THREE.CylinderGeometry(3.48, 3.68, 0.26, 64)),
+        trackMat(new THREE.MeshPhysicalMaterial({ color: 0x1b1715, roughness: 0.16, metalness: 0.25, clearcoat: 0.65 }))
+    );
     pedestal.position.set(0, -1.55, 0);
     showroomGroup.add(pedestal);
 
-    const centerDiscGeo = trackGeo(new THREE.CylinderGeometry(2.25, 2.25, 0.04, 48));
-    const centerDiscMat = trackMat(new THREE.MeshStandardMaterial({
-        color: 0x2a2421,
-        roughness: 0.16,
-        metalness: 0.35,
-    }));
-    const centerDisc = new THREE.Mesh(centerDiscGeo, centerDiscMat);
-    centerDisc.position.set(0, -1.42, 0);
-    showroomGroup.add(centerDisc);
-
-    const brassMat = trackMat(new THREE.MeshStandardMaterial({
-        color: 0xd9b98c,
-        roughness: 0.24,
-        metalness: 0.72,
-    }));
-
-    const outerFloorRingGeo = trackGeo(new THREE.TorusGeometry(3.48, 0.045, 16, 96));
-    const outerFloorRing = new THREE.Mesh(outerFloorRingGeo, brassMat);
+    const outerFloorRing = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(3.5, 0.045, 16, 96)), brassMat);
     outerFloorRing.rotation.x = Math.PI * 0.5;
     outerFloorRing.position.y = -1.41;
     showroomGroup.add(outerFloorRing);
 
-    const innerFloorRingGeo = trackGeo(new THREE.TorusGeometry(2.3, 0.025, 12, 80));
-    const terracottaMat = trackMat(new THREE.MeshStandardMaterial({
-        color: 0xb5502f,
-        roughness: 0.32,
-        metalness: 0.4,
-        emissive: 0x3f1509,
-        emissiveIntensity: 0.35,
-    }));
-    const innerFloorRing = new THREE.Mesh(innerFloorRingGeo, terracottaMat);
+    const innerFloorRing = new THREE.Mesh(
+        trackGeo(new THREE.TorusGeometry(2.3, 0.025, 12, 80)),
+        trackMat(new THREE.MeshStandardMaterial({ color: 0xb5502f, roughness: 0.32, metalness: 0.4, emissive: 0x3f1509, emissiveIntensity: 0.45 }))
+    );
     innerFloorRing.rotation.x = Math.PI * 0.5;
     innerFloorRing.position.y = -1.41;
     showroomGroup.add(innerFloorRing);
 
-    // Overhead Gallery Halo Ring + 4 Fluted Rear Perimeter Pillars
-    const topRingGeo = trackGeo(new THREE.TorusGeometry(3.4, 0.042, 16, 96));
-    const topRing = new THREE.Mesh(topRingGeo, brassMat);
-    topRing.rotation.x = Math.PI * 0.5;
-    topRing.position.y = 2.02;
-    showroomGroup.add(topRing);
+    // Architectural Concentric Atelier Arch Portal + Flowing 3D Silk Backdrop
+    const archPortal = createAtelierArchPortal3D(trackGeo, trackMat, brassMat, walnutMat);
+    archPortal.position.set(0, 0, -1.45);
+    showroomGroup.add(archPortal);
 
-    const pillarGeo = trackGeo(new THREE.CylinderGeometry(0.085, 0.1, 3.44, 16));
-    const pillarMat = trackMat(new THREE.MeshStandardMaterial({
-        color: 0x362f2c,
-        roughness: 0.45,
-        metalness: 0.2,
-    }));
-    const collarGeo = trackGeo(new THREE.CylinderGeometry(0.12, 0.12, 0.08, 16));
-
-    [Math.PI * 0.66, Math.PI * 0.86, -Math.PI * 0.86, -Math.PI * 0.66].forEach((theta) => {
-        const px = Math.sin(theta) * 3.38;
-        const pz = Math.cos(theta) * 3.38;
-        const col = new THREE.Mesh(pillarGeo, pillarMat);
-        col.position.set(px, 0.3, pz);
-        showroomGroup.add(col);
-
-        const topCollar = new THREE.Mesh(collarGeo, brassMat);
-        topCollar.position.set(px, 1.98, pz);
-        showroomGroup.add(topCollar);
-
-        const baseCollar = new THREE.Mesh(collarGeo, brassMat);
-        baseCollar.position.set(px, -1.39, pz);
-        showroomGroup.add(baseCollar);
+    const silkWave = createFlowingSilkWave3D(trackGeo, trackMat, weaveTex, {
+        width: 9.8,
+        height: 4.8,
+        segX: w0 < 640 ? 24 : 46,
+        segY: w0 < 640 ? 12 : 20,
+        initialHex: models[0]?.colorHex || '#B5502F',
     });
+    silkWave.mesh.position.set(0, 0.2, -2.35);
+    showroomGroup.add(silkWave.mesh);
 
     // Warm Floating Atelier Dust Particles
-    const dustCount = 55;
+    const dustCount = 48;
     const dustPositions = new Float32Array(dustCount * 3);
     for (let i = 0; i < dustCount; i += 1) {
         const a = (i / dustCount) * Math.PI * 2;
-        const r = 2.5 + (i % 5) * 0.38;
+        const r = 2.4 + (i % 5) * 0.38;
         dustPositions[i * 3] = Math.sin(a) * r;
-        dustPositions[i * 3 + 1] = ((i % 9) - 4) * 0.45;
+        dustPositions[i * 3 + 1] = ((i % 9) - 4) * 0.42;
         dustPositions[i * 3 + 2] = Math.cos(a) * r;
     }
     const dustGeo = trackGeo(new THREE.BufferGeometry());
     dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
-    const dustMat = trackMat(new THREE.PointsMaterial({
-        color: 0xd9b98c,
-        size: 0.055,
-        transparent: true,
-        opacity: 0.65,
-    }));
-    const dustPoints = new THREE.Points(dustGeo, dustMat);
+    const dustPoints = new THREE.Points(
+        dustGeo,
+        trackMat(new THREE.PointsMaterial({ color: 0xd9b98c, size: 0.05, transparent: true, opacity: 0.65 }))
+    );
     showroomGroup.add(dustPoints);
 
     // Volumetric Studio Spotlight Beams
-    const beamGeo = trackGeo(new THREE.ConeGeometry(1.55, 3.8, 28, 1, true));
+    const beamGeo = trackGeo(new THREE.ConeGeometry(1.45, 3.8, 26, 1, true));
     const beamMat = trackMat(
         new THREE.MeshBasicMaterial({
             color: 0xd9b98c,
             transparent: true,
-            opacity: 0.055,
+            opacity: 0.05,
             blending: THREE.AdditiveBlending,
             depthWrite: false,
             side: THREE.DoubleSide,
         })
     );
-    const centerBeam = new THREE.Mesh(beamGeo, beamMat);
-    centerBeam.position.set(0, 0.35, 0);
-    showroomGroup.add(centerBeam);
+    const jacketBeam = new THREE.Mesh(beamGeo, beamMat);
+    jacketBeam.position.set(-1.32, 0.35, 1.55);
+    showroomGroup.add(jacketBeam);
 
-    const frontBeam = new THREE.Mesh(beamGeo, beamMat);
-    frontBeam.position.set(0, 0.35, 2.35);
-    frontBeam.scale.set(0.85, 1, 0.85);
-    showroomGroup.add(frontBeam);
+    // Suspended 3D Tailored Overshirt/Blazer Hero Showcase (side-by-side beside Look 01)
+    const tailoredGarment = createTailoredGarment3D(trackGeo, trackMat, weaveTex, models[0]?.colorHex || '#5E6B3A', 'linen');
+    const garmentAnchor = new THREE.Group();
+    garmentAnchor.position.set(-1.32, 0.02, 1.55);
+    garmentAnchor.add(tailoredGarment.group);
+    showroomGroup.add(garmentAnchor);
 
-    // Central Sculpted Living Mannequin on Showroom Catwalk (positioned beside Look 01 for clear Day-1 framing)
-    const mannequin = createSculptedMannequin3D(trackGeo, trackMat, models[0]?.colorHex || '#5E6B3A');
-    const mannequinAnchor = new THREE.Group();
-    mannequinAnchor.position.set(-1.32, -0.22, 1.82);
-    mannequinAnchor.add(mannequin.group);
-    showroomGroup.add(mannequinAnchor);
+    // Glowing Pedestal Disc directly below the Hero Garment
+    const garmentPlinth = new THREE.Mesh(
+        trackGeo(new THREE.TorusGeometry(0.68, 0.022, 12, 48)),
+        brassMat
+    );
+    garmentPlinth.rotation.x = Math.PI * 0.5;
+    garmentPlinth.position.set(-1.32, -1.39, 1.55);
+    showroomGroup.add(garmentPlinth);
 
-    // Curved 5-Model 3D Display Carousel
+    // 5 Orbiting Glass-and-Brass Vitrine Frames
     const carouselGroup = new THREE.Group();
-    carouselGroup.position.set(0.38, 0.14, -0.25);
+    carouselGroup.position.set(0.42, 0.12, -0.25);
     showroomGroup.add(carouselGroup);
 
     const plinthGeo = trackGeo(new THREE.BoxGeometry(1.42, 0.08, 0.3));
-    const espressoMat = trackMat(new THREE.MeshStandardMaterial({
-        color: 0x262220,
-        roughness: 0.55,
-        metalness: 0.15,
-    }));
-
     const texLoader = new THREE.TextureLoader();
     const clickableMeshes = [];
     const plinthMats = [];
-    const radius = 2.55;
+    const radius = 2.48;
 
     let isDisposed = false;
     let isPageHidden = false;
@@ -625,8 +919,8 @@ export function initBoutiquePortal3D() {
 
         const photoMat = trackMat(new THREE.MeshStandardMaterial({
             color: 0xf6f0e6,
-            roughness: 0.36,
-            metalness: 0.04,
+            roughness: 0.3,
+            metalness: 0.05,
         }));
 
         if (model.image) {
@@ -640,23 +934,20 @@ export function initBoutiquePortal3D() {
                 photoMat.map = tex;
                 photoMat.color.setHex(0xffffff);
                 photoMat.needsUpdate = true;
-                if (reduced) {
-                    renderOnce();
-                }
+                if (reduced) renderOnce();
             });
         }
 
-        const curvedPanel = createCurvedFramePanel(trackGeo, trackMat, {
-            arcRadius: 4.4,
-            arcHeight: 2.22,
-            arcTheta: 0.37,
+        const vitrine = createGlassVitrineCard3D(trackGeo, trackMat, {
+            width: 1.62,
+            height: 2.16,
             brassMat,
             espressoMat,
             photoMat,
             modelIndex: i,
         });
-        monolith.add(curvedPanel.group);
-        clickableMeshes.push(...curvedPanel.hitMeshes);
+        monolith.add(vitrine.group);
+        clickableMeshes.push(...vitrine.hitMeshes);
 
         const plinthMat = trackMat(new THREE.MeshStandardMaterial({
             color: 0x2e2926,
@@ -694,6 +985,7 @@ export function initBoutiquePortal3D() {
     const ndcPointer = new THREE.Vector2();
 
     const swatchButtons = Array.from(stage.querySelectorAll('[data-hero-fabric-swatch]'));
+    const fabricTypeButtons = Array.from(stage.querySelectorAll('[data-hero-fabric-type]'));
     const camPresetButtons = Array.from(stage.querySelectorAll('[data-hero-cam-preset]'));
     let activeCamPreset = 'gallery';
     let targetCamX = 0;
@@ -703,15 +995,17 @@ export function initBoutiquePortal3D() {
     let currentLookX = 0;
     let currentLookY = 0.05;
     let presetZoomDelta = 0;
+    let hoverPtrX = 0;
+    let hoverPtrY = 0;
 
     const applyCameraPreset = (preset) => {
         activeCamPreset = preset;
         if (preset === 'mannequin') {
-            targetCamX = -1.1;
-            targetCamY = 0.25;
+            targetCamX = -1.2;
+            targetCamY = 0.14;
             targetLookX = -1.32;
             targetLookY = 0.04;
-            presetZoomDelta = -2.15;
+            presetZoomDelta = -2.35;
         } else if (preset === 'runway') {
             targetCamX = 0;
             targetCamY = -0.45;
@@ -753,7 +1047,8 @@ export function initBoutiquePortal3D() {
         const handler = () => {
             const hex = btn.dataset.hex || '#5E6B3A';
             const name = btn.dataset.name || '';
-            mannequin.setColor(hex, reduced);
+            tailoredGarment.setColor(hex, reduced);
+            silkWave.setColor(hex, reduced);
             swatchButtons.forEach((s) => {
                 const active = s === btn;
                 s.dataset.active = active ? '1' : '0';
@@ -761,13 +1056,34 @@ export function initBoutiquePortal3D() {
             });
             if (stickyDot) stickyDot.style.backgroundColor = hex;
             if (stickyColorName && name) stickyColorName.textContent = name;
-            if (reduced) {
-                renderOnce();
-            }
+            if (reduced) renderOnce();
         };
         btn.addEventListener('click', handler);
         return { btn, handler };
     });
+
+    const fabricTypeHandlers = fabricTypeButtons.map((btn) => {
+        const handler = () => {
+            const fab = btn.getAttribute('data-hero-fabric-type') || 'linen';
+            tailoredGarment.setFabric(fab);
+            fabricTypeButtons.forEach((b) => {
+                const active = b === btn;
+                b.dataset.active = active ? '1' : '0';
+                b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+            if (reduced) renderOnce();
+        };
+        btn.addEventListener('click', handler);
+        return { btn, handler };
+    });
+
+    const onStageHoverMove = (e) => {
+        const rect = canvasHost.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        hoverPtrX = ((e.clientX - rect.left) / rect.width - 0.5) * 2.2;
+        hoverPtrY = -((e.clientY - rect.top) / rect.height - 0.5) * 1.4;
+    };
+    canvasHost.addEventListener('pointermove', onStageHoverMove, { passive: true });
 
     const focusModel = (rawIdx) => {
         const idx = ((rawIdx % total) + total) % total;
@@ -776,7 +1092,8 @@ export function initBoutiquePortal3D() {
         syncActiveUI(idx);
         highlightPlinth(idx);
         if (models[idx]?.colorHex) {
-            mannequin.setColor(models[idx].colorHex, reduced);
+            tailoredGarment.setColor(models[idx].colorHex, reduced);
+            silkWave.setColor(models[idx].colorHex, reduced);
         }
         if (reduced) {
             currentRotY = targetRotY;
@@ -937,7 +1254,9 @@ export function initBoutiquePortal3D() {
         window.removeEventListener('pageshow', onPageShow);
         avatarHandlers.forEach(({ btn, handler }) => btn.removeEventListener('click', handler));
         swatchHandlers.forEach(({ btn, handler }) => btn.removeEventListener('click', handler));
+        fabricTypeHandlers.forEach(({ btn, handler }) => btn.removeEventListener('click', handler));
         camHandlers.forEach(({ btn, handler }) => btn.removeEventListener('click', handler));
+        canvasHost.removeEventListener('pointermove', onStageHoverMove);
         prevBtn?.removeEventListener('click', onPrevClick);
         nextBtn?.removeEventListener('click', onNextClick);
         renderer.domElement.removeEventListener('pointerdown', onPointerDown);
@@ -947,6 +1266,8 @@ export function initBoutiquePortal3D() {
         sharedGeos.forEach((g) => g.dispose());
         sharedMats.forEach((m) => m.dispose());
         loadedTextures.forEach((tex) => tex.dispose());
+        weaveTex?.dispose();
+        envRT?.dispose();
         renderer.dispose();
     };
 
@@ -995,15 +1316,17 @@ export function initBoutiquePortal3D() {
                 syncActiveUI(nearest);
                 highlightPlinth(nearest);
                 if (models[nearest]?.colorHex) {
-                    mannequin.setColor(models[nearest].colorHex);
+                    tailoredGarment.setColor(models[nearest].colorHex);
+                    silkWave.setColor(models[nearest].colorHex);
                 }
             }
         }
 
         currentRotY += (targetRotY - currentRotY) * 0.1;
         carouselGroup.rotation.y = currentRotY;
-        mannequin.update(t, 0.08);
-        mannequinAnchor.rotation.y = -currentRotY * 0.35 + Math.sin(t * 0.8) * 0.18;
+        tailoredGarment.update(t, 0.08);
+        garmentAnchor.rotation.y = Math.sin(t * 0.65) * 0.16;
+        silkWave.update(t, hoverPtrX, hoverPtrY);
 
         const desiredCamZ = Math.max(3.3, baseCamZ + presetZoomDelta - scrollCamOffset);
         camera.position.x += (targetCamX - camera.position.x) * 0.08;
@@ -1383,6 +1706,7 @@ export function initProductViewer3D() {
     viewer.dataset.viewerBound = '1';
 
     const modeButtons = Array.from(viewer.querySelectorAll('[data-product-3d-mode]'));
+    const fabricButtons = Array.from(viewer.querySelectorAll('[data-product-3d-fabric]'));
     const toggleBtn = viewer.querySelector('[data-product-3d-toggle]');
     const stage2d = viewer.querySelector('[data-product-2d-stage]');
     const stage3d = viewer.querySelector('[data-product-3d-stage]');
@@ -1404,6 +1728,7 @@ export function initProductViewer3D() {
         currentImageUrl = '';
     }
     let currentColorHex = viewer.dataset.initialColor || '#5E6B3A';
+    let currentFabricType = 'linen';
 
     let loadSeq = 0;
     let activeMode = '2d';
@@ -1415,6 +1740,8 @@ export function initProductViewer3D() {
     let frameId = null;
     let renderer = null;
     let scene = null;
+    let envRT = null;
+    let weaveTex = null;
     let camera = null;
     let slabGroup = null;
     let mannequinGroup = null;
@@ -1461,16 +1788,18 @@ export function initProductViewer3D() {
         if (ambientLight && keyLight && brassRim && warmFill) {
             if (mood === 'evening') {
                 ambientLight.color.setHex(0xefe7da);
-                ambientLight.intensity = 0.68;
-                keyLight.intensity = 1.35;
-                brassRim.intensity = 3.6;
-                warmFill.intensity = 2.9;
+                ambientLight.intensity = 0.5;
+                keyLight.intensity = 1.25;
+                brassRim.intensity = 3.8;
+                warmFill.intensity = 3.1;
+                if (scene) scene.environmentIntensity = 0.5;
             } else {
                 ambientLight.color.setHex(0xf6f0e6);
-                ambientLight.intensity = 1.38;
+                ambientLight.intensity = 0.9;
                 keyLight.intensity = 1.9;
-                brassRim.intensity = 2.4;
-                warmFill.intensity = 1.6;
+                brassRim.intensity = 2.5;
+                warmFill.intensity = 1.65;
+                if (scene) scene.environmentIntensity = 0.84;
             }
         }
         if (lightBtn) {
@@ -1603,6 +1932,12 @@ export function initProductViewer3D() {
         const w0 = Math.max(canvasHost.clientWidth, 1);
         const h0 = Math.max(canvasHost.clientHeight, 1);
         scene = new THREE.Scene();
+        envRT = createStudioEnvironment(renderer);
+        if (envRT) {
+            scene.environment = envRT.texture;
+            scene.environmentIntensity = 0.84;
+        }
+        weaveTex = createFabricWeaveTexture();
         camera = new THREE.PerspectiveCamera(38, w0 / h0, 0.1, 40);
         camera.position.set(0, 0.1, currentCamZ);
 
@@ -1610,44 +1945,44 @@ export function initProductViewer3D() {
         renderer.setSize(w0, h0);
         renderer.outputColorSpace = THREE.SRGBColorSpace;
         renderer.toneMapping = THREE.ACESFilmicToneMapping;
-        renderer.toneMappingExposure = 1.08;
+        renderer.toneMappingExposure = 1.06;
         renderer.domElement.className = 'w-full h-full block';
         canvasHost.innerHTML = '';
         canvasHost.appendChild(renderer.domElement);
 
-        ambientLight = new THREE.AmbientLight(0xf6f0e6, 1.38);
+        ambientLight = new THREE.AmbientLight(0xf6f0e6, 0.9);
         scene.add(ambientLight);
         keyLight = new THREE.DirectionalLight(0xfff4e4, 1.9);
         keyLight.position.set(3, 4.5, 5);
         scene.add(keyLight);
 
-        brassRim = new THREE.PointLight(0xd9b98c, 2.4, 14);
+        brassRim = new THREE.PointLight(0xd9b98c, 2.5, 14);
         brassRim.position.set(3.5, 2, -2.5);
         scene.add(brassRim);
 
-        warmFill = new THREE.PointLight(0xb5502f, 1.6, 14);
+        warmFill = new THREE.PointLight(0xb5502f, 1.65, 14);
         warmFill.position.set(-3.5, -1.5, 2.5);
         scene.add(warmFill);
 
         const brassMat = trackMat(
             new THREE.MeshStandardMaterial({
                 color: 0xd9b98c,
-                roughness: 0.25,
-                metalness: 0.68,
+                roughness: 0.2,
+                metalness: 0.88,
             })
         );
         const espressoMat = trackMat(
             new THREE.MeshStandardMaterial({
-                color: 0x262220,
-                roughness: 0.45,
-                metalness: 0.2,
+                color: 0x221d1b,
+                roughness: 0.4,
+                metalness: 0.22,
             })
         );
 
-        // Catwalk Floor Pedestal + Overhead Volumetric Beam
+        // Reflective Obsidian Pedestal + Concentric Glow Rings + Overhead Volumetric Beam
         const baseMesh = new THREE.Mesh(
-            trackGeo(new THREE.CylinderGeometry(1.65, 1.8, 0.16, 48)),
-            espressoMat
+            trackGeo(new THREE.CylinderGeometry(1.65, 1.82, 0.16, 48)),
+            trackMat(new THREE.MeshPhysicalMaterial({ color: 0x1b1715, roughness: 0.16, metalness: 0.25, clearcoat: 0.65 }))
         );
         baseMesh.position.set(0, -1.62, 0);
         scene.add(baseMesh);
@@ -1659,6 +1994,14 @@ export function initProductViewer3D() {
         baseRing.rotation.x = Math.PI * 0.5;
         baseRing.position.set(0, -1.53, 0);
         scene.add(baseRing);
+
+        const innerRing = new THREE.Mesh(
+            trackGeo(new THREE.TorusGeometry(1.15, 0.018, 10, 60)),
+            trackMat(new THREE.MeshStandardMaterial({ color: 0xb5502f, emissive: 0xb5502f, emissiveIntensity: 0.45 }))
+        );
+        innerRing.rotation.x = Math.PI * 0.5;
+        innerRing.position.set(0, -1.52, 0);
+        scene.add(innerRing);
 
         const spotBeam = new THREE.Mesh(
             trackGeo(new THREE.ConeGeometry(1.5, 3.6, 28, 1, true)),
@@ -1676,7 +2019,7 @@ export function initProductViewer3D() {
         spotBeam.position.set(0, 0.22, 0);
         scene.add(spotBeam);
 
-        // Mode 1: Curved 3D Framed Product Slab + Engraved Atelier Back Certificate
+        // Mode 1: Museum Reflective Glass & Brushed Brass Vitrine + Atelier Back Certificate
         slabGroup = new THREE.Group();
         slabGroup.position.set(0, 0.08, 0);
         slabGroup.rotation.y = currentRotY;
@@ -1685,55 +2028,49 @@ export function initProductViewer3D() {
         photoMat = trackMat(
             new THREE.MeshStandardMaterial({
                 color: 0xf6f0e6,
-                roughness: 0.36,
-                metalness: 0.04,
+                roughness: 0.3,
+                metalness: 0.05,
             })
         );
-        const curvedPanel = createCurvedFramePanel(trackGeo, trackMat, {
-            arcRadius: 4.5,
-            arcHeight: 2.58,
-            arcTheta: 0.43,
-            brassMat,
-            espressoMat,
-            photoMat,
-            modelIndex: 0,
-        });
-        slabGroup.add(curvedPanel.group);
 
         backPlaqueTex = createAtelierBackPlaqueTexture(
             viewer.dataset.productTitle || '',
             viewer.dataset.productBrand || '',
             viewer.dataset.productPrice || ''
         );
-        if (backPlaqueTex) {
-            const backPlaqueMat = trackMat(
-                new THREE.MeshStandardMaterial({
-                    map: backPlaqueTex,
-                    roughness: 0.35,
-                    metalness: 0.14,
-                })
-            );
-            const backPlaque = new THREE.Mesh(
-                trackGeo(new THREE.PlaneGeometry(1.78, 2.38)),
-                backPlaqueMat
-            );
-            backPlaque.rotation.y = Math.PI;
-            backPlaque.position.z = -0.095;
-            slabGroup.add(backPlaque);
-        }
+        const backPlaqueMat = backPlaqueTex
+            ? trackMat(
+                  new THREE.MeshStandardMaterial({
+                      map: backPlaqueTex,
+                      roughness: 0.32,
+                      metalness: 0.16,
+                  })
+              )
+            : null;
 
-        // Mode 2: Interactive Color-Reactive Tailored Mannequin Bust
+        const vitrine = createGlassVitrineCard3D(trackGeo, trackMat, {
+            width: 1.98,
+            height: 2.58,
+            brassMat,
+            espressoMat,
+            photoMat,
+            backPlaqueMat,
+            modelIndex: 0,
+        });
+        slabGroup.add(vitrine.group);
+
+        // Mode 2: Bespoke 3D Tailored Overshirt/Jacket (Color & Fabric Texture Reactive)
         mannequinGroup = new THREE.Group();
         mannequinGroup.position.set(0, -0.02, 0);
         mannequinGroup.visible = false;
         scene.add(mannequinGroup);
 
-        mannequinHelper = createSculptedMannequin3D(trackGeo, trackMat, currentColorHex);
-        mannequinHelper.group.scale.set(1.36, 1.36, 1.36);
+        mannequinHelper = createTailoredGarment3D(trackGeo, trackMat, weaveTex, currentColorHex, currentFabricType);
+        mannequinHelper.group.scale.set(1.2, 1.2, 1.2);
         mannequinGroup.add(mannequinHelper.group);
 
         const haloRing = new THREE.Mesh(
-            trackGeo(new THREE.TorusGeometry(1.05, 0.015, 10, 64)),
+            trackGeo(new THREE.TorusGeometry(1.12, 0.016, 10, 64)),
             brassMat
         );
         haloRing.rotation.set(Math.PI * 0.42, 0.25, 0);
@@ -1863,6 +2200,26 @@ export function initProductViewer3D() {
         applyLightingMood(lightingMood === 'warm' ? 'evening' : 'warm');
     };
 
+    const fabricHandlers = fabricButtons.map((btn) => {
+        const handler = () => {
+            const fab = btn.getAttribute('data-product-3d-fabric') || 'linen';
+            currentFabricType = fab;
+            fabricButtons.forEach((b) => {
+                const active = b === btn;
+                b.dataset.active = active ? '1' : '0';
+                b.setAttribute('aria-pressed', active ? 'true' : 'false');
+            });
+            mannequinHelper?.setFabric(fab);
+            if (activeMode !== 'mannequin') {
+                setMode('mannequin');
+            } else if (reduced) {
+                renderOnce();
+            }
+        };
+        btn.addEventListener('click', handler);
+        return { btn, handler };
+    });
+
     zoomInBtn?.addEventListener('click', onZoomIn);
     zoomOutBtn?.addEventListener('click', onZoomOut);
     spinBtn?.addEventListener('click', onToggleSpin);
@@ -1899,6 +2256,7 @@ export function initProductViewer3D() {
         }
         observer?.disconnect();
         modeHandlers.forEach(({ btn, handler }) => btn.removeEventListener('click', handler));
+        fabricHandlers.forEach(({ btn, handler }) => btn.removeEventListener('click', handler));
         if (toggleBtn && modeButtons.length <= 1) {
             toggleBtn.removeEventListener('click', onLegacyToggle);
         }
@@ -1920,6 +2278,8 @@ export function initProductViewer3D() {
             sharedMats.forEach((m) => m.dispose());
             activeTex?.dispose();
             backPlaqueTex?.dispose();
+            weaveTex?.dispose();
+            envRT?.dispose();
             renderer.dispose();
         }
     };
@@ -2285,6 +2645,12 @@ export function initShopRunway3D() {
     if (fallbackEl) fallbackEl.classList.add('hidden');
 
     const scene = new THREE.Scene();
+    const envRT = createStudioEnvironment(renderer);
+    if (envRT) {
+        scene.environment = envRT.texture;
+        scene.environmentIntensity = 0.8;
+    }
+    const weaveTex = createFabricWeaveTexture();
     const w0 = Math.max(canvasHost.clientWidth, 1);
     const h0 = Math.max(canvasHost.clientHeight, 1);
     const camera = new THREE.PerspectiveCamera(39, w0 / h0, 0.1, 45);
@@ -2296,21 +2662,21 @@ export function initShopRunway3D() {
     renderer.setSize(w0, h0);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.08;
+    renderer.toneMappingExposure = 1.06;
     renderer.domElement.className = 'w-full h-full block';
     canvasHost.innerHTML = '';
     canvasHost.appendChild(renderer.domElement);
 
-    scene.add(new THREE.AmbientLight(0xf6f0e6, 1.32));
+    scene.add(new THREE.AmbientLight(0xf6f0e6, 0.88));
     const keyLight = new THREE.DirectionalLight(0xfff4e4, 1.85);
     keyLight.position.set(2.5, 5, 5.5);
     scene.add(keyLight);
 
-    const terracottaRim = new THREE.PointLight(0xb5502f, 2.2, 14);
+    const terracottaRim = new THREE.PointLight(0xb5502f, 2.3, 14);
     terracottaRim.position.set(-3.8, 1.2, 2.2);
     scene.add(terracottaRim);
 
-    const brassRim = new THREE.PointLight(0xd9b98c, 2.2, 14);
+    const brassRim = new THREE.PointLight(0xd9b98c, 2.4, 14);
     brassRim.position.set(3.8, 1.8, -1.5);
     scene.add(brassRim);
 
@@ -2326,12 +2692,12 @@ export function initShopRunway3D() {
         return m;
     };
 
-    const brassMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xd9b98c, roughness: 0.24, metalness: 0.72 }));
-    const espressoMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x262220, roughness: 0.5, metalness: 0.18 }));
+    const brassMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xd9b98c, roughness: 0.2, metalness: 0.88 }));
+    const espressoMat = trackMat(new THREE.MeshStandardMaterial({ color: 0x221d1b, roughness: 0.42, metalness: 0.2 }));
 
     const pedestal = new THREE.Mesh(
         trackGeo(new THREE.CylinderGeometry(3.0, 3.2, 0.22, 56)),
-        trackMat(new THREE.MeshStandardMaterial({ color: 0x1c1816, roughness: 0.26, metalness: 0.24 }))
+        trackMat(new THREE.MeshPhysicalMaterial({ color: 0x1b1715, roughness: 0.16, metalness: 0.25, clearcoat: 0.65 }))
     );
     pedestal.position.y = -1.45;
     scene.add(pedestal);
@@ -2341,18 +2707,65 @@ export function initShopRunway3D() {
     haloRing.position.y = -1.33;
     scene.add(haloRing);
 
-    const centerMannequin = createSculptedMannequin3D(trackGeo, trackMat, '#B5502F');
-    const mannequinAnchor = new THREE.Group();
-    mannequinAnchor.position.set(-1.18, -0.24, 1.48);
-    mannequinAnchor.add(centerMannequin.group);
-    scene.add(mannequinAnchor);
+    // Warm Flowing Silk Backdrop behind Shop Hanging Rail
+    const shopSilkWave = createFlowingSilkWave3D(trackGeo, trackMat, weaveTex, {
+        width: 8.8,
+        height: 4.2,
+        segX: w0 < 540 ? 20 : 38,
+        segY: w0 < 540 ? 10 : 16,
+        initialHex: '#B5502F',
+    });
+    shopSilkWave.mesh.position.set(0, 0.15, -2.1);
+    scene.add(shopSilkWave.mesh);
 
+    // Sculptural SADEEM Geometric Faceted Atelier Prism & Dual Gimbal Rings (left side)
+    const prismGroup = new THREE.Group();
+    prismGroup.position.set(-1.32, 0.0, 1.48);
+    scene.add(prismGroup);
+
+    const prismMat = trackMat(
+        new THREE.MeshPhysicalMaterial({
+            color: 0xb5502f,
+            roughness: 0.24,
+            metalness: 0.45,
+            clearcoat: 0.85,
+            clearcoatRoughness: 0.12,
+            sheen: 0.6,
+        })
+    );
+    const prismCore = new THREE.Mesh(trackGeo(new THREE.OctahedronGeometry(0.46, 0)), prismMat);
+    prismGroup.add(prismCore);
+
+    const gimbalRing1 = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.7, 0.02, 12, 56)), brassMat);
+    gimbalRing1.rotation.set(Math.PI * 0.32, Math.PI * 0.2, 0);
+    prismGroup.add(gimbalRing1);
+
+    const gimbalRing2 = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.86, 0.015, 10, 56)), brassMat);
+    gimbalRing2.rotation.set(-Math.PI * 0.28, Math.PI * 0.4, 0);
+    prismGroup.add(gimbalRing2);
+
+    const prismBaseRing = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.62, 0.02, 12, 48)), brassMat);
+    prismBaseRing.rotation.x = Math.PI * 0.5;
+    prismBaseRing.position.set(-1.32, -1.32, 1.48);
+    scene.add(prismBaseRing);
+
+    // Overhead Circular Brushed Brass Hanging Rail + Hanging Swinging Glass Vitrines
     const carouselGroup = new THREE.Group();
-    carouselGroup.position.set(0.32, 0.1, -0.22);
+    carouselGroup.position.set(0.34, 0.06, -0.22);
     scene.add(carouselGroup);
+
+    const panelRadius = 2.12;
+    const overheadRail = new THREE.Mesh(
+        trackGeo(new THREE.TorusGeometry(panelRadius, 0.036, 14, 84)),
+        brassMat
+    );
+    overheadRail.rotation.x = Math.PI * 0.5;
+    overheadRail.position.y = 1.24;
+    carouselGroup.add(overheadRail);
 
     const texLoader = new THREE.TextureLoader();
     const clickableMeshes = [];
+    const slotSwingPivot = [];
     let isDisposed = false;
     let isPageHidden = false;
     let isVisible = true;
@@ -2363,14 +2776,18 @@ export function initShopRunway3D() {
         if (!isDisposed) renderer.render(scene, camera);
     };
 
-    const panelRadius = 2.18;
     items.forEach((item, i) => {
         const angle = i * stepAngle;
         const slot = new THREE.Group();
         slot.position.set(Math.sin(angle) * panelRadius, 0, Math.cos(angle) * panelRadius);
         slot.rotation.y = angle;
 
-        const photoMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xf6f0e6, roughness: 0.35, metalness: 0.04 }));
+        // Top pivot at the overhead rail y=1.24 so vitrine swings smoothly from brass hook
+        const swingPivot = new THREE.Group();
+        swingPivot.position.set(0, 1.24, 0);
+        slot.add(swingPivot);
+
+        const photoMat = trackMat(new THREE.MeshStandardMaterial({ color: 0xf6f0e6, roughness: 0.3, metalness: 0.05 }));
         if (item.image) {
             texLoader.load(item.image, (tex) => {
                 if (isDisposed) {
@@ -2386,17 +2803,19 @@ export function initShopRunway3D() {
             });
         }
 
-        const curved = createCurvedFramePanel(trackGeo, trackMat, {
-            arcRadius: 4.1,
-            arcHeight: 1.98,
-            arcTheta: 0.35,
+        const vitrine = createGlassVitrineCard3D(trackGeo, trackMat, {
+            width: 1.48,
+            height: 1.94,
             brassMat,
             espressoMat,
             photoMat,
             modelIndex: i,
+            withHook: true,
         });
-        slot.add(curved.group);
-        clickableMeshes.push(...curved.hitMeshes);
+        vitrine.group.position.set(0, -1.24, 0);
+        swingPivot.add(vitrine.group);
+        slotSwingPivot.push(swingPivot);
+        clickableMeshes.push(...vitrine.hitMeshes);
         carouselGroup.add(slot);
     });
 
@@ -2406,7 +2825,8 @@ export function initShopRunway3D() {
     let dragStartX = 0;
     let dragDistance = 0;
     let userLocked = false;
-    const paletteCycle = ['#B5502F', '#5E6B3A', '#D9B98C', '#262220', '#C45B38'];
+    const paletteCycle = ['#B5502F', '#5E6B3A', '#D9B98C', '#4A362C', '#B5502F'];
+    let targetPrismColor = new THREE.Color('#B5502F');
     const raycaster = new THREE.Raycaster();
     const ndcPointer = new THREE.Vector2();
 
@@ -2415,8 +2835,11 @@ export function initShopRunway3D() {
         const desired = -idx * stepAngle;
         targetRotY += shortestAngleDiff(desired, targetRotY);
         syncActiveUI(idx);
-        centerMannequin.setColor(paletteCycle[idx % paletteCycle.length], reduced);
+        const nextHex = paletteCycle[idx % paletteCycle.length];
+        targetPrismColor.set(nextHex);
+        shopSilkWave.setColor(nextHex, reduced);
         if (reduced) {
+            prismMat.color.copy(targetPrismColor);
             currentRotY = targetRotY;
             carouselGroup.rotation.y = currentRotY;
             renderOnce();
@@ -2538,6 +2961,8 @@ export function initShopRunway3D() {
         sharedGeos.forEach((g) => g.dispose());
         sharedMats.forEach((m) => m.dispose());
         loadedTextures.forEach((tex) => tex.dispose());
+        weaveTex?.dispose();
+        envRT?.dispose();
         renderer.dispose();
     };
 
@@ -2578,13 +3003,28 @@ export function initShopRunway3D() {
             const nearest = ((Math.round(-targetRotY / stepAngle) % total) + total) % total;
             if (nearest !== activeIdx) {
                 syncActiveUI(nearest);
-                centerMannequin.setColor(paletteCycle[nearest % paletteCycle.length]);
+                const nextHex = paletteCycle[nearest % paletteCycle.length];
+                targetPrismColor.set(nextHex);
+                shopSilkWave.setColor(nextHex);
             }
         }
+        const prevRotY = currentRotY;
         currentRotY += (targetRotY - currentRotY) * 0.1;
+        const spinDelta = Math.max(-0.08, Math.min(0.08, currentRotY - prevRotY));
         carouselGroup.rotation.y = currentRotY;
-        centerMannequin.update(t, 0.08);
-        mannequinAnchor.rotation.y = -currentRotY * 0.4 + Math.sin(t * 0.9) * 0.2;
+
+        slotSwingPivot.forEach((pivot, i) => {
+            pivot.rotation.z = spinDelta * 4.5 + Math.sin(t * 1.9 + i * 1.2) * 0.032;
+        });
+
+        prismMat.color.lerp(targetPrismColor, 0.06);
+        prismCore.rotation.y = t * 0.72;
+        prismCore.rotation.x = Math.sin(t * 0.85) * 0.25;
+        prismGroup.position.y = Math.sin(t * 1.55) * 0.06;
+        gimbalRing1.rotation.y = -t * 0.95;
+        gimbalRing2.rotation.x = t * 0.78;
+        shopSilkWave.update(t, 0, 0);
+
         renderer.render(scene, camera);
         frameId = requestAnimationFrame(animateShopRunway);
     }

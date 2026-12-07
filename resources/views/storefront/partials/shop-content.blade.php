@@ -125,7 +125,7 @@
                     @if($shopShowcaseProducts->isNotEmpty())
                         <div class="relative h-[280px] sm:h-[320px] lg:h-[340px] rounded-2xl border border-[#D9B98C]/35 bg-[#1C1816] shadow-2xl overflow-hidden">
                             <div class="absolute top-3 start-3 z-20 px-3 py-1 rounded-full bg-[#262220]/90 border border-[#D9B98C]/35 text-[10px] font-bold text-[#D9B98C] pointer-events-none">
-                                اسحب للتدوير 360° أو اضغط على القطعة
+                                حامل الأتيليه 3D · اسحب للتأرجح والتدوير أو اضغط على الفاترينة
                             </div>
 
                             <div data-shop-3d-fallback class="absolute inset-0 z-10 flex items-center justify-center">

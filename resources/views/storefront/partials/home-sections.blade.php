@@ -185,10 +185,30 @@
                                             data-name="{{ $swatch['name'] }}"
                                             data-active="{{ $sIdx === 0 ? '1' : '0' }}"
                                             aria-pressed="{{ $sIdx === 0 ? 'true' : 'false' }}"
-                                            aria-label="تلوين المانيكان: {{ $swatch['name'] }}"
+                                            aria-label="تلوين الجاكيت: {{ $swatch['name'] }}"
                                             title="{{ $swatch['name'] }}"
                                             style="background-color: {{ $swatch['hex'] }};"
                                             class="hero-fabric-swatch w-7 h-7 rounded-full border border-white/40 cursor-pointer shrink-0"></button>
+                                @endforeach
+                            </div>
+                        </div>
+
+                        {{-- Instant 3D Fabric Material Texture Switcher --}}
+                        <div class="pt-2.5 border-t border-white/10 flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-[11px] font-bold text-[#EFE7DA]/80">خامة القماش 3D:</span>
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                @foreach([
+                                    ['id' => 'linen', 'label' => 'كتان محبوك'],
+                                    ['id' => 'silk', 'label' => 'حرير ساتان'],
+                                    ['id' => 'velvet', 'label' => 'مخمل دافئ'],
+                                ] as $fIdx => $fab)
+                                    <button type="button"
+                                            data-hero-fabric-type="{{ $fab['id'] }}"
+                                            data-active="{{ $fIdx === 0 ? '1' : '0' }}"
+                                            aria-pressed="{{ $fIdx === 0 ? 'true' : 'false' }}"
+                                            class="fabric-type-btn px-2.5 py-1 min-h-[34px] rounded-lg border border-white/20 bg-white/5 hover:border-[#D9B98C] text-[10px] font-bold text-white transition-colors cursor-pointer">
+                                        {{ $fab['label'] }}
+                                    </button>
                                 @endforeach
                             </div>
                         </div>
@@ -225,7 +245,7 @@
                             <div class="flex flex-wrap items-center gap-1.5 pointer-events-auto">
                                 @foreach([
                                     ['id' => 'gallery', 'label' => 'منظور الصالة'],
-                                    ['id' => 'mannequin', 'label' => 'تقريب المانيكان'],
+                                    ['id' => 'mannequin', 'label' => 'تفاصيل الجاكيت'],
                                     ['id' => 'runway', 'label' => 'ممر الأزياء'],
                                 ] as $cIdx => $camBtn)
                                     <button type="button"
@@ -240,7 +260,7 @@
                         </div>
 
                         <div class="hidden sm:block absolute bottom-3 start-4 z-20 px-3.5 py-1.5 rounded-full bg-[#262220]/85 border border-white/15 text-[11px] font-bold text-[#EFE7DA]/85 pointer-events-none">
-                            اسحب لتدوير الصالة 360° أو اضغط على أي لوحة منحنية
+                            اسحب للتدوير 360° · حرّك الماوس لتموّج الحرير الـ 3D
                         </div>
 
                         {{-- Static Fallback Image (Hidden automatically once WebGL renders cleanly) --}}
