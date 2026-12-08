@@ -18,7 +18,7 @@
             'price' => ($heroFeatureProduct ? number_format((float) ($heroFeatureProduct->final_price ?? $heroFeatureProduct->price), 0) : '1,890') . ' ج.م',
             'colorHex' => '#5E6B3A',
             'colorName' => 'زيتوني',
-            'image' => asset('assets/fashion/section-men.png'),
+            'image' => asset('assets/fashion/tunnel-model-1.webp'),
             'url' => $heroFeatureProduct ? route('product.show', $heroFeatureProduct->slug ?: $heroFeatureProduct->id) : route('shop'),
         ],
         [
@@ -30,7 +30,7 @@
             'price' => '2,150 ج.م',
             'colorHex' => '#B5502F',
             'colorName' => 'تيراكوتا',
-            'image' => asset('assets/fashion/lookbook-city.png'),
+            'image' => asset('assets/fashion/tunnel-model-2.webp'),
             'url' => route('lookbook.index'),
         ],
         [
@@ -42,7 +42,7 @@
             'price' => ($secondProduct ? number_format((float) ($secondProduct->final_price ?? $secondProduct->price), 0) : '2,650') . ' ج.م',
             'colorHex' => '#B5502F',
             'colorName' => 'تيراكوتا',
-            'image' => asset('assets/fashion/hero-editorial.png'),
+            'image' => asset('assets/fashion/tunnel-model-3.webp'),
             'url' => $secondProduct ? route('product.show', $secondProduct->slug ?: $secondProduct->id) : route('shop'),
         ],
         [
@@ -54,19 +54,19 @@
             'price' => '2,400 ج.م',
             'colorHex' => '#D9B98C',
             'colorName' => 'رملي كتان',
-            'image' => asset('assets/fashion/collection-summer.png'),
+            'image' => asset('assets/fashion/tunnel-model-4.webp'),
             'url' => route('collections.index'),
         ],
         [
             'num' => '05',
             'short' => 'سيدات كلاسيك',
-            'tag' => 'الإطلالة 05 · حريمي',
+            'tag' => 'الإطلالة 05 · الختام',
             'title' => $thirdProduct?->name ?: 'تنسيق سَديم الكلاسيكي',
-            'pieces' => 'قصة حريمي أنيقة من الكتان الطبيعي والحرير الناعم بتفاصيل عصرية',
+            'pieces' => 'معطف أتيليه كتان بتفاصيل تيراكوتا فوق قميص عاجي وبنطلون إسبريسو',
             'price' => ($thirdProduct ? number_format((float) ($thirdProduct->final_price ?? $thirdProduct->price), 0) : '1,950') . ' ج.م',
             'colorHex' => '#D9B98C',
             'colorName' => 'رملي كتان',
-            'image' => asset('assets/fashion/section-women.png'),
+            'image' => asset('assets/fashion/tunnel-model-5.webp'),
             'url' => $thirdProduct ? route('product.show', $thirdProduct->slug ?: $thirdProduct->id) : route('shop'),
         ],
     ];
@@ -114,74 +114,41 @@
 
 <div class="bg-canvas-base min-h-screen overflow-x-clip w-full" dir="rtl">
 
-    {{-- 1. Cinematic Full-Bleed 3D Z-Space Fashion Gallery Tunnel Hero --}}
+    {{-- 1. Text-Free Full-Bleed 3D Architectural Runway Tunnel Hero (Pinned Scroll-Lock Until End) --}}
     <section id="hero-fashion-tunnel"
              data-fashion-tunnel-stage
-             class="relative w-full min-h-[86svh] lg:h-[calc(100vh-104px)] lg:min-h-[600px] bg-[#1B1715] text-white border-b border-[#D9B98C]/25 overflow-hidden flex flex-col justify-between">
+             class="relative w-full fashion-tunnel-hero bg-[#1B1715] text-white border-b border-[#D9B98C]/25 overflow-hidden flex flex-col justify-between">
+        <h1 class="sr-only">{{ $primaryBanner?->title ?: $siteName }}</h1>
+
         {{-- Full-Bleed Background 3D Tunnel Canvas + Graceful Static Fallback --}}
         <div class="absolute inset-0 z-0">
             <div data-tunnel-fallback class="w-full h-full flex items-center justify-center bg-[#1B1715]">
                 <img src="{{ $initialModel['image'] }}"
                      alt="{{ $initialModel['title'] }}"
-                     class="w-full h-full object-cover object-top opacity-75">
+                     class="h-[82%] w-auto object-contain opacity-85">
             </div>
 
             <div data-tunnel-canvas class="showroom-3d-viewport relative w-full h-full"></div>
         </div>
 
-        {{-- Top & Bottom Readability Vignette (keeps center of tunnel open & luminous) --}}
-        <div class="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#1B1715]/85 to-transparent pointer-events-none z-10"></div>
-        <div class="absolute inset-x-0 bottom-0 h-52 bg-gradient-to-t from-[#1B1715]/95 via-[#1B1715]/55 to-transparent pointer-events-none z-10"></div>
+        {{-- Subtle Top & Bottom Framing Vignette --}}
+        <div class="absolute inset-x-0 top-0 h-20 bg-gradient-to-b from-[#1B1715]/70 to-transparent pointer-events-none z-10"></div>
+        <div class="absolute inset-x-0 bottom-0 h-44 bg-gradient-to-t from-[#1B1715]/95 via-[#1B1715]/45 to-transparent pointer-events-none z-10"></div>
 
-        {{-- Top HUD Bar: Brand Pill, Depth Counter + Progress Bar, Quick Section Jumps --}}
-        <div class="relative z-20 w-full px-4 sm:px-8 lg:px-12 2xl:px-20 pt-4 sm:pt-6 flex flex-wrap items-center justify-between gap-3 pointer-events-none">
-            <div class="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-[#1B1715]/80 backdrop-blur-sm border border-[#D9B98C]/40 text-xs font-bold text-[#EFE7DA]">
-                <span class="w-2 h-2 rounded-full bg-primary-500 animate-pulse"></span>
-                <span>{{ $siteName }} · نفق الجاليري 3D</span>
-            </div>
-
-            <div class="pointer-events-auto flex flex-wrap items-center gap-3">
-                <div class="inline-flex items-center gap-3 px-3.5 py-2 rounded-full bg-[#1B1715]/80 backdrop-blur-sm border border-[#D9B98C]/35">
-                    <span data-tunnel-counter class="text-[11px] font-black text-[#D9B98C] tabular-nums">01 / 05</span>
-                    <div class="w-20 sm:w-28 h-1 rounded-full bg-white/15 overflow-hidden">
-                        <div data-tunnel-progress
-                             class="h-full w-full bg-[#D9B98C] origin-right transition-transform duration-200"
-                             style="transform: scaleX(0.2);"></div>
-                    </div>
+        {{-- Minimal Top Progress Indicator --}}
+        <div class="relative z-20 w-full px-4 sm:px-8 lg:px-12 2xl:px-20 pt-3 sm:pt-5 flex items-center justify-end pointer-events-none">
+            <div class="inline-flex items-center gap-3 px-3.5 py-1.5 rounded-full bg-[#1B1715]/75 backdrop-blur-sm border border-[#D9B98C]/35">
+                <span data-tunnel-counter class="text-[11px] font-black text-[#D9B98C] tabular-nums">01 / 05</span>
+                <div class="w-20 sm:w-28 h-1 rounded-full bg-white/15 overflow-hidden">
+                    <div data-tunnel-progress
+                         class="h-full w-full bg-[#D9B98C] origin-right transition-transform duration-200"
+                         style="transform: scaleX(0.2);"></div>
                 </div>
-
-                <div class="hidden lg:flex items-center gap-1.5">
-                    <a href="#dressing-room"
-                       class="px-3.5 py-2 min-h-[38px] rounded-xl border border-[#D9B98C]/30 bg-[#1B1715]/75 hover:bg-white/15 text-[#EFE7DA] text-[11px] font-bold inline-flex items-center transition-colors">
-                        غرفة القياس
-                    </a>
-                    <a href="#sadeem-wardrobe"
-                       class="px-3.5 py-2 min-h-[38px] rounded-xl border border-white/15 bg-[#1B1715]/75 hover:bg-white/15 text-white text-[11px] font-bold inline-flex items-center transition-colors">
-                        خزانة سَديم
-                    </a>
-                    <a href="#sadeem-curtain"
-                       class="px-3.5 py-2 min-h-[38px] rounded-xl border border-white/15 bg-[#1B1715]/75 hover:bg-white/15 text-white text-[11px] font-bold inline-flex items-center transition-colors">
-                        ستارة الموسم
-                    </a>
-                </div>
-            </div>
-        </div>
-
-        {{-- Opening Cinematic Editorial Headline with High-Contrast Dark Glass Scrim --}}
-        <div data-tunnel-intro
-             class="relative z-20 w-full px-4 sm:px-8 text-center max-w-3xl mx-auto pointer-events-none transition-opacity duration-300">
-            <div class="inline-block rounded-3xl bg-[#1B1715]/75 backdrop-blur-md border border-[#D9B98C]/30 px-5 py-3.5 sm:px-8 sm:py-5 shadow-2xl">
-                <h1 class="text-2xl sm:text-4xl lg:text-5xl font-black text-white leading-tight tracking-tight">
-                    {{ $primaryBanner?->title ?: 'ادخل نفق أتيليه سَديم ثلاثي الأبعاد' }}
-                </h1>
-                <p class="mt-2 text-xs sm:text-sm text-[#EFE7DA]/90 max-w-xl mx-auto leading-relaxed">
-                    حرّك الماوس وتعمّق بالسكرول داخل جاليري الأزياء لتستعرض كل إطلالة في عمق فراغي حقيقي.
-                </p>
             </div>
         </div>
 
         {{-- Floating Frosted Bottom Gallery Dock (Cleared Above Mobile/Desktop WhatsApp Float) --}}
-        <div class="relative z-20 w-full px-4 sm:px-8 lg:px-12 2xl:px-20 pb-36 sm:pb-6 sm:pe-60 lg:pe-64 2xl:pe-64">
+        <div class="relative z-20 w-full px-4 sm:px-8 lg:px-12 2xl:px-20 pb-24 sm:pb-5 sm:pe-60 lg:pe-64 2xl:pe-64">
             <div class="rounded-2xl bg-[#1B1715]/85 backdrop-blur-md border border-[#D9B98C]/30 p-3.5 sm:p-5 shadow-2xl flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 {{-- Active Look Summary & Instant Buy CTA --}}
                 <div class="min-w-0 flex-1 flex flex-col sm:flex-row sm:items-center justify-between gap-3">

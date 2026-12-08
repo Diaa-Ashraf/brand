@@ -571,6 +571,162 @@ function createAtelierBackPlaqueTexture(title, brand, price) {
     return texture;
 }
 
+function createRadialGlowTexture(innerRgba, midRgba, outerRgba) {
+    const size = 256;
+    const canvas = document.createElement('canvas');
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return null;
+
+    const grad = ctx.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+    grad.addColorStop(0, innerRgba);
+    grad.addColorStop(0.55, midRgba);
+    grad.addColorStop(1, outerRgba);
+    ctx.fillStyle = grad;
+    ctx.fillRect(0, 0, size, size);
+
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+}
+
+function createStandingModelPedestal3D(
+    trackGeo,
+    trackMat,
+    { brassMat, espressoMat, glowTex, shadowTex, photoMat, modelIndex = 0, isFinale = false }
+) {
+    const group = new THREE.Group();
+    const floorY = -2.04;
+    const plinthH = 0.14;
+    const plinthTop = floorY + plinthH;
+    const outerRadius = isFinale ? 1.06 : 0.88;
+    const defaultAspect = 0.34;
+    const modelHeight = isFinale ? 3.25 : 2.95;
+    const modelWidth = modelHeight * defaultAspect;
+
+    // 2-tier circular obsidian & brushed-brass runway plinth
+    const basePlinth = new THREE.Mesh(
+        trackGeo(new THREE.CylinderGeometry(outerRadius, outerRadius + 0.08, plinthH * 0.58, 44)),
+        espressoMat
+    );
+    basePlinth.position.y = floorY + plinthH * 0.29;
+    group.add(basePlinth);
+
+    const topPlinth = new THREE.Mesh(
+        trackGeo(new THREE.CylinderGeometry(outerRadius * 0.86, outerRadius * 0.9, plinthH * 0.48, 44)),
+        trackMat(
+            new THREE.MeshPhysicalMaterial({
+                color: 0x171311,
+                roughness: 0.14,
+                metalness: 0.3,
+                clearcoat: 0.88,
+            })
+        )
+    );
+    topPlinth.position.y = floorY + plinthH * 0.78;
+    group.add(topPlinth);
+
+    const ringMat = trackMat(
+        new THREE.MeshStandardMaterial({
+            color: 0xd9b98c,
+            emissive: 0xd9b98c,
+            emissiveIntensity: modelIndex === 0 ? 1.1 : 0.24,
+            roughness: 0.22,
+            metalness: 0.75,
+        })
+    );
+    const rimRing = new THREE.Mesh(
+        trackGeo(new THREE.TorusGeometry(outerRadius * 0.93, 0.022, 12, 56)),
+        ringMat
+    );
+    rimRing.rotation.x = Math.PI * 0.5;
+    rimRing.position.y = plinthTop - 0.006;
+    group.add(rimRing);
+
+    const brassTrim = new THREE.Mesh(
+        trackGeo(new THREE.TorusGeometry(outerRadius + 0.04, 0.015, 10, 56)),
+        brassMat
+    );
+    brassTrim.rotation.x = Math.PI * 0.5;
+    brassTrim.position.y = floorY + 0.014;
+    group.add(brassTrim);
+
+    if (glowTex) {
+        const poolDisc = new THREE.Mesh(
+            trackGeo(new THREE.CircleGeometry(outerRadius * 1.45, 40)),
+            trackMat(
+                new THREE.MeshBasicMaterial({
+                    map: glowTex,
+                    transparent: true,
+                    opacity: modelIndex === 0 ? 0.85 : 0.35,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false,
+                })
+            )
+        );
+        poolDisc.rotation.x = -Math.PI * 0.5;
+        poolDisc.position.y = floorY + 0.008;
+        group.add(poolDisc);
+    }
+
+    if (shadowTex) {
+        const shadowDisc = new THREE.Mesh(
+            trackGeo(new THREE.CircleGeometry(outerRadius * 0.68, 36)),
+            trackMat(
+                new THREE.MeshBasicMaterial({
+                    map: shadowTex,
+                    transparent: true,
+                    opacity: 0.75,
+                    depthWrite: false,
+                })
+            )
+        );
+        shadowDisc.rotation.x = -Math.PI * 0.5;
+        shadowDisc.position.y = plinthTop + 0.006;
+        group.add(shadowDisc);
+    }
+
+    // Overhead volumetric spotlight beam illuminating the model
+    const spotMat = trackMat(
+        new THREE.MeshBasicMaterial({
+            color: 0xd9b98c,
+            transparent: true,
+            opacity: modelIndex === 0 ? 0.1 : 0.036,
+            blending: THREE.AdditiveBlending,
+            depthWrite: false,
+            side: THREE.DoubleSide,
+        })
+    );
+    const spotCone = new THREE.Mesh(
+        trackGeo(new THREE.ConeGeometry(outerRadius * 1.15, 4.5, 28, 1, true)),
+        spotMat
+    );
+    spotCone.position.set(0, plinthTop + 2.25, 0);
+    group.add(spotCone);
+
+    // Frameless head-to-toe alpha cutout fashion model standing directly on plinth
+    const modelPlane = new THREE.Mesh(trackGeo(new THREE.PlaneGeometry(modelWidth, modelHeight)), photoMat);
+    modelPlane.position.set(0, plinthTop + modelHeight * 0.5 - 0.02, 0.02);
+    modelPlane.userData = { modelIndex };
+    group.add(modelPlane);
+
+    const updateModelAspect = (imgW, imgH) => {
+        if (!imgW || !imgH) return;
+        const aspect = imgW / imgH;
+        modelPlane.scale.x = aspect / defaultAspect;
+    };
+
+    return {
+        group,
+        modelPlane,
+        ringMat,
+        spotMat,
+        hitMeshes: [modelPlane, basePlinth, topPlinth],
+        updateModelAspect,
+    };
+}
+
 export function initFashionTunnelHero3D() {
     const stage = document.querySelector('[data-fashion-tunnel-stage]');
     if (!stage || stage.dataset.tunnelBound === '1') {
@@ -583,7 +739,6 @@ export function initFashionTunnelHero3D() {
     const canvasHost = stage.querySelector('[data-tunnel-canvas]');
     const fallbackEl = stage.querySelector('[data-tunnel-fallback]');
     const fallbackImg = fallbackEl?.querySelector('img') ?? null;
-    const introEl = stage.querySelector('[data-tunnel-intro]');
     const stopBtns = Array.from(stage.querySelectorAll('[data-tunnel-stop]'));
     const prevBtn = stage.querySelector('[data-tunnel-prev]');
     const nextBtn = stage.querySelector('[data-tunnel-next]');
@@ -602,6 +757,15 @@ export function initFashionTunnelHero3D() {
     const stickyColorName = document.querySelector('[data-sticky-color-name]');
     const stickyPrice = document.querySelector('[data-sticky-price]');
     const stickyBuyLink = document.querySelector('[data-sticky-buy-link]');
+
+    const getHeaderHeight = () => {
+        const hdr = document.querySelector('header');
+        return Math.max(0, Math.round(hdr?.getBoundingClientRect().height || 0));
+    };
+    const syncHeaderCssVar = () => {
+        stage.style.setProperty('--tunnel-header-h', `${getHeaderHeight()}px`);
+    };
+    syncHeaderCssVar();
 
     const models = stopBtns.map((btn) => ({
         title: btn.dataset.title || '',
@@ -701,31 +865,31 @@ export function initFashionTunnelHero3D() {
 
     const scene = new THREE.Scene();
     scene.background = new THREE.Color(0x1b1715);
-    scene.fog = new THREE.FogExp2(0x1b1715, 0.036);
+    scene.fog = new THREE.FogExp2(0x1b1715, 0.032);
 
     const envRT = createStudioEnvironment(renderer);
     if (envRT) {
         scene.environment = envRT.texture;
-        scene.environmentIntensity = 0.85;
+        scene.environmentIntensity = 0.88;
     }
 
     const w0 = Math.max(canvasHost.clientWidth, 1);
     const h0 = Math.max(canvasHost.clientHeight, 1);
-    const camera = new THREE.PerspectiveCamera(48, w0 / h0, 0.1, 70);
+    const camera = new THREE.PerspectiveCamera(48, w0 / h0, 0.1, 80);
     let portraitZOffset = 0;
     let portraitLookXDamp = 1;
     const applyCameraMetrics = (w, h) => {
         const aspect = w / Math.max(h, 1);
         const isPortrait = aspect < 0.88;
-        camera.fov = isPortrait ? Math.min(62, 48 + (0.88 - aspect) * 30) : 48;
-        portraitZOffset = isPortrait ? 1.05 : 0;
-        portraitLookXDamp = isPortrait ? 0.6 : 1;
+        camera.fov = isPortrait ? Math.min(60, 48 + (0.88 - aspect) * 28) : 48;
+        portraitZOffset = isPortrait ? 1.15 : 0;
+        portraitLookXDamp = isPortrait ? 0.55 : 1;
         camera.aspect = aspect;
         camera.updateProjectionMatrix();
     };
     applyCameraMetrics(w0, h0);
-    camera.position.set(0.32, 0.25, 3.6 + portraitZOffset);
-    camera.lookAt(0, 0.08, -8);
+    camera.position.set(0.22, -0.05, 3.6 + portraitZOffset);
+    camera.lookAt(0, -0.15, -8);
 
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
     renderer.setSize(w0, h0);
@@ -733,27 +897,27 @@ export function initFashionTunnelHero3D() {
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.08;
     renderer.domElement.className = 'w-full h-full block';
-    renderer.domElement.setAttribute('aria-label', 'نفق جاليري سَديم ثلاثي الأبعاد');
+    renderer.domElement.setAttribute('aria-label', 'نفق عرض أزياء سَديم ثلاثي الأبعاد');
     canvasHost.innerHTML = '';
     canvasHost.appendChild(renderer.domElement);
 
-    // Warm Museum Corridor Lighting + Travelling Camera Key Light
-    scene.add(new THREE.AmbientLight(0xf6f0e6, 0.82));
+    // Warm Museum Corridor Lighting + Travelling Key Light + Finale Golden Portal
+    scene.add(new THREE.AmbientLight(0xf6f0e6, 0.92));
 
-    const overheadDir = new THREE.DirectionalLight(0xfff4e4, 1.45);
-    overheadDir.position.set(2, 6, 8);
+    const overheadDir = new THREE.DirectionalLight(0xfff4e4, 1.5);
+    overheadDir.position.set(2, 7, 8);
     scene.add(overheadDir);
 
-    const travelLight = new THREE.PointLight(0xfff0d8, 3.2, 18);
+    const travelLight = new THREE.PointLight(0xfff1dc, 3.5, 19);
     travelLight.position.set(0, 1.4, 2.0);
     scene.add(travelLight);
 
-    const endBeacon = new THREE.PointLight(0xd9b98c, 3.8, 24);
-    endBeacon.position.set(0, 0.6, -24.5);
+    const endBeacon = new THREE.PointLight(0xd9b98c, 4.6, 28);
+    endBeacon.position.set(0, 0.4, -28.5);
     scene.add(endBeacon);
 
-    const midTerracotta = new THREE.PointLight(0xb5502f, 2.2, 24);
-    midTerracotta.position.set(0, -1.0, -12.0);
+    const midTerracotta = new THREE.PointLight(0xb5502f, 2.4, 26);
+    midTerracotta.position.set(0, -1.0, -13.5);
     scene.add(midTerracotta);
 
     const sharedGeos = [];
@@ -768,151 +932,219 @@ export function initFashionTunnelHero3D() {
         return m;
     };
 
+    const glowTex = createRadialGlowTexture(
+        'rgba(217, 185, 140, 0.58)',
+        'rgba(181, 80, 47, 0.24)',
+        'rgba(27, 23, 21, 0)'
+    );
+    const shadowTex = createRadialGlowTexture(
+        'rgba(10, 8, 7, 0.85)',
+        'rgba(18, 14, 12, 0.4)',
+        'rgba(27, 23, 21, 0)'
+    );
+    if (glowTex) loadedTextures.push(glowTex);
+    if (shadowTex) loadedTextures.push(shadowTex);
+
     const brassMat = trackMat(
         new THREE.MeshStandardMaterial({
             color: 0xd9b98c,
-            roughness: 0.2,
-            metalness: 0.88,
+            roughness: 0.18,
+            metalness: 0.9,
         })
     );
     const espressoMat = trackMat(
         new THREE.MeshStandardMaterial({
             color: 0x241e1c,
-            roughness: 0.4,
-            metalness: 0.24,
+            roughness: 0.38,
+            metalness: 0.25,
         })
     );
     const archGlowMat = trackMat(
         new THREE.MeshStandardMaterial({
             color: 0xd9b98c,
             emissive: 0xd9b98c,
-            emissiveIntensity: 0.62,
-            roughness: 0.22,
-            metalness: 0.6,
+            emissiveIntensity: 0.92,
+            roughness: 0.2,
+            metalness: 0.65,
         })
     );
 
-    // Reflective Obsidian Gallery Runway Floor & Brass Perspective Tracks
+    // Glossy Obsidian Gallery Runway Floor + Terracotta Center Runner + Brass Edge Rails
     const floor = new THREE.Mesh(
-        trackGeo(new THREE.PlaneGeometry(14, 44)),
+        trackGeo(new THREE.PlaneGeometry(16, 50)),
         trackMat(
             new THREE.MeshPhysicalMaterial({
-                color: 0x171311,
-                roughness: 0.14,
-                metalness: 0.28,
-                clearcoat: 0.82,
-                clearcoatRoughness: 0.12,
+                color: 0x151110,
+                roughness: 0.11,
+                metalness: 0.3,
+                clearcoat: 0.92,
+                clearcoatRoughness: 0.08,
             })
         )
     );
     floor.rotation.x = -Math.PI * 0.5;
-    floor.position.set(0, -2.05, -12);
+    floor.position.set(0, -2.05, -15);
     scene.add(floor);
 
-    const railGeo = trackGeo(new THREE.BoxGeometry(0.055, 0.02, 38));
-    [-1.78, 1.78].forEach((x) => {
+    const railGeo = trackGeo(new THREE.BoxGeometry(0.055, 0.02, 42));
+    [-1.68, 1.68].forEach((x) => {
         const rail = new THREE.Mesh(railGeo, archGlowMat);
-        rail.position.set(x, -2.03, -12);
+        rail.position.set(x, -2.03, -15);
         scene.add(rail);
     });
 
     const centerStrip = new THREE.Mesh(
-        trackGeo(new THREE.BoxGeometry(0.08, 0.015, 38)),
+        trackGeo(new THREE.BoxGeometry(0.12, 0.014, 42)),
         trackMat(
             new THREE.MeshStandardMaterial({
                 color: 0xb5502f,
                 emissive: 0xb5502f,
-                emissiveIntensity: 0.52,
-                roughness: 0.3,
+                emissiveIntensity: 0.58,
+                roughness: 0.32,
             })
         )
     );
-    centerStrip.position.set(0, -2.035, -12);
+    centerStrip.position.set(0, -2.035, -15);
     scene.add(centerStrip);
 
-    // 7 Architectural Portal Arches Receding into Depth
-    const outerArchGeo = trackGeo(new THREE.TorusGeometry(3.5, 0.13, 14, 56, Math.PI));
-    const innerArchGeo = trackGeo(new THREE.TorusGeometry(3.26, 0.036, 12, 56, Math.PI));
-    const pillarGeo = trackGeo(new THREE.BoxGeometry(0.24, 2.65, 0.24));
-    const thresholdGeo = trackGeo(new THREE.BoxGeometry(7.0, 0.02, 0.045));
+    // 9 Deep Double-Tiered Architectural Vault Arches with Overhead Track Truss
+    const outerArchGeo = trackGeo(new THREE.TorusGeometry(3.85, 0.16, 14, 56, Math.PI));
+    const innerBrassArchGeo = trackGeo(new THREE.TorusGeometry(3.52, 0.045, 12, 56, Math.PI));
+    const coveGlowGeo = trackGeo(new THREE.TorusGeometry(3.66, 0.022, 10, 56, Math.PI));
+    const pillarGeo = trackGeo(new THREE.BoxGeometry(0.28, 2.7, 0.28));
+    const pillarCapGeo = trackGeo(new THREE.BoxGeometry(0.38, 0.12, 0.38));
+    const thresholdGeo = trackGeo(new THREE.BoxGeometry(7.7, 0.018, 0.05));
+    const ceilingBarGeo = trackGeo(new THREE.BoxGeometry(2.8, 0.06, 0.06));
+    const spotPodGeo = trackGeo(new THREE.CylinderGeometry(0.07, 0.1, 0.18, 16));
 
-    for (let k = 0; k < 7; k += 1) {
-        const az = 1.6 - k * 5.0;
+    for (let k = 0; k < 9; k += 1) {
+        const az = 2.6 - k * 4.5;
         const archGroup = new THREE.Group();
         archGroup.position.set(0, 0, az);
 
         const outerArch = new THREE.Mesh(outerArchGeo, espressoMat);
-        outerArch.position.y = 0.55;
+        outerArch.position.y = 0.6;
         archGroup.add(outerArch);
 
-        const glowArch = new THREE.Mesh(innerArchGeo, archGlowMat);
-        glowArch.position.y = 0.55;
-        archGroup.add(glowArch);
+        const innerBrass = new THREE.Mesh(innerBrassArchGeo, brassMat);
+        innerBrass.position.y = 0.6;
+        archGroup.add(innerBrass);
 
-        [-3.5, 3.5].forEach((px) => {
+        const coveGlow = new THREE.Mesh(coveGlowGeo, archGlowMat);
+        coveGlow.position.set(0, 0.6, -0.06);
+        archGroup.add(coveGlow);
+
+        [-3.85, 3.85].forEach((px) => {
             const pillar = new THREE.Mesh(pillarGeo, espressoMat);
-            pillar.position.set(px, -0.75, 0);
+            pillar.position.set(px, -0.72, 0);
             archGroup.add(pillar);
+
+            const baseCap = new THREE.Mesh(pillarCapGeo, brassMat);
+            baseCap.position.set(px, -1.98, 0);
+            archGroup.add(baseCap);
+
+            const topCap = new THREE.Mesh(pillarCapGeo, brassMat);
+            topCap.position.set(px, 0.56, 0);
+            archGroup.add(topCap);
+        });
+
+        const ceilingBar = new THREE.Mesh(ceilingBarGeo, espressoMat);
+        ceilingBar.position.set(0, 4.18, 0);
+        archGroup.add(ceilingBar);
+
+        [-0.95, 0.95].forEach((sx) => {
+            const pod = new THREE.Mesh(spotPodGeo, brassMat);
+            pod.position.set(sx, 4.06, 0);
+            archGroup.add(pod);
         });
 
         const threshold = new THREE.Mesh(thresholdGeo, brassMat);
-        threshold.position.set(0, -2.03, 0);
+        threshold.position.set(0, -2.035, 0);
         archGroup.add(threshold);
 
         scene.add(archGroup);
     }
 
-    // Tunnel Finale Golden Horizon Beacon Crest (z = -24.5)
+    // Tunnel Finale Golden Horizon Portal (z = -28.5)
     const beaconGroup = new THREE.Group();
-    beaconGroup.position.set(0, 0.2, -24.5);
+    beaconGroup.position.set(0, 0.25, -28.5);
     scene.add(beaconGroup);
 
-    const beaconRing = new THREE.Mesh(
-        trackGeo(new THREE.TorusGeometry(1.35, 0.03, 12, 64)),
-        archGlowMat
-    );
+    const beaconOuterRing = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(2.15, 0.036, 14, 72)), brassMat);
+    beaconGroup.add(beaconOuterRing);
+
+    const beaconRing = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(1.55, 0.028, 12, 64)), archGlowMat);
     beaconGroup.add(beaconRing);
 
+    const beaconInnerRing = new THREE.Mesh(
+        trackGeo(new THREE.TorusGeometry(1.02, 0.02, 12, 56)),
+        trackMat(
+            new THREE.MeshStandardMaterial({
+                color: 0xb5502f,
+                emissive: 0xb5502f,
+                emissiveIntensity: 0.72,
+                roughness: 0.25,
+            })
+        )
+    );
+    beaconGroup.add(beaconInnerRing);
+
     const beaconCore = new THREE.Mesh(
-        trackGeo(new THREE.OctahedronGeometry(0.42, 0)),
+        trackGeo(new THREE.OctahedronGeometry(0.38, 0)),
         trackMat(
             new THREE.MeshPhysicalMaterial({
                 color: 0xd9b98c,
-                metalness: 0.9,
-                roughness: 0.16,
+                metalness: 0.92,
+                roughness: 0.14,
                 emissive: 0xb5502f,
-                emissiveIntensity: 0.28,
+                emissiveIntensity: 0.35,
             })
         )
     );
     beaconGroup.add(beaconCore);
 
+    if (glowTex) {
+        const portalAura = new THREE.Mesh(
+            trackGeo(new THREE.CircleGeometry(3.2, 48)),
+            trackMat(
+                new THREE.MeshBasicMaterial({
+                    map: glowTex,
+                    transparent: true,
+                    opacity: 0.45,
+                    blending: THREE.AdditiveBlending,
+                    depthWrite: false,
+                })
+            )
+        );
+        portalAura.position.z = -0.2;
+        beaconGroup.add(portalAura);
+    }
+
     // Floating Atmospheric Golden Dust Corridor
-    const dustCount = 130;
+    const dustCount = 180;
     const dustPositions = new Float32Array(dustCount * 3);
     for (let i = 0; i < dustCount; i += 1) {
-        dustPositions[i * 3] = (((i * 73) % 100) / 100 - 0.5) * 6.4;
-        dustPositions[i * 3 + 1] = (((i * 41) % 100) / 100 - 0.35) * 4.0;
-        dustPositions[i * 3 + 2] = 4.0 - (i / dustCount) * 30.0;
+        dustPositions[i * 3] = (((i * 73) % 100) / 100 - 0.5) * 6.8;
+        dustPositions[i * 3 + 1] = (((i * 41) % 100) / 100 - 0.35) * 4.4;
+        dustPositions[i * 3 + 2] = 4.0 - (i / dustCount) * 34.0;
     }
     const dustGeo = trackGeo(new THREE.BufferGeometry());
     dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPositions, 3));
     const dustPoints = new THREE.Points(
         dustGeo,
-        trackMat(new THREE.PointsMaterial({ color: 0xd9b98c, size: 0.052, transparent: true, opacity: 0.68 }))
+        trackMat(new THREE.PointsMaterial({ color: 0xd9b98c, size: 0.048, transparent: true, opacity: 0.65 }))
     );
     scene.add(dustPoints);
 
-    // 5 Alternating Museum Glass-and-Brass Fashion Artworks Along Z-Space
-    const stopCamZ = [3.6, -1.2, -6.0, -10.8, -16.8];
-    const stopCamX = [0.35, -0.35, 0.35, -0.35, 0];
-    const stopLookX = [0.95, -0.95, 0.95, -0.95, 0];
-    const stopLookZ = [-2.4, -7.2, -12.0, -16.8, -21.2];
+    // 5 Frameless Standing Full-Body Fashion Models Along Runway Corridor
+    const stopCamZ = [3.6, -1.6, -6.8, -12.0, -17.6];
+    const stopCamX = [0.22, -0.22, 0.22, -0.22, 0];
+    const stopLookX = [0.82, -0.82, 0.82, -0.82, 0];
+    const stopLookZ = [-2.2, -7.4, -12.6, -17.8, -22.8];
 
     const texLoader = new THREE.TextureLoader();
     const clickableMeshes = [];
-    const floorRingMats = [];
-    const artworkGroups = [];
+    const modelExhibits = [];
 
     let isDisposed = false;
     let isPageHidden = false;
@@ -924,18 +1156,42 @@ export function initFashionTunnelHero3D() {
     models.forEach((model, i) => {
         const isLast = i === total - 1;
         const side = i % 2 === 0 ? 1 : -1;
-        const ax = isLast ? 0 : side * 1.72;
-        const ay = isLast ? 0.14 : 0.08;
-        const az = -1.4 - i * 4.8;
-        const rotY = isLast ? 0 : -side * 0.28;
+        const ax = isLast ? 0 : side * 1.48;
+        const az = -1.8 - i * 5.2;
+        const rotY = isLast ? 0 : -side * 0.24;
 
         const photoMat = trackMat(
             new THREE.MeshStandardMaterial({
-                color: 0xf6f0e6,
-                roughness: 0.28,
-                metalness: 0.05,
+                color: 0xffffff,
+                transparent: true,
+                alphaTest: 0.08,
+                roughness: 0.56,
+                metalness: 0.04,
+                side: THREE.DoubleSide,
             })
         );
+
+        const exhibit = createStandingModelPedestal3D(trackGeo, trackMat, {
+            brassMat,
+            espressoMat,
+            glowTex,
+            shadowTex,
+            photoMat,
+            modelIndex: i,
+            isFinale: isLast,
+        });
+        exhibit.group.position.set(ax, 0, az);
+        exhibit.group.rotation.y = rotY;
+        scene.add(exhibit.group);
+
+        modelExhibits.push({
+            group: exhibit.group,
+            modelPlane: exhibit.modelPlane,
+            ringMat: exhibit.ringMat,
+            spotMat: exhibit.spotMat,
+            baseRotY: rotY,
+        });
+        clickableMeshes.push(...exhibit.hitMeshes);
 
         if (model.image) {
             texLoader.load(model.image, (tex) => {
@@ -946,45 +1202,20 @@ export function initFashionTunnelHero3D() {
                 tex.colorSpace = THREE.SRGBColorSpace;
                 loadedTextures.push(tex);
                 photoMat.map = tex;
-                photoMat.color.setHex(0xffffff);
                 photoMat.needsUpdate = true;
+                if (tex.image?.width && tex.image?.height) {
+                    exhibit.updateModelAspect(tex.image.width, tex.image.height);
+                }
                 if (reduced) renderOnce();
             });
         }
-
-        const vitrine = createGlassVitrineCard3D(trackGeo, trackMat, {
-            width: isLast ? 2.18 : 1.98,
-            height: isLast ? 2.9 : 2.66,
-            brassMat,
-            espressoMat,
-            photoMat,
-            modelIndex: i,
-        });
-        vitrine.group.position.set(ax, ay, az);
-        vitrine.group.rotation.y = rotY;
-        scene.add(vitrine.group);
-        artworkGroups.push({ group: vitrine.group, baseY: ay });
-        clickableMeshes.push(...vitrine.hitMeshes);
-
-        const ringMat = trackMat(
-            new THREE.MeshStandardMaterial({
-                color: 0xd9b98c,
-                emissive: 0xb5502f,
-                emissiveIntensity: i === 0 ? 0.9 : 0.15,
-                roughness: 0.28,
-            })
-        );
-        floorRingMats.push(ringMat);
-
-        const floorRing = new THREE.Mesh(trackGeo(new THREE.TorusGeometry(0.95, 0.022, 10, 48)), ringMat);
-        floorRing.rotation.x = Math.PI * 0.5;
-        floorRing.position.set(ax, -2.02, az);
-        scene.add(floorRing);
     });
 
-    const highlightRing = (idx) => {
-        floorRingMats.forEach((mat, i) => {
-            mat.emissiveIntensity = i === idx ? 0.95 : 0.15;
+    const highlightStop = (idx) => {
+        modelExhibits.forEach((ex, i) => {
+            const active = i === idx;
+            ex.ringMat.emissiveIntensity = active ? 1.15 : 0.22;
+            ex.spotMat.opacity = active ? 0.1 : 0.036;
         });
     };
 
@@ -996,7 +1227,7 @@ export function initFashionTunnelHero3D() {
     let pointerDownY = 0;
     let dragDistance = 0;
     let isPointerActive = false;
-    let userLockedStop = false;
+    let pinnedTrigger = null;
     const t0 = performance.now();
 
     const raycaster = new THREE.Raycaster();
@@ -1012,21 +1243,18 @@ export function initFashionTunnelHero3D() {
 
     const applyTunnelPose = (prog) => {
         const camZ = sampleTrack(stopCamZ, prog) + portraitZOffset;
-        const camX = sampleTrack(stopCamX, prog) * portraitLookXDamp + hoverPtrX * 0.48;
-        const camY = 0.22 + hoverPtrY * 0.26;
+        const camX = sampleTrack(stopCamX, prog) * portraitLookXDamp + hoverPtrX * 0.42;
+        const camY = -0.06 + hoverPtrY * 0.22;
         camera.position.set(camX, camY, camZ);
 
         // Lock look-target progression to camera progress so camera never overtakes lookZ during flight
-        const lookX = sampleTrack(stopLookX, prog) * portraitLookXDamp + hoverPtrX * 0.28;
-        const lookY = 0.05 + hoverPtrY * 0.18;
+        const lookX = sampleTrack(stopLookX, prog) * portraitLookXDamp + hoverPtrX * 0.24;
+        const lookY = -0.18 + hoverPtrY * 0.14;
         const lookZ = Math.min(sampleTrack(stopLookZ, prog), camZ - 3.5);
         camera.lookAt(lookX, lookY, lookZ);
 
         travelLight.position.set(camX * 0.5, 1.4, camZ - 2.6);
 
-        if (introEl) {
-            introEl.style.opacity = prog > 0.08 || targetProgress > 0.08 ? '0' : '1';
-        }
         if (progressEl) {
             const visualRatio = Math.max(0.2, Math.min(1, (prog * (total - 1) + 1) / total));
             progressEl.style.transform = `scaleX(${visualRatio.toFixed(3)})`;
@@ -1037,14 +1265,17 @@ export function initFashionTunnelHero3D() {
         const idx = Math.max(0, Math.min(total - 1, rawIdx));
         const normProg = total > 1 ? idx / (total - 1) : 0;
 
-        userLockedStop = true;
         syncActiveUI(idx);
-        highlightRing(idx);
-        targetProgress = normProg;
-        if (introEl) {
-            introEl.style.opacity = normProg > 0.08 ? '0' : '1';
+        highlightStop(idx);
+
+        if (pinnedTrigger && !reduced) {
+            const targetScroll =
+                pinnedTrigger.start + normProg * 0.89 * (pinnedTrigger.end - pinnedTrigger.start);
+            window.scrollTo({ top: Math.round(targetScroll), behavior: 'smooth' });
+            return;
         }
 
+        targetProgress = normProg;
         if (reduced) {
             currentProgress = normProg;
             applyTunnelPose(currentProgress);
@@ -1124,60 +1355,39 @@ export function initFashionTunnelHero3D() {
     renderer.domElement.addEventListener('pointerup', onPointerUp);
     renderer.domElement.addEventListener('pointercancel', onPointerCancel);
 
-    let touchUnlockStartX = 0;
-    let touchUnlockStartY = 0;
-    const onWheelUnlock = () => {
-        userLockedStop = false;
-    };
-    const onTouchUnlockStart = (e) => {
-        const touch = e.touches?.[0];
-        if (!touch) return;
-        touchUnlockStartX = touch.clientX;
-        touchUnlockStartY = touch.clientY;
-    };
-    const onTouchUnlockMove = (e) => {
-        if (!userLockedStop) return;
-        const touch = e.touches?.[0];
-        if (!touch) return;
-        const dx = Math.abs(touch.clientX - touchUnlockStartX);
-        const dy = Math.abs(touch.clientY - touchUnlockStartY);
-        if (dy > 18 && dy > dx * 1.4) {
-            userLockedStop = false;
-        }
-    };
-    window.addEventListener('wheel', onWheelUnlock, { passive: true });
-    window.addEventListener('touchstart', onTouchUnlockStart, { passive: true });
-    window.addEventListener('touchmove', onTouchUnlockMove, { passive: true });
-
-    // Non-pinning Scroll Scrub keeps Top HUD cleanly visible below site header while advancing depth on scroll
-    const bindScrollScrub = (startVal) => {
+    // Pinned Scroll Lock beneath site header: locks page scroll until visitor completes the full tunnel journey (01 -> 05)
+    const mm = gsap.matchMedia();
+    mm.add('(prefers-reduced-motion: no-preference)', () => {
         const st = ScrollTrigger.create({
             trigger: stage,
-            start: startVal,
-            end: 'bottom top',
-            scrub: 0.5,
+            start: () => `top ${getHeaderHeight()}px`,
+            end: () => `+=${window.innerWidth < 768 ? 2400 : 3400}`,
+            pin: true,
+            pinSpacing: true,
+            anticipatePin: 1,
+            scrub: 0.55,
             invalidateOnRefresh: true,
             onUpdate: (self) => {
-                if (userLockedStop) return;
-                targetProgress = self.progress;
-                const nearest = Math.min(total - 1, Math.round(self.progress * (total - 1)));
+                const depthProg = Math.min(1, self.progress / 0.9);
+                targetProgress = depthProg;
+                const nearest = Math.min(total - 1, Math.round(depthProg * (total - 1)));
                 if (nearest !== activeIdx) {
                     syncActiveUI(nearest);
-                    highlightRing(nearest);
+                    highlightStop(nearest);
                 }
             },
         });
+        pinnedTrigger = st;
+
         return () => {
+            pinnedTrigger = null;
             st.kill();
         };
-    };
-
-    const mm = gsap.matchMedia();
-    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => bindScrollScrub('top 140px'));
-    mm.add('(max-width: 1023px) and (prefers-reduced-motion: no-preference)', () => bindScrollScrub('top 100px'));
+    });
 
     const onResize = () => {
         if (isDisposed) return;
+        syncHeaderCssVar();
         const w = Math.max(canvasHost.clientWidth, 1);
         const h = Math.max(canvasHost.clientHeight, 1);
         applyCameraMetrics(w, h);
@@ -1222,9 +1432,6 @@ export function initFashionTunnelHero3D() {
         renderer.domElement.removeEventListener('pointermove', onPointerMoveDrag);
         renderer.domElement.removeEventListener('pointerup', onPointerUp);
         renderer.domElement.removeEventListener('pointercancel', onPointerCancel);
-        window.removeEventListener('wheel', onWheelUnlock);
-        window.removeEventListener('touchstart', onTouchUnlockStart);
-        window.removeEventListener('touchmove', onTouchUnlockMove);
         window.removeEventListener('resize', onResize);
         window.removeEventListener('pagehide', onPageHide);
         window.removeEventListener('pageshow', onPageShow);
@@ -1281,11 +1488,14 @@ export function initFashionTunnelHero3D() {
 
         applyTunnelPose(currentProgress);
 
-        artworkGroups.forEach(({ group, baseY }, i) => {
-            group.position.y = baseY + Math.sin(t * 1.45 + i * 1.1) * 0.045;
+        modelExhibits.forEach((ex, i) => {
+            ex.modelPlane.scale.y = 1 + Math.sin(t * 1.7 + i * 1.1) * 0.008;
+            ex.group.rotation.y = ex.baseRotY + Math.sin(t * 1.1 + i * 0.9) * 0.03;
         });
 
+        beaconOuterRing.rotation.z = -t * 0.22;
         beaconRing.rotation.z = t * 0.35;
+        beaconInnerRing.rotation.z = -t * 0.48;
         beaconCore.rotation.y = t * 0.85;
         beaconCore.rotation.x = Math.sin(t * 0.9) * 0.25;
         dustPoints.rotation.z = Math.sin(t * 0.22) * 0.04;

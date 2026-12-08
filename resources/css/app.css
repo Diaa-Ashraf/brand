@@ -582,6 +582,11 @@ body:not(.horus-admin-shell) :is(a, button, input, select, textarea):focus-visib
         box-shadow: 0 0 0 2px #262220, 0 0 0 4px #D9B98C;
     }
 
+    .fashion-tunnel-hero {
+        height: calc(100svh - var(--tunnel-header-h, 88px));
+        min-height: 540px;
+    }
+
     .showroom-3d-viewport {
         touch-action: pan-y;
         cursor: grab;
