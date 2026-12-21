@@ -582,9 +582,43 @@ body:not(.horus-admin-shell) :is(a, button, input, select, textarea):focus-visib
         box-shadow: 0 0 0 2px #262220, 0 0 0 4px #D9B98C;
     }
 
-    .fashion-tunnel-hero {
-        height: calc(100svh - var(--tunnel-header-h, 88px));
-        min-height: 540px;
+    .outfit-studio-hero {
+        min-height: min(90svh, 760px);
+    }
+
+    .outfit-filter-btn {
+        color: #6E655F;
+        transition: background-color 220ms ease, color 220ms ease;
+    }
+
+    .outfit-filter-btn[data-active='1'] {
+        background-color: #262220;
+        color: #FFFFFF;
+    }
+
+    .outfit-garment-card {
+        transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), border-color 220ms ease, opacity 220ms ease, box-shadow 220ms ease;
+    }
+
+    .outfit-garment-card:hover {
+        transform: translateY(-4px) scale(1.03);
+        border-color: #D9B98C;
+    }
+
+    .outfit-garment-card[data-active='1'] {
+        border-color: #262220;
+        box-shadow: 0 20px 42px rgba(38, 34, 32, 0.16);
+        opacity: 1;
+    }
+
+    .outfit-size-btn {
+        color: #6E655F;
+        transition: background-color 180ms ease, color 180ms ease;
+    }
+
+    .outfit-size-btn[data-active='1'] {
+        background-color: #262220;
+        color: #FFFFFF;
     }
 
     .showroom-3d-viewport {

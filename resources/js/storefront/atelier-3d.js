@@ -3437,7 +3437,195 @@ export function initShopRunway3D() {
     animateShopRunway();
 }
 
+export function initOutfitStudioHero() {
+    const stage = document.querySelector('[data-outfit-studio]');
+    if (!stage || stage.dataset.studioBound === '1') {
+        return;
+    }
+    stage.dataset.studioBound = '1';
+
+    const reduced = prefersReducedMotion();
+    const isCoarse = window.matchMedia('(pointer: coarse)').matches;
+    const modelLayers = Array.from(stage.querySelectorAll('[data-outfit-model]'));
+    const desktopCards = Array.from(stage.querySelectorAll('[data-outfit-card]'));
+    const mobileCards = Array.from(stage.querySelectorAll('[data-outfit-mobile-card]'));
+    const filterBtns = Array.from(stage.querySelectorAll('[data-outfit-filter]'));
+    const sizeBtns = Array.from(stage.querySelectorAll('[data-outfit-size]'));
+    const parallaxLeft = stage.querySelector('[data-outfit-parallax="left"]');
+    const parallaxRight = stage.querySelector('[data-outfit-parallax="right"]');
+
+    const activeThumb = stage.querySelector('[data-outfit-active-thumb]');
+    const activeTitle = stage.querySelector('[data-outfit-active-title]');
+    const activePrice = stage.querySelector('[data-outfit-active-price]');
+    const activeLink = stage.querySelector('[data-outfit-active-link]');
+
+    if (!modelLayers.length) {
+        return;
+    }
+
+    const total = modelLayers.length;
+    const allCards = [...desktopCards, ...mobileCards];
+    let activeIdx = 0;
+    let activeFilter = 'all';
+    let isHovered = false;
+    let cycleTimer = null;
+
+    const getVisibleIndices = () => {
+        if (activeFilter === 'all') {
+            return Array.from({ length: total }, (_, i) => i);
+        }
+        const indices = desktopCards
+            .filter((btn) => btn.dataset.category === activeFilter)
+            .map((btn) => Number(btn.dataset.outfitCard));
+        return indices.length ? indices : Array.from({ length: total }, (_, i) => i);
+    };
+
+    const setOutfit = (rawIdx) => {
+        const idx = ((rawIdx % total) + total) % total;
+        activeIdx = idx;
+
+        modelLayers.forEach((img, i) => {
+            img.style.opacity = i === idx ? '1' : '0';
+        });
+
+        let activeMeta = null;
+        allCards.forEach((card) => {
+            const cardIdx = Number(card.dataset.outfitCard ?? card.dataset.outfitMobileCard);
+            const isActive = cardIdx === idx;
+            card.dataset.active = isActive ? '1' : '0';
+            card.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+            if (isActive && !activeMeta) {
+                activeMeta = card.dataset;
+            }
+        });
+
+        if (activeMeta) {
+            if (activeThumb && activeMeta.garment) {
+                activeThumb.src = activeMeta.garment;
+                activeThumb.alt = activeMeta.title || '';
+            }
+            if (activeTitle && activeMeta.title) activeTitle.textContent = activeMeta.title;
+            if (activePrice && activeMeta.price) activePrice.textContent = activeMeta.price;
+            if (activeLink && activeMeta.url) activeLink.setAttribute('href', safeUrl(activeMeta.url));
+        }
+    };
+
+    const applyFilter = (filter) => {
+        activeFilter = filter;
+        filterBtns.forEach((btn) => {
+            const isActive = btn.dataset.outfitFilter === filter;
+            btn.dataset.active = isActive ? '1' : '0';
+            btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+        });
+
+        allCards.forEach((card) => {
+            const matches = filter === 'all' || card.dataset.category === filter;
+            card.classList.toggle('opacity-30', !matches);
+            card.classList.toggle('pointer-events-none', !matches);
+        });
+
+        const visible = getVisibleIndices();
+        if (!visible.includes(activeIdx)) {
+            setOutfit(visible[0]);
+        }
+    };
+
+    const stopCycle = () => {
+        if (cycleTimer !== null) {
+            window.clearInterval(cycleTimer);
+            cycleTimer = null;
+        }
+    };
+
+    const startCycle = () => {
+        stopCycle();
+        if (reduced || document.hidden) return;
+        cycleTimer = window.setInterval(() => {
+            if (isHovered || document.hidden) return;
+            const visible = getVisibleIndices();
+            const pos = visible.indexOf(activeIdx);
+            const nextIdx = visible[(pos + 1) % visible.length];
+            setOutfit(nextIdx);
+        }, 3500);
+    };
+
+    allCards.forEach((card) => {
+        card.addEventListener('click', () => {
+            const idx = Number(card.dataset.outfitCard ?? card.dataset.outfitMobileCard);
+            if (!Number.isNaN(idx)) {
+                setOutfit(idx);
+                startCycle();
+            }
+        });
+    });
+
+    filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            applyFilter(btn.dataset.outfitFilter || 'all');
+            startCycle();
+        });
+    });
+
+    sizeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            sizeBtns.forEach((b) => {
+                const isActive = b === btn;
+                b.dataset.active = isActive ? '1' : '0';
+                b.setAttribute('aria-pressed', isActive ? 'true' : 'false');
+            });
+        });
+    });
+
+    const onEnter = () => {
+        isHovered = true;
+    };
+    const onLeave = () => {
+        isHovered = false;
+        if (parallaxLeft) parallaxLeft.style.transform = '';
+        if (parallaxRight) parallaxRight.style.transform = '';
+    };
+    const onPointerMove = (e) => {
+        if (isCoarse || reduced) return;
+        const rect = stage.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        if (parallaxLeft) {
+            parallaxLeft.style.transform = `translate3d(${(nx * -18).toFixed(1)}px, calc(-50% + ${(ny * -10).toFixed(1)}px), 0)`;
+        }
+        if (parallaxRight) {
+            parallaxRight.style.transform = `translate3d(${(nx * 18).toFixed(1)}px, calc(-50% + ${(ny * -10).toFixed(1)}px), 0)`;
+        }
+    };
+
+    stage.addEventListener('pointerenter', onEnter, { passive: true });
+    stage.addEventListener('pointerleave', onLeave, { passive: true });
+    stage.addEventListener('pointermove', onPointerMove, { passive: true });
+
+    const onVisibility = () => {
+        if (document.hidden) stopCycle();
+        else startCycle();
+    };
+    document.addEventListener('visibilitychange', onVisibility);
+
+    window.addEventListener(
+        'pagehide',
+        () => {
+            stopCycle();
+            stage.removeEventListener('pointerenter', onEnter);
+            stage.removeEventListener('pointerleave', onLeave);
+            stage.removeEventListener('pointermove', onPointerMove);
+            document.removeEventListener('visibilitychange', onVisibility);
+        },
+        { once: true }
+    );
+
+    setOutfit(0);
+    startCycle();
+}
+
 export function initAtelier3D() {
+    initOutfitStudioHero();
     initFashionTunnelHero3D();
     initProductViewer3D();
     initShopRunway3D();
