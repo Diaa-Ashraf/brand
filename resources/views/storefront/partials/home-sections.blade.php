@@ -11,54 +11,66 @@
     $boutiqueModels = [
         [
             'num' => '01',
-            'category' => 'tops',
             'short' => 'بولو تريكو زيتوني',
-            'tag' => 'توبات · إطلالة 01',
             'title' => $heroFeatureProduct?->name ?: 'بولو تريكو سيج زيتوني',
-            'price' => ($heroFeatureProduct ? number_format((float) ($heroFeatureProduct->final_price ?? $heroFeatureProduct->price), 0) : '1,290') . ' ج.م',
-            'colorHex' => '#5E6B3A',
-            'colorName' => 'زيتوني',
             'modelImage' => asset('assets/fashion/hero-fit-1.webp'),
             'garmentImage' => asset('assets/fashion/hero-garment-1.webp'),
             'url' => $heroFeatureProduct ? route('product.show', $heroFeatureProduct->slug ?: $heroFeatureProduct->id) : route('shop'),
         ],
         [
             'num' => '02',
-            'category' => 'tops',
             'short' => 'سويتر ميرينو رملي',
-            'tag' => 'توبات · إطلالة 02',
             'title' => $secondProduct?->name ?: 'سويتر ميرينو كرو رملي',
-            'price' => ($secondProduct ? number_format((float) ($secondProduct->final_price ?? $secondProduct->price), 0) : '1,450') . ' ج.م',
-            'colorHex' => '#D9B98C',
-            'colorName' => 'رملي',
             'modelImage' => asset('assets/fashion/hero-fit-2.webp'),
             'garmentImage' => asset('assets/fashion/hero-garment-2.webp'),
             'url' => $secondProduct ? route('product.show', $secondProduct->slug ?: $secondProduct->id) : route('shop'),
         ],
         [
             'num' => '03',
-            'category' => 'outerwear',
             'short' => 'أوفرشيرت مبطن زيتوني',
-            'tag' => 'جاكيتات · إطلالة 03',
             'title' => $thirdProduct?->name ?: 'أوفرشيرت مبطن أخضر غامق',
-            'price' => ($thirdProduct ? number_format((float) ($thirdProduct->final_price ?? $thirdProduct->price), 0) : '2,290') . ' ج.م',
-            'colorHex' => '#364B42',
-            'colorName' => 'أخضر داكن',
             'modelImage' => asset('assets/fashion/hero-fit-3.webp'),
             'garmentImage' => asset('assets/fashion/hero-garment-3.webp'),
             'url' => $thirdProduct ? route('product.show', $thirdProduct->slug ?: $thirdProduct->id) : route('shop'),
         ],
         [
             'num' => '04',
-            'category' => 'outerwear',
             'short' => 'هاي نك إسبريسو',
-            'tag' => 'جاكيتات · إطلالة 04',
             'title' => 'سويتر هاي نك إسبريسو',
-            'price' => '1,590 ج.م',
-            'colorHex' => '#3A3532',
-            'colorName' => 'إسبريسو',
             'modelImage' => asset('assets/fashion/hero-fit-4.webp'),
             'garmentImage' => asset('assets/fashion/hero-garment-4.webp'),
+            'url' => route('shop'),
+        ],
+        [
+            'num' => '05',
+            'short' => 'بليزر كتان تيراكوتا',
+            'title' => 'بليزر كتان تيراكوتا مفصّل',
+            'modelImage' => asset('assets/fashion/tunnel-model-3.webp'),
+            'garmentImage' => asset('assets/fashion/hero-garment-5.webp'),
+            'url' => route('shop'),
+        ],
+        [
+            'num' => '06',
+            'short' => 'قميص كتان عاجي',
+            'title' => 'قميص كتان أبيض كلاسيك',
+            'modelImage' => asset('assets/fashion/dressing-step-1.png'),
+            'garmentImage' => asset('assets/fashion/hero-garment-6.webp'),
+            'url' => route('shop'),
+        ],
+        [
+            'num' => '07',
+            'short' => 'بولو تريكو بسوستة',
+            'title' => 'بولو تريكو إسبريسو زيتوني',
+            'modelImage' => asset('assets/fashion/tunnel-model-1.webp'),
+            'garmentImage' => asset('assets/fashion/hero-garment-7.webp'),
+            'url' => route('shop'),
+        ],
+        [
+            'num' => '08',
+            'short' => 'معطف ترنش رملي',
+            'title' => 'معطف ترنش رملي قصير',
+            'modelImage' => asset('assets/fashion/tunnel-model-5.webp'),
+            'garmentImage' => asset('assets/fashion/hero-garment-8.webp'),
             'url' => route('shop'),
         ],
     ];
@@ -106,10 +118,10 @@
 
 <div class="bg-canvas-base min-h-screen overflow-x-clip w-full" dir="rtl">
 
-    {{-- 1. Interactive Virtual Outfit Studio Hero (Auto-Changing Outfits on Same Model) --}}
+    {{-- 1. Interactive Virtual Outfit Studio Hero (Auto-Changing & Hover-to-Wear Outfits) --}}
     <section id="hero-outfit-studio"
              data-outfit-studio
-             class="relative w-full outfit-studio-hero bg-[#EFE7DA] border-b border-surface-border overflow-hidden flex flex-col justify-between">
+             class="relative w-full outfit-studio-hero bg-[#EFE7DA] border-b border-surface-border overflow-hidden flex flex-col justify-between pt-4 sm:pt-6">
         <h1 class="sr-only">{{ $primaryBanner?->title ?: $siteName }}</h1>
 
         {{-- Softly Blurred Warm Boutique Interior Background --}}
@@ -118,103 +130,65 @@
                  alt=""
                  aria-hidden="true"
                  class="w-full h-full object-cover scale-105 blur-[3px] brightness-[0.98]">
-            <div class="absolute inset-0 bg-gradient-to-b from-[#F6F0E6]/45 via-transparent to-[#EFE7DA]/75"></div>
+            <div class="absolute inset-0 bg-gradient-to-b from-[#F6F0E6]/40 via-transparent to-[#EFE7DA]/75"></div>
         </div>
 
-        {{-- Top Center Filter Pill Switcher (الكل / توبات / جاكيتات) --}}
-        <div class="relative z-20 w-full px-4 pt-5 sm:pt-7 flex items-center justify-center">
-            <div class="inline-flex items-center gap-1 p-1.5 rounded-full bg-white/80 backdrop-blur-md border border-[#262220]/10 shadow-md"
-                 role="tablist"
-                 aria-label="تصفية الإطلالات">
-                <button type="button"
-                        data-outfit-filter="all"
-                        data-active="1"
-                        role="tab"
-                        aria-selected="true"
-                        class="outfit-filter-btn px-5 py-2 min-h-[36px] rounded-full text-xs font-bold cursor-pointer">
-                    الكل
-                </button>
-                <button type="button"
-                        data-outfit-filter="tops"
-                        data-active="0"
-                        role="tab"
-                        aria-selected="false"
-                        class="outfit-filter-btn px-5 py-2 min-h-[36px] rounded-full text-xs font-bold cursor-pointer">
-                    توبات
-                </button>
-                <button type="button"
-                        data-outfit-filter="outerwear"
-                        data-active="0"
-                        role="tab"
-                        aria-selected="false"
-                        class="outfit-filter-btn px-5 py-2 min-h-[36px] rounded-full text-xs font-bold cursor-pointer">
-                    جاكيتات
-                </button>
-            </div>
-        </div>
-
-        {{-- Center Stage: Male Model with Auto-Crossfading Outfits + Floating Side Garment Cards --}}
-        <div class="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-12 flex items-end justify-center min-h-[420px] sm:min-h-[520px]">
-            {{-- Right Floating Garment Cards (Desktop RTL Right Side: Items 0 & 1) --}}
+        {{-- Center Stage: Male Model with Fast Crossfade Outfits + 8 Floating Side Garment Cards --}}
+        <div class="relative z-10 flex-1 w-full max-w-[1440px] mx-auto px-4 sm:px-8 lg:px-10 flex items-end justify-center min-h-[430px] sm:min-h-[540px]">
+            {{-- Right Floating Garment Cards (Desktop RTL Right Side: Items 0-3 in 2x2 Grid) --}}
             <div data-outfit-parallax="right"
-                 class="hidden lg:flex items-center gap-5 absolute end-8 xl:end-14 top-1/2 -translate-y-1/2 z-20">
-                @foreach(array_slice($boutiqueModels, 0, 2, true) as $idx => $model)
+                 class="hidden lg:grid grid-cols-2 gap-3.5 xl:gap-4 absolute end-6 xl:end-12 top-1/2 -translate-y-1/2 z-20">
+                @foreach(array_slice($boutiqueModels, 0, 4, true) as $idx => $model)
                     <button type="button"
                             data-outfit-card="{{ $idx }}"
-                            data-category="{{ $model['category'] }}"
                             data-title="{{ $model['title'] }}"
-                            data-price="{{ $model['price'] }}"
                             data-garment="{{ $model['garmentImage'] }}"
                             data-url="{{ $model['url'] }}"
                             data-active="{{ $idx === 0 ? '1' : '0' }}"
                             aria-pressed="{{ $idx === 0 ? 'true' : 'false' }}"
-                            class="outfit-garment-card {{ $idx === 1 ? 'scale-105' : 'scale-95 opacity-90' }} w-[148px] xl:w-[168px] p-3 rounded-2xl bg-white/80 backdrop-blur-md border border-white/90 shadow-xl text-center flex flex-col items-center gap-2 cursor-pointer">
-                        <div class="w-full aspect-square rounded-xl bg-[#F7F3ED] overflow-hidden flex items-center justify-center p-2">
+                            class="outfit-garment-card w-[124px] xl:w-[142px] p-2.5 rounded-2xl bg-white/82 backdrop-blur-md border border-white/90 shadow-lg text-center flex flex-col items-center gap-1.5 cursor-pointer">
+                        <div class="w-full aspect-square rounded-xl bg-[#F7F3ED] overflow-hidden flex items-center justify-center p-1.5">
                             <img src="{{ $model['garmentImage'] }}"
                                  alt="{{ $model['short'] }}"
                                  loading="eager"
                                  class="w-full h-full object-contain">
                         </div>
                         <span class="text-[11px] font-bold text-[#262220] leading-tight line-clamp-1">{{ $model['short'] }}</span>
-                        <span class="text-[11px] font-black text-[#6E655F] tabular-nums">{{ $model['price'] }}</span>
                     </button>
                 @endforeach
             </div>
 
-            {{-- Center Standing Model Layer Stack (Crossfading Outfits on Same Man) --}}
-            <div class="relative w-[290px] sm:w-[370px] lg:w-[410px] h-[390px] sm:h-[490px] lg:h-[560px] flex items-end justify-center pointer-events-none select-none">
+            {{-- Center Standing Model Layer Stack (Animated Crossfade on Same Man) --}}
+            <div class="relative w-[290px] sm:w-[370px] lg:w-[410px] h-[400px] sm:h-[500px] lg:h-[570px] flex items-end justify-center pointer-events-none select-none">
                 @foreach($boutiqueModels as $idx => $model)
                     <img data-outfit-model="{{ $idx }}"
                          src="{{ $model['modelImage'] }}"
                          alt="{{ $model['title'] }}"
-                         loading="{{ $idx === 0 ? 'eager' : 'lazy' }}"
-                         style="opacity: {{ $idx === 0 ? '1' : '0' }};"
-                         class="absolute inset-x-0 bottom-0 mx-auto h-full w-auto max-w-none object-contain object-bottom transition-opacity duration-500 ease-out drop-shadow-[0_18px_36px_rgba(38,34,32,0.18)] rounded-t-3xl">
+                         loading="{{ $idx < 4 ? 'eager' : 'lazy' }}"
+                         data-active="{{ $idx === 0 ? '1' : '0' }}"
+                         class="outfit-model-layer absolute inset-x-0 bottom-0 mx-auto h-full w-auto max-w-none object-contain object-bottom drop-shadow-[0_18px_36px_rgba(38,34,32,0.18)] rounded-t-3xl">
                 @endforeach
             </div>
 
-            {{-- Left Floating Garment Cards (Desktop RTL Left Side: Items 2 & 3) --}}
+            {{-- Left Floating Garment Cards (Desktop RTL Left Side: Items 4-7 in 2x2 Grid) --}}
             <div data-outfit-parallax="left"
-                 class="hidden lg:flex items-center gap-5 absolute start-8 xl:start-14 top-1/2 -translate-y-1/2 z-20">
-                @foreach(array_slice($boutiqueModels, 2, 2, true) as $idx => $model)
+                 class="hidden lg:grid grid-cols-2 gap-3.5 xl:gap-4 absolute start-6 xl:start-12 top-1/2 -translate-y-1/2 z-20">
+                @foreach(array_slice($boutiqueModels, 4, 4, true) as $idx => $model)
                     <button type="button"
                             data-outfit-card="{{ $idx }}"
-                            data-category="{{ $model['category'] }}"
                             data-title="{{ $model['title'] }}"
-                            data-price="{{ $model['price'] }}"
                             data-garment="{{ $model['garmentImage'] }}"
                             data-url="{{ $model['url'] }}"
-                            data-active="{{ $idx === 0 ? '1' : '0' }}"
-                            aria-pressed="{{ $idx === 0 ? 'true' : 'false' }}"
-                            class="outfit-garment-card {{ $idx === 2 ? 'scale-105' : 'scale-95 opacity-90' }} w-[148px] xl:w-[168px] p-3 rounded-2xl bg-white/80 backdrop-blur-md border border-white/90 shadow-xl text-center flex flex-col items-center gap-2 cursor-pointer">
-                        <div class="w-full aspect-square rounded-xl bg-[#F7F3ED] overflow-hidden flex items-center justify-center p-2">
+                            data-active="0"
+                            aria-pressed="false"
+                            class="outfit-garment-card w-[124px] xl:w-[142px] p-2.5 rounded-2xl bg-white/82 backdrop-blur-md border border-white/90 shadow-lg text-center flex flex-col items-center gap-1.5 cursor-pointer">
+                        <div class="w-full aspect-square rounded-xl bg-[#F7F3ED] overflow-hidden flex items-center justify-center p-1.5">
                             <img src="{{ $model['garmentImage'] }}"
                                  alt="{{ $model['short'] }}"
                                  loading="eager"
                                  class="w-full h-full object-contain">
                         </div>
                         <span class="text-[11px] font-bold text-[#262220] leading-tight line-clamp-1">{{ $model['short'] }}</span>
-                        <span class="text-[11px] font-black text-[#6E655F] tabular-nums">{{ $model['price'] }}</span>
                     </button>
                 @endforeach
             </div>
@@ -222,14 +196,12 @@
 
         {{-- Bottom Floating Pill Dock + Mobile Horizontal Garment Strip --}}
         <div class="relative z-20 w-full px-4 sm:px-8 pb-5 sm:pb-7 flex flex-col items-center gap-3">
-            {{-- Mobile Garment Selector Strip --}}
+            {{-- Mobile Garment Selector Strip (All 8 Pieces) --}}
             <div class="flex lg:hidden items-center gap-2.5 overflow-x-auto no-scrollbar max-w-full pb-1">
                 @foreach($boutiqueModels as $idx => $model)
                     <button type="button"
                             data-outfit-mobile-card="{{ $idx }}"
-                            data-category="{{ $model['category'] }}"
                             data-title="{{ $model['title'] }}"
-                            data-price="{{ $model['price'] }}"
                             data-garment="{{ $model['garmentImage'] }}"
                             data-url="{{ $model['url'] }}"
                             data-active="{{ $idx === 0 ? '1' : '0' }}"
@@ -245,7 +217,7 @@
                 @endforeach
             </div>
 
-            {{-- Active Piece Bottom Pill Bar (Thumb + Name + Price + Size Selector + Link) --}}
+            {{-- Active Piece Bottom Pill Bar (Thumb + Name + Size Selector + Link, No Price) --}}
             <div class="max-w-full flex flex-wrap sm:flex-nowrap items-center justify-center gap-3 sm:gap-5 px-4 py-2.5 rounded-full bg-white/88 backdrop-blur-md border border-[#262220]/10 shadow-xl">
                 <div class="flex items-center gap-3 min-w-0">
                     <div class="w-10 h-10 rounded-full bg-[#F7F3ED] border border-surface-border overflow-hidden shrink-0 p-0.5">
@@ -254,13 +226,8 @@
                              alt="{{ $initialModel['title'] }}"
                              class="w-full h-full object-contain rounded-full">
                     </div>
-                    <div class="min-w-0 leading-tight text-start">
-                        <div data-outfit-active-title class="text-xs font-black text-[#262220] truncate max-w-[140px] sm:max-w-[190px]">
-                            {{ $initialModel['title'] }}
-                        </div>
-                        <div data-outfit-active-price class="text-[11px] font-bold text-[#6E655F] tabular-nums">
-                            {{ $initialModel['price'] }}
-                        </div>
+                    <div data-outfit-active-title class="text-xs font-black text-[#262220] truncate max-w-[150px] sm:max-w-[210px]">
+                        {{ $initialModel['title'] }}
                     </div>
                 </div>
 

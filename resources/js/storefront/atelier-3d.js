@@ -3449,14 +3449,12 @@ export function initOutfitStudioHero() {
     const modelLayers = Array.from(stage.querySelectorAll('[data-outfit-model]'));
     const desktopCards = Array.from(stage.querySelectorAll('[data-outfit-card]'));
     const mobileCards = Array.from(stage.querySelectorAll('[data-outfit-mobile-card]'));
-    const filterBtns = Array.from(stage.querySelectorAll('[data-outfit-filter]'));
     const sizeBtns = Array.from(stage.querySelectorAll('[data-outfit-size]'));
     const parallaxLeft = stage.querySelector('[data-outfit-parallax="left"]');
     const parallaxRight = stage.querySelector('[data-outfit-parallax="right"]');
 
     const activeThumb = stage.querySelector('[data-outfit-active-thumb]');
     const activeTitle = stage.querySelector('[data-outfit-active-title]');
-    const activePrice = stage.querySelector('[data-outfit-active-price]');
     const activeLink = stage.querySelector('[data-outfit-active-link]');
 
     if (!modelLayers.length) {
@@ -3466,26 +3464,15 @@ export function initOutfitStudioHero() {
     const total = modelLayers.length;
     const allCards = [...desktopCards, ...mobileCards];
     let activeIdx = 0;
-    let activeFilter = 'all';
     let isHovered = false;
     let cycleTimer = null;
-
-    const getVisibleIndices = () => {
-        if (activeFilter === 'all') {
-            return Array.from({ length: total }, (_, i) => i);
-        }
-        const indices = desktopCards
-            .filter((btn) => btn.dataset.category === activeFilter)
-            .map((btn) => Number(btn.dataset.outfitCard));
-        return indices.length ? indices : Array.from({ length: total }, (_, i) => i);
-    };
 
     const setOutfit = (rawIdx) => {
         const idx = ((rawIdx % total) + total) % total;
         activeIdx = idx;
 
         modelLayers.forEach((img, i) => {
-            img.style.opacity = i === idx ? '1' : '0';
+            img.dataset.active = i === idx ? '1' : '0';
         });
 
         let activeMeta = null;
@@ -3505,28 +3492,7 @@ export function initOutfitStudioHero() {
                 activeThumb.alt = activeMeta.title || '';
             }
             if (activeTitle && activeMeta.title) activeTitle.textContent = activeMeta.title;
-            if (activePrice && activeMeta.price) activePrice.textContent = activeMeta.price;
             if (activeLink && activeMeta.url) activeLink.setAttribute('href', safeUrl(activeMeta.url));
-        }
-    };
-
-    const applyFilter = (filter) => {
-        activeFilter = filter;
-        filterBtns.forEach((btn) => {
-            const isActive = btn.dataset.outfitFilter === filter;
-            btn.dataset.active = isActive ? '1' : '0';
-            btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
-        });
-
-        allCards.forEach((card) => {
-            const matches = filter === 'all' || card.dataset.category === filter;
-            card.classList.toggle('opacity-30', !matches);
-            card.classList.toggle('pointer-events-none', !matches);
-        });
-
-        const visible = getVisibleIndices();
-        if (!visible.includes(activeIdx)) {
-            setOutfit(visible[0]);
         }
     };
 
@@ -3542,27 +3508,23 @@ export function initOutfitStudioHero() {
         if (reduced || document.hidden) return;
         cycleTimer = window.setInterval(() => {
             if (isHovered || document.hidden) return;
-            const visible = getVisibleIndices();
-            const pos = visible.indexOf(activeIdx);
-            const nextIdx = visible[(pos + 1) % visible.length];
-            setOutfit(nextIdx);
-        }, 3500);
+            setOutfit((activeIdx + 1) % total);
+        }, 1800);
     };
 
     allCards.forEach((card) => {
+        const idx = Number(card.dataset.outfitCard ?? card.dataset.outfitMobileCard);
+        card.addEventListener('pointerenter', () => {
+            if (!Number.isNaN(idx)) {
+                isHovered = true;
+                setOutfit(idx);
+            }
+        });
         card.addEventListener('click', () => {
-            const idx = Number(card.dataset.outfitCard ?? card.dataset.outfitMobileCard);
             if (!Number.isNaN(idx)) {
                 setOutfit(idx);
                 startCycle();
             }
-        });
-    });
-
-    filterBtns.forEach((btn) => {
-        btn.addEventListener('click', () => {
-            applyFilter(btn.dataset.outfitFilter || 'all');
-            startCycle();
         });
     });
 
@@ -3591,10 +3553,10 @@ export function initOutfitStudioHero() {
         const nx = (e.clientX - rect.left) / rect.width - 0.5;
         const ny = (e.clientY - rect.top) / rect.height - 0.5;
         if (parallaxLeft) {
-            parallaxLeft.style.transform = `translate3d(${(nx * -18).toFixed(1)}px, calc(-50% + ${(ny * -10).toFixed(1)}px), 0)`;
+            parallaxLeft.style.transform = `translate3d(${(nx * -16).toFixed(1)}px, calc(-50% + ${(ny * -8).toFixed(1)}px), 0)`;
         }
         if (parallaxRight) {
-            parallaxRight.style.transform = `translate3d(${(nx * 18).toFixed(1)}px, calc(-50% + ${(ny * -10).toFixed(1)}px), 0)`;
+            parallaxRight.style.transform = `translate3d(${(nx * 16).toFixed(1)}px, calc(-50% + ${(ny * -8).toFixed(1)}px), 0)`;
         }
     };
 
