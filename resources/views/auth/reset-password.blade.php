@@ -1,39 +1,53 @@
-<x-guest-layout>
-    <form method="POST" action="{{ route('password.store') }}">
-        @csrf
+@extends('layouts.storefront')
 
-        <!-- Password Reset Token -->
-        <input type="hidden" name="token" value="{{ $request->route('token') }}">
+@section('title', 'إعادة تعيين كلمة المرور | ' . settings('site_name', 'سَديم للأزياء'))
 
-        <!-- Email Address -->
-        <div>
-            <x-input-label for="email" :value="__('Email')" />
-            <x-text-input id="email" class="block mt-1 w-full" type="email" name="email" :value="old('email', $request->email)" required autofocus autocomplete="username" />
-            <x-input-error :messages="$errors->get('email')" class="mt-2" />
+@section('content')
+<div class="bg-canvas-base min-h-[75vh] flex items-center justify-center py-12 px-4" dir="rtl">
+    <div class="w-full max-w-md bg-white rounded-3xl border border-surface-border p-6 sm:p-8 shadow-sm space-y-6">
+        <div class="text-center space-y-2">
+            <span class="inline-block px-3 py-1 rounded-full text-xs font-bold bg-primary-50 text-primary-700 border border-primary-200">
+                تحديث كلمة المرور
+            </span>
+            <h1 class="text-2xl font-black text-charcoal-heading">إعادة تعيين كلمة المرور</h1>
+            <p class="text-xs sm:text-sm text-charcoal-muted">أدخل كلمة المرور الجديدة لحسابك.</p>
         </div>
 
-        <!-- Password -->
-        <div class="mt-4">
-            <x-input-label for="password" :value="__('Password')" />
-            <x-text-input id="password" class="block mt-1 w-full" type="password" name="password" required autocomplete="new-password" />
-            <x-input-error :messages="$errors->get('password')" class="mt-2" />
-        </div>
+        @if ($errors->any())
+            <div class="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-xs font-bold space-y-1">
+                @foreach ($errors->all() as $error)
+                    <div>{{ $error }}</div>
+                @endforeach
+            </div>
+        @endif
 
-        <!-- Confirm Password -->
-        <div class="mt-4">
-            <x-input-label for="password_confirmation" :value="__('Confirm Password')" />
+        <form method="POST" action="{{ route('password.store') }}" class="space-y-4">
+            @csrf
+            <input type="hidden" name="token" value="{{ $request->route('token') }}">
 
-            <x-text-input id="password_confirmation" class="block mt-1 w-full"
-                                type="password"
-                                name="password_confirmation" required autocomplete="new-password" />
+            <div>
+                <label for="email" class="block text-xs font-bold text-charcoal-heading mb-1.5">البريد الإلكتروني</label>
+                <input id="email" type="email" name="email" value="{{ old('email', $request->email) }}" required autofocus dir="ltr"
+                       class="w-full px-4 py-3 text-sm rounded-xl bg-canvas-base border border-surface-border text-charcoal focus:outline-none focus:border-primary-600 focus:bg-white">
+            </div>
 
-            <x-input-error :messages="$errors->get('password_confirmation')" class="mt-2" />
-        </div>
+            <div>
+                <label for="password" class="block text-xs font-bold text-charcoal-heading mb-1.5">كلمة المرور الجديدة</label>
+                <input id="password" type="password" name="password" required dir="ltr"
+                       class="w-full px-4 py-3 text-sm rounded-xl bg-canvas-base border border-surface-border text-charcoal focus:outline-none focus:border-primary-600 focus:bg-white">
+            </div>
 
-        <div class="flex items-center justify-end mt-4">
-            <x-primary-button>
-                {{ __('Reset Password') }}
-            </x-primary-button>
-        </div>
-    </form>
-</x-guest-layout>
+            <div>
+                <label for="password_confirmation" class="block text-xs font-bold text-charcoal-heading mb-1.5">تأكيد كلمة المرور</label>
+                <input id="password_confirmation" type="password" name="password_confirmation" required dir="ltr"
+                       class="w-full px-4 py-3 text-sm rounded-xl bg-canvas-base border border-surface-border text-charcoal focus:outline-none focus:border-primary-600 focus:bg-white">
+            </div>
+
+            <button type="submit"
+                    class="w-full py-3.5 px-6 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-sm font-bold shadow-sm transition-colors cursor-pointer">
+                حفظ كلمة المرور الجديدة
+            </button>
+        </form>
+    </div>
+</div>
+@endsection

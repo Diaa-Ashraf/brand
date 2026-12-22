@@ -9,10 +9,19 @@
     <div class="bg-white border border-orange-100 rounded-3xl p-6 sm:p-8 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
             <div class="flex items-center gap-2 mb-1.5">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-gradient-to-r from-red-600 to-orange-500 text-white shadow-xs">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-black bg-primary-600 text-white shadow-xs">
                     <span class="w-2 h-2 rounded-full bg-white animate-pulse"></span>
-                    <span>لوحة التقارير المالية ومبيعات مؤسسة حورس</span>
+                    <span>لوحة التقارير المالية ومبيعات {{ settings('site_name', 'سَديم للأزياء') }}</span>
                 </span>
+                <a href="{{ route('admin.reports.export', ['period' => $period]) }}"
+                   class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-emerald-50 text-emerald-800 border border-emerald-200 hover:bg-emerald-100 transition-colors">
+                    تصدير CSV
+                </a>
+                <button type="button"
+                        onclick="window.print()"
+                        class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-canvas-subtle text-charcoal-heading border border-surface-border hover:bg-white transition-colors cursor-pointer">
+                    طباعة / PDF
+                </button>
             </div>
             <h1 class="text-2xl sm:text-3xl font-black text-gray-900 tracking-tight">
                 {{ __('التقارير المالية وتحليلات أداء المواقع') }}

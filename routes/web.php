@@ -382,6 +382,7 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
 
     // Comprehensive Reports & Performance
     Route::get('/reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');
+    Route::get('/reports/export', [\App\Http\Controllers\Admin\ReportController::class, 'exportCsv'])->name('reports.export');
     Route::get('/reports-admin', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('admin.reports.index');
 
     // Abandoned Carts Follow-up

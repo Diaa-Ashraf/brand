@@ -737,6 +737,29 @@
             const customMessage = form.getAttribute('data-confirm-message') || null;
             openDeleteModal(form, customMessage);
         }, true);
+
+        // Client-side file size guard to prevent silent server post_max_size failures
+        document.addEventListener('change', function(e) {
+            const input = e.target;
+            if (!input || input.tagName !== 'INPUT' || input.type !== 'file' || !input.files || !input.files.length) {
+                return;
+            }
+            const maxMb = parseFloat(input.dataset.maxMb || '5');
+            const maxBytes = maxMb * 1024 * 1024;
+            for (const file of input.files) {
+                if (file.size > maxBytes) {
+                    const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+                    const msg = `حجم الملف "${file.name}" (${sizeMb} ميجابايت) يتجاوز الحد الأقصى المسموح (${maxMb} ميجابايت). يرجى اختيار صورة أصغر.`;
+                    if (window.toastr) {
+                        toastr.error(msg);
+                    } else {
+                        alert(msg);
+                    }
+                    input.value = '';
+                    break;
+                }
+            }
+        });
     </script>
 
     @stack('scripts')
