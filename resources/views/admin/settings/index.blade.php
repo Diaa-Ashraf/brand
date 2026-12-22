@@ -221,7 +221,7 @@
 
                     @if(get_site_logo())
                     <div class="flex items-center gap-3 p-3 bg-white rounded-xl border border-gray-200">
-                        <div class="w-16 h-12 bg-gray-100 rounded-lg p-1 flex items-center justify-center shrink-0">
+                        <div class="w-16 h-12 bg-[#262220] rounded-lg p-1.5 flex items-center justify-center shrink-0">
                             <img src="{{ get_site_logo() }}" alt="Logo" class="max-h-full max-w-full object-contain">
                         </div>
                         <div class="text-[11px] text-gray-500">
