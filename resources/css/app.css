@@ -582,6 +582,51 @@ body:not(.horus-admin-shell) :is(a, button, input, select, textarea):focus-visib
         box-shadow: 0 0 0 2px #262220, 0 0 0 4px #D9B98C;
     }
 
+    .shop-auto-runway-viewport {
+        overflow: hidden;
+        -webkit-mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%);
+        mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%);
+    }
+
+    @keyframes shopRunwayMarquee {
+        0% {
+            transform: translate3d(0, 0, 0);
+        }
+        100% {
+            transform: translate3d(-50%, 0, 0);
+        }
+    }
+
+    .shop-auto-runway-track {
+        animation: shopRunwayMarquee 32s linear infinite;
+        will-change: transform;
+    }
+
+    .shop-auto-runway-viewport:hover .shop-auto-runway-track,
+    .shop-auto-runway-viewport:focus-within .shop-auto-runway-track {
+        animation-play-state: paused;
+    }
+
+    .shop-runway-card {
+        transform: perspective(1200px) rotateY(-4deg);
+        transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .shop-runway-card:nth-child(even) {
+        transform: perspective(1200px) rotateY(4deg);
+    }
+
+    .shop-runway-card:hover {
+        transform: perspective(1200px) rotateY(0deg) translateY(-4px) scale(1.02);
+        z-index: 20;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+        .shop-auto-runway-track {
+            animation: none;
+        }
+    }
+
     .outfit-studio-hero {
         min-height: min(90svh, 740px);
     }
