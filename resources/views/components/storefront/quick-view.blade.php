@@ -1,5 +1,5 @@
 <div x-data="quickViewModal(@js(route('product.quick-view', ['id' => '__ID__'])))"
-     @open-quick-view.window="open($event.detail.id)"
+     @open-quick-view.window="open($event.detail.id, $event.detail.colorId || null)"
      @keydown.escape.window="close()"
      x-show="isOpen"
      x-cloak
@@ -68,7 +68,10 @@
 
                     {{-- Quick View Colors --}}
                     <div x-show="colors().length > 0" class="space-y-2">
-                        <span class="text-xs font-bold text-charcoal-heading block">الألوان:</span>
+                        <div class="flex items-center gap-2 text-xs font-bold text-charcoal-heading">
+                            <span>اللون:</span>
+                            <span class="text-primary-700" x-text="selectedColorName()"></span>
+                        </div>
                         <div class="flex flex-wrap gap-1.5">
                             <template x-for="c in colors()" :key="c.id">
                                 <button type="button"
@@ -85,14 +88,17 @@
 
                     {{-- Quick View Sizes --}}
                     <div x-show="sizesForColor().length > 0" class="space-y-2">
-                        <span class="text-xs font-bold text-charcoal-heading block">المقاسات:</span>
+                        <div class="flex items-center gap-2 text-xs font-bold text-charcoal-heading">
+                            <span>المقاس:</span>
+                            <span class="text-primary-700" x-text="selectedSizeName()"></span>
+                        </div>
                         <div class="flex flex-wrap gap-2">
                             <template x-for="s in sizesForColor()" :key="s.id">
                                 <button type="button"
-                                        @click="selectedSizeId = s.id"
+                                        @click="selectSize(s.id)"
                                         :disabled="s.stock_quantity < 1"
                                         class="min-w-[44px] min-h-[38px] px-3 py-1.5 rounded-xl border text-xs font-bold cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed"
-                                        :class="selectedSizeId === s.id ? 'bg-charcoal-heading text-white border-charcoal-heading' : 'bg-white text-charcoal-heading border-surface-border'"
+                                        :class="selectedSizeId === s.id ? 'bg-charcoal-heading text-white border-charcoal-heading' : 'bg-white text-charcoal-heading border-surface-border hover:border-charcoal-muted'"
                                         x-text="s.name"></button>
                             </template>
                         </div>
@@ -102,17 +108,37 @@
                          :class="maxStock() > 0 ? 'text-secondary-700' : 'text-primary-700'"
                          x-text="maxStock() > 0 ? ('متوفر (' + maxStock() + ' قطعة)') : 'نفد المخزون لهذا الخيار'"></div>
 
-                    <div class="mt-auto pt-4 border-t border-surface-border flex flex-col sm:flex-row gap-2.5">
-                        <button type="button"
-                                x-show="effectivePrice() > 0"
-                                @click="addToCart()"
-                                :disabled="adding || maxStock() < 1"
-                                class="flex-1 py-2.5 px-4 min-h-[42px] rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50">
-                            <span x-text="adding ? 'جاري الإضافة...' : 'أضف للسلة'"></span>
-                        </button>
+                    <div class="mt-auto pt-4 border-t border-surface-border space-y-2.5">
+                        <div class="flex items-center gap-2.5">
+                            <div x-show="effectivePrice() > 0 && maxStock() > 0"
+                                 class="inline-flex items-center rounded-xl border border-surface-border bg-canvas-base shrink-0">
+                                <button type="button"
+                                        @click="decrementQty()"
+                                        :disabled="quantity <= 1"
+                                        class="w-9 h-[42px] text-sm font-black text-charcoal-heading hover:text-primary-700 disabled:opacity-40 cursor-pointer"
+                                        aria-label="تقليل الكمية">-</button>
+                                <span class="w-8 text-center text-xs font-black text-charcoal-heading tabular-nums" x-text="quantity"></span>
+                                <button type="button"
+                                        @click="incrementQty()"
+                                        :disabled="quantity >= maxStock()"
+                                        class="w-9 h-[42px] text-sm font-black text-charcoal-heading hover:text-primary-700 disabled:opacity-40 cursor-pointer"
+                                        aria-label="زيادة الكمية">+</button>
+                            </div>
+
+                            <button type="button"
+                                    x-show="effectivePrice() > 0"
+                                    @click="addToCart()"
+                                    :disabled="adding || maxStock() < 1"
+                                    class="flex-1 py-2.5 px-4 min-h-[42px] rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold inline-flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-50">
+                                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                                </svg>
+                                <span x-text="adding ? 'جاري الإضافة...' : 'أضف إلى السلة'"></span>
+                            </button>
+                        </div>
 
                         <a :href="product.url"
-                           class="py-2.5 px-4 min-h-[42px] rounded-xl border border-surface-border bg-canvas-base hover:bg-canvas-subtle text-charcoal-heading text-xs font-bold inline-flex items-center justify-center transition-colors">
+                           class="w-full py-2.5 px-4 min-h-[40px] rounded-xl border border-surface-border bg-canvas-base hover:bg-canvas-subtle text-charcoal-heading text-xs font-bold inline-flex items-center justify-center transition-colors">
                             التفاصيل الكاملة
                         </a>
                     </div>

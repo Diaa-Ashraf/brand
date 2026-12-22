@@ -19,6 +19,7 @@
         'color_id' => $v->color_id !== null ? (int) $v->color_id : null,
         'stock_quantity' => (int) ($v->stock_quantity ?? 0),
     ])->values()->all();
+    $hasVariants = $activeVariants->isNotEmpty();
     $showDetailCta = ! $isInStock || $isQuoteOnly;
 @endphp
 
@@ -124,6 +125,15 @@
                    class="w-full sm:w-auto px-3.5 py-2 min-h-[40px] inline-flex items-center justify-center rounded-xl border border-surface-border bg-canvas-base hover:bg-charcoal-heading hover:text-white hover:border-charcoal-heading text-charcoal-heading text-[11px] font-bold transition-colors shrink-0">
                     التفاصيل
                 </a>
+            @elseif($hasVariants)
+                <button type="button"
+                        @click.prevent="$dispatch('open-quick-view', { id: {{ $product->id }}, colorId: selectedColorId })"
+                        class="w-full sm:w-auto px-3.5 py-2 min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-[11px] font-bold transition-colors shrink-0 cursor-pointer">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                    </svg>
+                    <span>أضف إلى السلة</span>
+                </button>
             @else
                 <button type="button"
                         @click.prevent="quickAddToCart()"

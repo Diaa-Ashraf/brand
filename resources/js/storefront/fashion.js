@@ -349,7 +349,7 @@ export function registerFashionComponents(Alpine) {
             });
         },
 
-        open(productId) {
+        open(productId, initialColorId = null) {
             this.isOpen = true;
             this.loading = true;
             this.error = null;
@@ -368,7 +368,11 @@ export function registerFashionComponents(Alpine) {
                     const data = await res.json();
                     this.product = data;
                     const variants = Array.isArray(data.variants) ? data.variants : [];
-                    const first = variants.find((v) => v.stock_quantity > 0) || variants[0];
+                    const preferred = initialColorId
+                        ? variants.find((v) => v.color_id === initialColorId && v.stock_quantity > 0) ||
+                          variants.find((v) => v.color_id === initialColorId)
+                        : null;
+                    const first = preferred || variants.find((v) => v.stock_quantity > 0) || variants[0];
                     this.selectedColorId = first ? first.color_id : null;
                     this.selectedSizeId = first ? first.size_id : null;
                     this.activeImage = resolveColorImage(data.images, this.selectedColorId, data.image_url);
@@ -389,8 +393,18 @@ export function registerFashionComponents(Alpine) {
             return extractColors(this.product?.variants);
         },
 
+        selectedColorName() {
+            const match = this.colors().find((c) => c.id === this.selectedColorId);
+            return match ? match.name : '';
+        },
+
         sizesForColor() {
             return extractSizesForColor(this.product?.variants, this.selectedColorId);
+        },
+
+        selectedSizeName() {
+            const match = this.sizesForColor().find((s) => s.id === this.selectedSizeId);
+            return match ? match.name : '';
         },
 
         activeVariant() {
@@ -404,6 +418,33 @@ export function registerFashionComponents(Alpine) {
             if (!sizes.some((s) => s.id === this.selectedSizeId && s.stock_quantity > 0)) {
                 const first = sizes.find((s) => s.stock_quantity > 0) || sizes[0];
                 this.selectedSizeId = first ? first.id : null;
+            }
+            this.clampQty();
+        },
+
+        selectSize(sizeId) {
+            this.selectedSizeId = sizeId;
+            this.clampQty();
+        },
+
+        clampQty() {
+            const max = this.maxStock();
+            if (max < 1) {
+                this.quantity = 1;
+            } else if (this.quantity > max) {
+                this.quantity = max;
+            }
+        },
+
+        incrementQty() {
+            if (this.quantity < this.maxStock()) {
+                this.quantity += 1;
+            }
+        },
+
+        decrementQty() {
+            if (this.quantity > 1) {
+                this.quantity -= 1;
             }
         },
 
