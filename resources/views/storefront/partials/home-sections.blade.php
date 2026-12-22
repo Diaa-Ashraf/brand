@@ -53,7 +53,7 @@
             'num' => '06',
             'short' => 'قميص كتان عاجي',
             'title' => 'قميص كتان أبيض كلاسيك',
-            'modelImage' => asset('assets/fashion/dressing-step-1.png'),
+            'modelImage' => asset('assets/fashion/hero-fit-6.webp'),
             'garmentImage' => asset('assets/fashion/hero-garment-6.webp'),
             'url' => route('shop'),
         ],

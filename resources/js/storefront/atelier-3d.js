@@ -3520,6 +3520,9 @@ export function initOutfitStudioHero() {
                 setOutfit(idx);
             }
         });
+        card.addEventListener('pointerleave', () => {
+            isHovered = false;
+        });
         card.addEventListener('click', () => {
             if (!Number.isNaN(idx)) {
                 setOutfit(idx);
@@ -3538,9 +3541,6 @@ export function initOutfitStudioHero() {
         });
     });
 
-    const onEnter = () => {
-        isHovered = true;
-    };
     const onLeave = () => {
         isHovered = false;
         if (parallaxLeft) parallaxLeft.style.transform = '';
@@ -3560,7 +3560,6 @@ export function initOutfitStudioHero() {
         }
     };
 
-    stage.addEventListener('pointerenter', onEnter, { passive: true });
     stage.addEventListener('pointerleave', onLeave, { passive: true });
     stage.addEventListener('pointermove', onPointerMove, { passive: true });
 
@@ -3574,7 +3573,6 @@ export function initOutfitStudioHero() {
         'pagehide',
         () => {
             stopCycle();
-            stage.removeEventListener('pointerenter', onEnter);
             stage.removeEventListener('pointerleave', onLeave);
             stage.removeEventListener('pointermove', onPointerMove);
             document.removeEventListener('visibilitychange', onVisibility);
