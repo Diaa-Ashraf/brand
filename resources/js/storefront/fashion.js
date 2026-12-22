@@ -99,8 +99,26 @@ export function registerFashionComponents(Alpine) {
         selectedImage: config.defaultImage,
         activeImage: config.defaultImage,
         selectedColorId: null,
+        defaultVariantId: config.defaultVariantId || null,
+        variants: Array.isArray(config.variants) ? config.variants : [],
         adding: false,
         addUrl: config.addUrl,
+
+        resolveQuickVariantId() {
+            if (this.variants.length === 0) {
+                return this.defaultVariantId;
+            }
+            if (this.selectedColorId) {
+                const match =
+                    this.variants.find((v) => v.color_id === this.selectedColorId && v.stock_quantity > 0) ||
+                    this.variants.find((v) => v.color_id === this.selectedColorId);
+                if (match) {
+                    return match.id;
+                }
+            }
+            const firstInStock = this.variants.find((v) => v.stock_quantity > 0);
+            return firstInStock ? firstInStock.id : (this.defaultVariantId || this.variants[0]?.id || null);
+        },
 
         selectColor(colorId, imageUrl) {
             this.selectedColorId = colorId;
@@ -124,7 +142,13 @@ export function registerFashionComponents(Alpine) {
             }
             this.adding = true;
 
-            postCartItem(this.addUrl, { quantity: 1 })
+            const payload = { quantity: 1 };
+            const variantId = this.resolveQuickVariantId();
+            if (variantId) {
+                payload.variant_id = variantId;
+            }
+
+            postCartItem(this.addUrl, payload)
                 .then(({ ok, data }) => {
                     if (!ok) {
                         window.toastr?.error(data.message || 'تعذر إضافة القطعة للسلة');

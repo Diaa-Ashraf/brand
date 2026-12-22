@@ -12,8 +12,14 @@
     $detailUrl = route('product.show', $product->slug ?: $product->id);
     $brandName = $product->relationLoaded('brand') ? $product->brand?->name : null;
     $categoryName = $product->relationLoaded('category') ? $product->category?->name : null;
-    $variantCount = $product->relationLoaded('variants') ? $product->variants->where('is_active', true)->count() : 0;
-    $showDetailCta = $variantCount > 1 || ! $isInStock || $isQuoteOnly;
+    $activeVariants = $product->relationLoaded('variants') ? $product->variants->where('is_active', true) : collect();
+    $defaultVariant = $activeVariants->first(static fn ($v) => (int) ($v->stock_quantity ?? 0) > 0) ?? $activeVariants->first();
+    $quickVariantsPayload = $activeVariants->map(static fn ($v) => [
+        'id' => (int) $v->id,
+        'color_id' => $v->color_id !== null ? (int) $v->color_id : null,
+        'stock_quantity' => (int) ($v->stock_quantity ?? 0),
+    ])->values()->all();
+    $showDetailCta = ! $isInStock || $isQuoteOnly;
 @endphp
 
 <article data-fashion-card
@@ -21,7 +27,7 @@
          data-tilt-max="6"
          class="card-3d card-3d-glare group bg-white border border-surface-border hover:border-primary-300 rounded-2xl shadow-sm hover:shadow-xl transition-colors transition-shadow duration-300 flex flex-col h-full"
          dir="rtl"
-         x-data="productCard({ defaultImage: @js($defaultImage), addUrl: @js(route('AddToCart', $product->id)) })">
+         x-data="productCard({ defaultImage: @js($defaultImage), addUrl: @js(route('AddToCart', $product->id)), defaultVariantId: @js($defaultVariant?->id), variants: @js($quickVariantsPayload) })">
 
     {{-- Editorial Portrait Media Frame (inner overflow-hidden preserves 3D depth on floating controls) --}}
     <div class="relative aspect-[3/4] bg-canvas-subtle">
@@ -116,14 +122,17 @@
             @if($showDetailCta)
                 <a href="{{ $detailUrl }}"
                    class="w-full sm:w-auto px-3.5 py-2 min-h-[40px] inline-flex items-center justify-center rounded-xl border border-surface-border bg-canvas-base hover:bg-charcoal-heading hover:text-white hover:border-charcoal-heading text-charcoal-heading text-[11px] font-bold transition-colors shrink-0">
-                    {{ ($isInStock && ! $isQuoteOnly) ? 'اختر المقاس' : 'التفاصيل' }}
+                    التفاصيل
                 </a>
             @else
                 <button type="button"
                         @click.prevent="quickAddToCart()"
                         :disabled="adding"
-                        class="w-full sm:w-auto px-3.5 py-2 min-h-[40px] inline-flex items-center justify-center rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-[11px] font-bold transition-colors shrink-0 cursor-pointer disabled:opacity-60">
-                    <span x-text="adding ? 'جاري الإضافة...' : 'أضف للسلة'">أضف للسلة</span>
+                        class="w-full sm:w-auto px-3.5 py-2 min-h-[40px] inline-flex items-center justify-center gap-1.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-[11px] font-bold transition-colors shrink-0 cursor-pointer disabled:opacity-60">
+                    <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
+                    </svg>
+                    <span x-text="adding ? 'جاري الإضافة...' : 'أضف إلى السلة'">أضف إلى السلة</span>
                 </button>
             @endif
         </div>
