@@ -161,12 +161,15 @@
             {{-- Center Standing Model Layer Stack (Animated Crossfade on Same Man) --}}
             <div class="relative w-[290px] sm:w-[370px] lg:w-[410px] h-[400px] sm:h-[500px] lg:h-[570px] flex items-end justify-center pointer-events-none select-none">
                 @foreach($boutiqueModels as $idx => $model)
+                    @php
+                        $isCutout = str_contains($model['modelImage'], 'tunnel-model-');
+                    @endphp
                     <img data-outfit-model="{{ $idx }}"
                          src="{{ $model['modelImage'] }}"
                          alt="{{ $model['title'] }}"
                          loading="{{ $idx < 4 ? 'eager' : 'lazy' }}"
                          data-active="{{ $idx === 0 ? '1' : '0' }}"
-                         class="outfit-model-layer absolute inset-x-0 bottom-0 mx-auto h-full w-auto max-w-none object-contain object-bottom drop-shadow-[0_18px_36px_rgba(38,34,32,0.18)] rounded-t-3xl">
+                         class="outfit-model-layer {{ $isCutout ? '' : 'outfit-model-blend' }} absolute inset-x-0 bottom-0 mx-auto h-full w-auto max-w-none object-contain object-bottom drop-shadow-[0_18px_36px_rgba(38,34,32,0.18)]">
                 @endforeach
             </div>
 

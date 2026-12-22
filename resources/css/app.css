@@ -599,6 +599,13 @@ body:not(.horus-admin-shell) :is(a, button, input, select, textarea):focus-visib
         z-index: 2;
     }
 
+    .outfit-model-blend {
+        -webkit-mask-image: linear-gradient(to right, transparent 0%, black 18%, black 82%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 6%, black 90%, transparent 100%);
+        -webkit-mask-composite: source-in;
+        mask-image: linear-gradient(to right, transparent 0%, black 18%, black 82%, transparent 100%), linear-gradient(to bottom, transparent 0%, black 6%, black 90%, transparent 100%);
+        mask-composite: intersect;
+    }
+
     .outfit-garment-card {
         transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), border-color 180ms ease, opacity 180ms ease, box-shadow 200ms ease;
     }
