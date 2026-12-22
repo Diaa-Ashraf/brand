@@ -879,15 +879,13 @@
         <div class="flex items-center gap-2.5 sm:gap-3.5 px-3 py-2 sm:px-4 sm:py-2.5 rounded-2xl bg-[#262220]/95 border border-[#D9B98C]/40 shadow-2xl text-white">
             <span data-sticky-color-dot
                   class="w-4 h-4 rounded-full border border-white/60 shrink-0"
-                  style="background-color: {{ $initialModel['colorHex'] }};"></span>
+                  style="background-color: {{ $initialModel['colorHex'] ?? '#5E6B3A' }};"></span>
             <div class="min-w-0 leading-tight">
                 <div data-sticky-title class="text-[11px] sm:text-xs font-black truncate max-w-[130px] sm:max-w-[200px]">
                     {{ $initialModel['title'] }}
                 </div>
                 <div class="flex items-center gap-1.5 text-[10px] text-[#D9B98C]">
-                    <span data-sticky-color-name>{{ $initialModel['colorName'] }}</span>
-                    <span class="hidden sm:inline">·</span>
-                    <span data-sticky-price class="hidden sm:inline font-bold tabular-nums">{{ $initialModel['price'] }}</span>
+                    <span data-sticky-color-name>{{ $initialModel['colorName'] ?? $initialModel['short'] }}</span>
                 </div>
             </div>
             <a href="{{ $initialModel['url'] }}"
