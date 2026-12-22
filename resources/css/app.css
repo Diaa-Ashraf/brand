@@ -582,13 +582,18 @@ body:not(.horus-admin-shell) :is(a, button, input, select, textarea):focus-visib
         box-shadow: 0 0 0 2px #262220, 0 0 0 4px #D9B98C;
     }
 
-    .shop-auto-runway-viewport {
-        overflow: hidden;
+    .shop-rack-viewport {
+        perspective: 1600px;
         -webkit-mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%);
         mask-image: linear-gradient(to right, transparent 0%, black 4%, black 96%, transparent 100%);
     }
 
-    @keyframes shopRunwayMarquee {
+    .shop-rack-rail {
+        background: linear-gradient(180deg, #E8E4DE 0%, #9E968C 48%, #544D46 100%);
+        box-shadow: 0 3px 10px rgba(38, 34, 32, 0.25);
+    }
+
+    @keyframes shopRackGlide {
         0% {
             transform: translate3d(0, 0, 0);
         }
@@ -597,32 +602,54 @@ body:not(.horus-admin-shell) :is(a, button, input, select, textarea):focus-visib
         }
     }
 
-    .shop-auto-runway-track {
-        animation: shopRunwayMarquee 32s linear infinite;
+    .shop-rack-track {
+        animation: shopRackGlide 34s linear infinite;
+        transform-style: preserve-3d;
         will-change: transform;
     }
 
-    .shop-auto-runway-viewport:hover .shop-auto-runway-track,
-    .shop-auto-runway-viewport:focus-within .shop-auto-runway-track {
+    .shop-rack-viewport:hover .shop-rack-track,
+    .shop-rack-viewport:focus-within .shop-rack-track {
         animation-play-state: paused;
     }
 
-    .shop-runway-card {
-        transform: perspective(1200px) rotateY(-4deg);
-        transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1);
+    .shop-rack-hanger {
+        transform-style: preserve-3d;
+        transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1), z-index 0ms;
     }
 
-    .shop-runway-card:nth-child(even) {
-        transform: perspective(1200px) rotateY(4deg);
+    .shop-rack-garment-wrap {
+        transform-origin: center top;
+        transform: perspective(1000px) rotateY(48deg) scale(0.94);
+        transition: transform 380ms cubic-bezier(0.22, 1, 0.36, 1), filter 260ms ease;
+        filter: brightness(0.95);
     }
 
-    .shop-runway-card:hover {
-        transform: perspective(1200px) rotateY(0deg) translateY(-4px) scale(1.02);
-        z-index: 20;
+    .shop-rack-hanger:hover,
+    .shop-rack-hanger:focus-visible {
+        z-index: 40;
+    }
+
+    .shop-rack-hanger:hover .shop-rack-garment-wrap,
+    .shop-rack-hanger:focus-visible .shop-rack-garment-wrap {
+        transform: perspective(1000px) rotateY(0deg) scale(1.16) translateZ(65px);
+        filter: brightness(1.04);
+    }
+
+    .shop-rack-hanger:hover .shop-rack-tag,
+    .shop-rack-hanger:focus-visible .shop-rack-tag {
+        background-color: #B5502F;
+        transform: scale(1.08);
+    }
+
+    .shop-rack-hanger:hover .shop-rack-name,
+    .shop-rack-hanger:focus-visible .shop-rack-name {
+        opacity: 1;
+        transform: translateY(0);
     }
 
     @media (prefers-reduced-motion: reduce) {
-        .shop-auto-runway-track {
+        .shop-rack-track {
             animation: none;
         }
     }
