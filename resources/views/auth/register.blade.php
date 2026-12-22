@@ -5,6 +5,11 @@
  <meta name="viewport" content="width=device-width, initial-scale=1.0">
  <meta name="csrf-token" content="{{ csrf_token() }}">
  <title>{{ settings('site_name', 'سَديم للأزياء') }} - {{ __('إنشاء حساب جديد') }}</title>
+ @if(get_site_favicon())
+ <link rel="icon" href="{{ get_site_favicon() }}">
+ <link rel="shortcut icon" href="{{ get_site_favicon() }}">
+ <link rel="apple-touch-icon" href="{{ get_site_favicon() }}">
+ @endif
 
  <!-- Fonts -->
  <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -91,8 +96,12 @@
 
  {{-- Top Header --}}
  <div class="flex items-center justify-between mb-6">
- <a href="{{ route('site.home') }}" class="flex items-center gap-2 group">
- <span class="text-2xl filter drop-shadow"></span>
+ <a href="{{ route('site.home') }}" class="flex items-center gap-2.5 group">
+ @if(get_site_logo())
+ <div class="w-10 h-10 rounded-2xl bg-[#262220] p-1 flex items-center justify-center shadow-md border border-[#D9B98C]/40 overflow-hidden shrink-0">
+ <img src="{{ get_site_logo() }}" alt="{{ settings('site_name', 'سَديم للأزياء') }}" class="w-full h-full object-contain">
+ </div>
+ @endif
  <span class="font-royal text-xl font-extrabold tracking-wider text-[#18181B] group-hover:text-[#C5A059] transition-colors">
  {{ settings('site_name', 'سَديم للأزياء') }}
  </span>

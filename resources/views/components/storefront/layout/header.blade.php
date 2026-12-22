@@ -52,17 +52,26 @@
     <div class="bg-charcoal-heading px-2 sm:px-4 py-2 sm:py-2.5">
         <div class="container mx-auto flex flex-wrap sm:flex-nowrap items-center justify-between gap-2 md:gap-4">
 
-            <!-- 1. Brand Logo -->
-            <a href="{{ route('site.home') }}" 
+            <!-- 1. Dynamic Brand Logo -->
+            @php
+                $headerLogo = get_site_logo();
+            @endphp
+            <a href="{{ route('site.home') }}"
                class="flex items-center gap-2.5 p-1.5 border border-transparent hover:border-accent-300/60 rounded-sm transition-colors group shrink-0">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-primary-600 to-primary-800 text-white font-black text-base sm:text-lg flex items-center justify-center border border-accent-300/60 shadow-sm shrink-0">س</div>
-                <div class="flex flex-col text-start leading-none">
-                    <div class="flex items-baseline gap-1.5">
-                        <span class="text-base sm:text-xl font-black text-white tracking-tight">{{ settings('site_name', 'سَديم للأزياء') }}</span>
-                        <span class="text-[10px] sm:text-xs font-bold text-accent-300 tracking-wider">SADEEM</span>
+                @if($headerLogo)
+                    <img src="{{ $headerLogo }}"
+                         alt="{{ settings('site_name', 'سَديم للأزياء') }}"
+                         class="h-10 sm:h-11 w-auto max-w-[140px] object-contain shrink-0">
+                @else
+                    <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-br from-primary-600 to-primary-800 text-white font-black text-base sm:text-lg flex items-center justify-center border border-accent-300/60 shadow-sm shrink-0">س</div>
+                    <div class="flex flex-col text-start leading-none">
+                        <div class="flex items-baseline gap-1.5">
+                            <span class="text-base sm:text-xl font-black text-white tracking-tight">{{ settings('site_name', 'سَديم للأزياء') }}</span>
+                            <span class="text-[10px] sm:text-xs font-bold text-accent-300 tracking-wider">SADEEM</span>
+                        </div>
+                        <span class="text-[9px] text-accent-200 font-semibold tracking-wider mt-0.5">أزياء وملابس عصرية</span>
                     </div>
-                    <span class="text-[9px] text-accent-200 font-semibold tracking-wider mt-0.5">أزياء وملابس عصرية</span>
-                </div>
+                @endif
             </a>
 
             <!-- 2. Delivery Location -->

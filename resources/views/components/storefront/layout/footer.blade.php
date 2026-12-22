@@ -26,9 +26,18 @@
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-8 pb-10 border-b border-white/10">
             
             <!-- Column 1: Brand & Bio -->
+            @php
+                $footerLogo = get_site_logo();
+            @endphp
             <div class="space-y-4">
                 <div class="flex items-center gap-3">
-                    <div class="horus-brand-mark w-10 h-10 rounded-xl text-white flex items-center justify-center font-black text-xl shadow-lg shrink-0" aria-hidden="true">س</div>
+                    @if($footerLogo)
+                        <img src="{{ $footerLogo }}"
+                             alt="{{ $siteName }}"
+                             class="h-12 w-auto max-w-[150px] object-contain shrink-0">
+                    @else
+                        <div class="horus-brand-mark w-10 h-10 rounded-xl text-white flex items-center justify-center font-black text-xl shadow-lg shrink-0" aria-hidden="true">س</div>
+                    @endif
                     <div>
                         <h3 class="text-base font-bold text-white tracking-tight">{{ $siteName }}</h3>
                         <p class="text-xs text-accent-400 font-medium">{{ $siteTagline }}</p>

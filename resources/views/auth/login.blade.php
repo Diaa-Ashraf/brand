@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <title>تسجيل الدخول | {{ settings('site_name', 'سَديم للأزياء') }}</title>
+    @if(get_site_favicon())
+        <link rel="icon" href="{{ get_site_favicon() }}">
+        <link rel="shortcut icon" href="{{ get_site_favicon() }}">
+        <link rel="apple-touch-icon" href="{{ get_site_favicon() }}">
+    @endif
     <meta name="description" content="تسجيل الدخول إلى متجر ولوحة تحكم {{ settings('site_name', 'سَديم للأزياء') }}.">
 
     <!-- Open Graph / Facebook / WhatsApp -->
@@ -93,7 +98,7 @@
             <div class="flex items-center justify-between mb-6">
                 <a href="{{ route('site.home') }}" class="flex items-center gap-3 group">
                     @if(get_site_logo())
-                        <div class="w-10 h-10 rounded-2xl bg-white p-1 flex items-center justify-center shadow-md border border-orange-200 overflow-hidden shrink-0 group-hover:scale-105 transition-transform">
+                        <div class="w-11 h-11 rounded-2xl bg-[#262220] p-1 flex items-center justify-center shadow-md border border-[#D9B98C]/40 overflow-hidden shrink-0 group-hover:scale-105 transition-transform">
                             <img src="{{ get_site_logo() }}" alt="{{ settings('site_name', 'سَديم للأزياء') }}" class="w-full h-full object-contain">
                         </div>
                     @else

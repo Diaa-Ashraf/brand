@@ -2,7 +2,7 @@
 
 use App\Services\SettingsService;
 
-if (!function_exists('settings')) {
+if (! function_exists('settings')) {
     /**
      * Global settings helper
      */
@@ -18,7 +18,7 @@ if (!function_exists('settings')) {
     }
 }
 
-if (!function_exists('get_site_logo')) {
+if (! function_exists('get_site_logo')) {
     /**
      * Get site logo URL with fallback
      */
@@ -26,7 +26,9 @@ if (!function_exists('get_site_logo')) {
     {
         $logo = settings('site_logo');
         if (empty($logo)) {
-            return null;
+            $defaultLogo = 'assets/brand/brand-logo.webp';
+
+            return file_exists(public_path($defaultLogo)) ? asset($defaultLogo) : null;
         }
 
         if (str_starts_with($logo, 'http://') || str_starts_with($logo, 'https://') || str_starts_with($logo, '//')) {
@@ -45,11 +47,11 @@ if (!function_exists('get_site_logo')) {
             return asset($logo);
         }
 
-        return asset('storage/' . ltrim($logo, '/'));
+        return asset('storage/'.ltrim($logo, '/'));
     }
 }
 
-if (!function_exists('get_site_favicon')) {
+if (! function_exists('get_site_favicon')) {
     /**
      * Get browser tab favicon URL with fallback
      */
@@ -57,6 +59,11 @@ if (!function_exists('get_site_favicon')) {
     {
         $favicon = settings('site_favicon');
         if (empty($favicon)) {
+            $defaultFavicon = 'assets/brand/brand-favicon.png';
+            if (file_exists(public_path($defaultFavicon))) {
+                return asset($defaultFavicon);
+            }
+
             return get_site_logo();
         }
 
@@ -76,11 +83,11 @@ if (!function_exists('get_site_favicon')) {
             return asset($favicon);
         }
 
-        return asset('storage/' . ltrim($favicon, '/'));
+        return asset('storage/'.ltrim($favicon, '/'));
     }
 }
 
-if (!function_exists('get_og_image')) {
+if (! function_exists('get_og_image')) {
     /**
      * Get social share image (OG Image) URL with fallback
      */
@@ -107,7 +114,6 @@ if (!function_exists('get_og_image')) {
             return asset($ogImage);
         }
 
-        return asset('storage/' . ltrim($ogImage, '/'));
+        return asset('storage/'.ltrim($ogImage, '/'));
     }
 }
-

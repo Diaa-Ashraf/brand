@@ -80,15 +80,18 @@
                class="fixed lg:static inset-y-0 start-0 max-lg:w-72 flex-shrink-0 bg-white border-e border-surface-border flex flex-col h-full z-50 lg:z-30 shadow-sm transition-transform duration-300 ease-out">
             
             <!-- Brand & Sidebar Toggle -->
+            @php
+                $adminLogo = get_site_logo();
+            @endphp
             <div class="h-20 flex items-center justify-between px-4 sm:px-6 border-b border-surface-border bg-canvas-base/70">
                 <a href="{{ route('admin.dashboard') }}" class="flex items-center gap-3 overflow-hidden group">
-                    @if(get_site_logo())
-                        <div class="w-10 h-10 rounded-2xl bg-white p-1 flex items-center justify-center shadow-md shrink-0 border border-surface-border overflow-hidden group-hover:scale-105 transition-transform">
-                            <img src="{{ asset('assets/site/img/horus-mark.png') }}" alt="{{ settings('site_name', 'حورس للأزياء') }}" class="w-full h-full object-contain">
+                    @if($adminLogo)
+                        <div class="w-11 h-11 rounded-2xl bg-[#262220] p-1 flex items-center justify-center shadow-md shrink-0 border border-[#D9B98C]/40 overflow-hidden group-hover:scale-105 transition-transform">
+                            <img src="{{ $adminLogo }}" alt="{{ settings('site_name', 'سَديم للأزياء') }}" class="w-full h-full object-contain">
                         </div>
                     @else
                         <div class="horus-brand-mark w-10 h-10 rounded-2xl bg-primary-600 text-white flex items-center justify-center font-black text-xl shadow-md shrink-0 border border-primary-300">
-                            ح
+                            س
                         </div>
                     @endif
                     <div x-show="!sidebarCollapsed || mobileSidebarOpen" x-transition.opacity.duration.200ms class="min-w-0">
