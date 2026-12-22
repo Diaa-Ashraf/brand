@@ -106,13 +106,13 @@ class AdminNotification extends Model
      */
     public static function createForJobApplication(JobApplication $application): self
     {
-        $applicant = $application->full_name ?? 'متقدم جديد';
-        $position = $application->position_applied ?? 'وظيفة';
+        $applicant = $application->name ?? 'متقدم جديد';
+        $position = $application->position ?? 'وظيفة';
 
         return self::create([
             'type' => 'job',
             'title' => 'طلب توظيف جديد',
-            'message' => "طلب توظيف جديد من {$applicant} لوظيفة ({$position})",
+            'message' => "طلب توظيف جديد من {$applicant} — {$position}",
             'link' => route('admin.job-applications.show', $application->id),
             'icon' => 'briefcase',
             'data' => [

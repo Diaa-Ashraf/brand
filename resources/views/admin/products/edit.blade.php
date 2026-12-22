@@ -38,7 +38,8 @@
                 إلغاء
             </a>
             <button type="submit"
-                    class="px-7 py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold shadow-sm transition-colors cursor-pointer">
+                    aria-label="حفظ التعديلات"
+                    class="px-7 py-3 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-bold shadow-sm transition-colors cursor-pointer focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2">
                 حفظ التعديلات
             </button>
         </div>

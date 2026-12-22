@@ -56,6 +56,10 @@ Route::get('change-currency/{currency}', function ($currency) {
 // Public Order Tracking (Phase 5 - No login required)
 Route::get('/track/{order?}', [\App\Http\Controllers\Storefront\OrderController::class, 'track'])->name('orders.track');
 
+Route::get('/account', fn () => redirect()->route('account.profile'))->name('account.index');
+Route::get('/faq', [\App\Http\Controllers\Storefront\PageController::class, 'faq'])->name('faq');
+Route::get('/robots.txt', [\App\Http\Controllers\Storefront\PageController::class, 'robots'])->name('robots');
+
 // User Account, Addresses & Orders (Phase 5 - Protected by auth)
 Route::middleware('auth')->prefix('account')->group(function () {
     Route::get('/profile', [\App\Http\Controllers\Storefront\AccountController::class, 'profile'])->name('account.profile');
@@ -150,6 +154,7 @@ Route::get('checkout/confirmation/{order}', [\App\Http\Controllers\Storefront\Ch
 Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     Route::get('/', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('admin.index');
     Route::get('/dashboard', [\App\Http\Controllers\Admin\DashboardController::class, 'index'])->name('admin.dashboard');
+    Route::get('/search', [\App\Http\Controllers\Admin\SearchController::class, 'index'])->name('admin.search');
 
     // Real-time Notifications (AJAX)
     Route::get('/notifications', [\App\Http\Controllers\Admin\NotificationController::class, 'index'])->name('admin.notifications.index');

@@ -388,6 +388,16 @@
                                     class="h-11 px-5 rounded-xl bg-charcoal-heading hover:bg-primary-700 text-white text-sm font-bold transition-colors cursor-pointer disabled:opacity-50 shrink-0">
                                 شراء الآن
                             </button>
+
+                            <button type="button"
+                                    onclick="if (window.toggleWishlist) { window.toggleWishlist(event, {{ $product->id }}, this); }"
+                                    class="w-11 h-11 rounded-xl border border-surface-border bg-white hover:border-primary-500 hover:text-primary-600 text-charcoal-heading flex items-center justify-center transition-colors cursor-pointer shrink-0"
+                                    title="إضافة للمفضلة"
+                                    aria-label="إضافة {{ $product->name }} للمفضلة">
+                                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                                </svg>
+                            </button>
                         </div>
 
                         {{-- Back-in-Stock Subscription Alert (shown when selected variant or product is out of stock) --}}

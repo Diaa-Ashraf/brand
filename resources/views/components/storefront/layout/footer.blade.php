@@ -216,22 +216,22 @@
             </div>
         </div>
 
-        <!-- Developer Attribution Bar (STACY WAY) -->
+        <!-- Developer Attribution Bar (Stackway) -->
         <div class="mt-6 pt-4 border-t border-white/10 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
-            <a href="https://wa.me/201202325201?text={{ urlencode('مرحباً، أود الاستفسار عن خدمات تطوير وبرمجة المواقع والمتاجر الإلكترونية من شركة STACY WAY') }}"
+            <a href="https://wa.me/201202325201?text={{ urlencode('مرحباً، أود الاستفسار عن خدمات تطوير وبرمجة المواقع والمتاجر الإلكترونية من شركة Stackway') }}"
                target="_blank"
                rel="noopener noreferrer"
                class="group inline-flex items-center gap-2.5 px-3 py-1.5 rounded-full bg-black/40 hover:bg-black/60 border border-white/15 hover:border-accent-300/60 shadow-sm transition-all duration-200">
                 <img src="{{ asset('assets/site/img/stacy-way-logo.jpg') }}" 
-                     alt="STACY WAY - Build • Grow • Together" 
+                     alt="Stackway - Build • Grow • Together" 
                      class="w-7 h-7 rounded-full object-cover ring-1 ring-accent-300/70 group-hover:scale-110 transition-transform">
                 <span class="text-[11px] text-white/80 group-hover:text-white font-medium">
-                    تطوير وتصميم بواسطة: <strong class="text-accent-300 font-black tracking-wider">STACY WAY</strong>
+                    تطوير وتصميم بواسطة: <strong class="text-accent-300 font-black tracking-wider">Stackway</strong>
                 </span>
                 <span class="w-2 h-2 rounded-full bg-[#25D366] animate-pulse"></span>
             </a>
 
-            <a href="https://wa.me/201202325201?text={{ urlencode('مرحباً، أود الاستفسار عن خدمات تطوير وبرمجة المواقع والمتاجر الإلكترونية من شركة STACY WAY') }}"
+            <a href="https://wa.me/201202325201?text={{ urlencode('مرحباً، أود الاستفسار عن خدمات تطوير وبرمجة المواقع والمتاجر الإلكترونية من شركة Stackway') }}"
                target="_blank"
                rel="noopener noreferrer"
                class="inline-flex items-center gap-2 text-[11px] text-[#25D366] hover:text-[#20bd5a] font-bold transition-colors bg-white/5 hover:bg-white/10 px-3 py-1.5 rounded-full border border-white/10">

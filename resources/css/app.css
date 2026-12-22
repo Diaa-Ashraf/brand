@@ -628,6 +628,7 @@ body:not(.horus-admin-shell) :is(a, button, input, select, textarea):focus-visib
         0% {
             transform: translate3d(0, 0, 0);
         }
+
         100% {
             transform: translate3d(-50%, 0, 0);
         }

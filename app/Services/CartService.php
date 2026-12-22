@@ -557,9 +557,64 @@ class CartService
     }
 
     /**
-     * Calculate delivery fee based on delivery type and subtotal
+     * Get configured shipping rates per Egyptian governorate.
+     *
+     * @return array<string, float>
      */
-    public function getDeliveryFee(?string $deliveryType = 'delivery', float $subtotal = 0.0): float
+    public function getGovernorateRates(): array
+    {
+        $raw = settings('governorate_shipping_rates');
+        if (is_string($raw) && $raw !== '') {
+            $decoded = json_decode($raw, true);
+            $raw = is_array($decoded) ? $decoded : [];
+        }
+
+        $defaults = [
+            'القاهرة' => 60.0,
+            'الجيزة' => 60.0,
+            'الإسكندرية' => 75.0,
+            'القليوبية' => 65.0,
+            'الدقهلية' => 75.0,
+            'الشرقية' => 75.0,
+            'الغربية' => 75.0,
+            'المنوفية' => 75.0,
+            'البحيرة' => 80.0,
+            'كفر الشيخ' => 80.0,
+            'دمياط' => 80.0,
+            'بورسعيد' => 80.0,
+            'الإسماعيلية' => 80.0,
+            'السويس' => 80.0,
+            'الفيوم' => 85.0,
+            'بني سويف' => 85.0,
+            'المنيا' => 90.0,
+            'أسيوط' => 95.0,
+            'سوهاج' => 95.0,
+            'قنا' => 100.0,
+            'الأقصر' => 105.0,
+            'أسوان' => 110.0,
+            'البحر الأحمر' => 110.0,
+            'مطروح' => 110.0,
+            'شمال سيناء' => 120.0,
+            'جنوب سيناء' => 120.0,
+            'الوادي الجديد' => 120.0,
+        ];
+
+        if (! is_array($raw) || empty($raw)) {
+            return $defaults;
+        }
+
+        $rates = [];
+        foreach ($defaults as $gov => $defaultFee) {
+            $rates[$gov] = isset($raw[$gov]) && is_numeric($raw[$gov]) ? max(0.0, (float) $raw[$gov]) : $defaultFee;
+        }
+
+        return $rates;
+    }
+
+    /**
+     * Calculate delivery fee based on delivery type, subtotal, and governorate
+     */
+    public function getDeliveryFee(?string $deliveryType = 'delivery', float $subtotal = 0.0, ?string $governorate = null): float
     {
         if ($deliveryType === 'pickup') {
             return 0.0;
@@ -570,7 +625,14 @@ class CartService
             return 0.0;
         }
 
-        return (float) settings('delivery_fee', 0.0);
+        if ($governorate !== null && $governorate !== '') {
+            $rates = $this->getGovernorateRates();
+            if (array_key_exists($governorate, $rates)) {
+                return $rates[$governorate];
+            }
+        }
+
+        return (float) settings('delivery_fee', 60.0);
     }
 
     protected string $couponSessionKey = 'horus_coupon';
@@ -621,7 +683,7 @@ class CartService
     /**
      * Calculate financial totals: subtotal, discount, tax, delivery fee, grand total
      */
-    public function getTotals(?string $deliveryType = 'delivery'): array
+    public function getTotals(?string $deliveryType = 'delivery', ?string $governorate = null): array
     {
         $subtotal = 0.0;
         foreach ($this->getItems() as $item) {
@@ -648,9 +710,10 @@ class CartService
         $discountedSubtotal = max(0.0, $subtotal - $discountAmount);
         $taxRate = (float) settings('tax_rate', 0); // Configurable, default 0%
         $taxAmount = $discountedSubtotal * ($taxRate / 100);
-        $deliveryFee = $this->getDeliveryFee($deliveryType, $discountedSubtotal);
+        $deliveryFee = $this->getDeliveryFee($deliveryType, $discountedSubtotal, $governorate);
         $freeThreshold = (float) settings('free_delivery_threshold', 0.0);
         $grandTotal = $discountedSubtotal + $taxAmount + $deliveryFee;
+        $isFreeDelivery = ($deliveryType === 'pickup') || ($freeThreshold > 0 && $discountedSubtotal >= $freeThreshold);
 
         return [
             'subtotal' => $subtotal,
@@ -662,13 +725,14 @@ class CartService
             'tax_amount' => $taxAmount,
             'delivery_fee' => $deliveryFee,
             'free_delivery_threshold' => $freeThreshold,
-            'is_free_delivery' => ($deliveryType === 'pickup') || ($freeThreshold > 0 && $discountedSubtotal >= $freeThreshold),
+            'is_free_delivery' => $isFreeDelivery,
             'delivery_type' => $deliveryType,
+            'governorate' => $governorate,
             'grand_total' => $grandTotal,
             'formatted_subtotal' => format_currency($subtotal),
             'formatted_discount' => format_currency($discountAmount),
             'formatted_tax' => format_currency($taxAmount),
-            'formatted_delivery_fee' => $deliveryType === 'pickup'
+            'formatted_delivery_fee' => $isFreeDelivery
                 ? __('مجاناً')
                 : ($deliveryFee > 0 ? format_currency($deliveryFee) : __('تحدد مع الفرع')),
             'formatted_total' => format_currency($grandTotal),

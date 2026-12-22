@@ -173,7 +173,7 @@
  <span class="text-4xl block"></span>
  <h3 class="text-base font-bold text-charcoal-heading">لم يتم العثور على هذا الطلب</h3>
  <p class="text-xs text-charcoal-muted max-w-md mx-auto leading-relaxed">
- تأكد من كتابة رقم الطلب بشكل دقيق كما وصلك في رسالة التأكيد (مثال: HOR-20260927-XXXX) ثم أعد المحاولة.
+ تأكد من كتابة رقم الطلب بشكل دقيق كما وصلك في رسالة التأكيد (مثال: SDM-20260927-XXXX) ثم أعد المحاولة.
  </p>
  </div>
  @endif

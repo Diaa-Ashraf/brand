@@ -25,7 +25,7 @@
                     وثيقة الاستخدام الرسمية
                 </span>
                 <h1 class="text-2xl sm:text-3xl font-black text-charcoal-heading">الشروط والأحكام</h1>
-                <p class="text-xs text-charcoal-muted">آخر تحديث: {{ date('Y') }}</p>
+                <p class="text-xs text-charcoal-muted">آخر تحديث: ديسمبر {{ date('Y') }}</p>
             </div>
 
             @if(!empty($customTerms))

@@ -9,9 +9,12 @@
         deliveryType: '{{ old('delivery_type', $deliveryType) }}',
         paymentMethod: '{{ old('payment_method', $paymentMethods['enable_cod'] ? 'cash' : ($paymentMethods['enable_vodafone_cash'] ? 'vodafone_cash' : 'instapay')) }}',
         selectedBranch: '{{ old('branch_id', $branches->first()?->id ?? 1) }}',
+        selectedGovernorate: '{{ old('governorate', $defaultGovernorate ?? 'القاهرة') }}',
+        governorateRates: {{ json_encode($governorateRates ?? [], JSON_UNESCAPED_UNICODE) }},
+        defaultDeliveryFee: {{ (float) settings('delivery_fee', 60) }},
+        freeDeliveryThreshold: {{ (float) settings('free_delivery_threshold', 0) }},
         branchesData: {{ json_encode($branches->keyBy('id')) }},
         submitting: false,
-        deliveryFee: {{ (float)$totals['delivery_fee'] }},
         subtotal: {{ (float)$totals['subtotal'] }},
         discountAmount: {{ (float)($totals['discount_amount'] ?? 0) }},
         couponCode: '{{ $totals['coupon_code'] ?? '' }}',
@@ -80,9 +83,15 @@
             return Math.max(0, this.subtotal - this.discountAmount);
         },
 
+        get currentDeliveryFee() {
+            if (this.deliveryType === 'pickup') return 0;
+            if (this.freeDeliveryThreshold > 0 && this.discountedSubtotal >= this.freeDeliveryThreshold) return 0;
+            let rate = this.governorateRates[this.selectedGovernorate];
+            return rate !== undefined ? parseFloat(rate) : this.defaultDeliveryFee;
+        },
+
         get grandTotal() {
-            let fee = this.deliveryType === 'pickup' ? 0 : this.deliveryFee;
-            return this.discountedSubtotal + fee;
+            return this.discountedSubtotal + this.currentDeliveryFee;
         },
 
         submitCheckout(e) {
@@ -297,8 +306,22 @@
                         </label>
                     </div>
 
-                    <!-- Home Delivery Address Field (Visible when deliveryType === 'delivery') -->
-                    <div x-show="deliveryType === 'delivery'" x-transition class="space-y-2 text-xs pt-1">
+                    <!-- Home Delivery Governorate & Address (Visible when deliveryType === 'delivery') -->
+                    <div x-show="deliveryType === 'delivery'" x-transition class="space-y-3 text-xs pt-1">
+                        <div>
+                            <label for="governorate" class="font-bold text-charcoal-heading block mb-1.5">
+                                المحافظة <span class="text-red-600">*</span>
+                            </label>
+                            <select id="governorate"
+                                    name="governorate"
+                                    x-model="selectedGovernorate"
+                                    class="w-full bg-canvas-base border border-cream focus:border-primary-600 focus:ring-2 focus:ring-primary-600/20 rounded-xl px-3 py-2.5 text-xs sm:text-sm font-bold text-charcoal outline-none transition-all cursor-pointer">
+                                @foreach(($governorateRates ?? []) as $govName => $govFee)
+                                    <option value="{{ $govName }}">{{ $govName }} ({{ number_format((float) $govFee, 0) }} ج.م)</option>
+                                @endforeach
+                            </select>
+                        </div>
+
                         <label for="address" class="font-bold text-charcoal-heading block">
                             عنوان التوصيل بالتفصيل <span class="text-red-600">*</span>
                         </label>
@@ -431,10 +454,7 @@
                                     @if(!empty($paymentDetails['vodafone_cash_number']))
                                         <span class="font-mono font-black text-red-600 text-xs sm:text-sm select-all block mt-0.5" dir="ltr">{{ $paymentDetails['vodafone_cash_number'] }}</span>
                                     @else
-                                        <span class="font-bold text-gray-700 text-xs block mt-0.5">{{ settings('store_phone', '01002527072') }}</span>
-                                    @endif
-                                    @if(!empty($paymentDetails['vodafone_cash_number']) && (str_contains($paymentDetails['vodafone_cash_number'], '000000') || str_contains((string) $paymentDetails['vodafone_cash_instructions'], 'تجريبي')))
-                                        <span class="mt-1 block rounded bg-amber-50 px-2 py-1 text-[9px] font-bold text-amber-800">بيانات تجريبية — أكّد الرقم الرسمي هاتفياً قبل التحويل.</span>
+                                        <span class="font-bold text-gray-700 text-xs block mt-0.5">{{ settings('store_phone') ?: 'تواصل مع خدمة العملاء لتأكيد رقم المحفظة' }}</span>
                                     @endif
                                 </div>
                                 <div x-show="paymentMethod === 'instapay'" class="bg-white p-3 rounded-xl border border-orange-200 shadow-2xs">
@@ -444,21 +464,16 @@
                                     @elseif(!empty($paymentDetails['instapay_number']))
                                         <span class="font-mono font-black text-primary-800 text-xs sm:text-sm block mt-0.5" dir="ltr">{{ $paymentDetails['instapay_number'] }}</span>
                                     @else
-                                        <span class="font-mono font-black text-primary-800 text-xs sm:text-sm block mt-0.5">تواصل معنا لتأكيد بيانات الحساب</span>
+                                        <span class="font-bold text-primary-800 text-xs block mt-0.5">تواصل معنا لتأكيد بيانات التحويل</span>
                                     @endif
                                     @if(!empty($paymentDetails['instapay_name']))
                                         <span class="mt-1 block text-[10px] font-bold text-gray-600">{{ $paymentDetails['instapay_name'] }}</span>
-                                    @endif
-                                    @if(str_contains((string) $paymentDetails['instapay_instructions'], 'تجريبي'))
-                                        <span class="mt-1 block rounded bg-amber-50 px-2 py-1 text-[9px] font-bold text-amber-800">بيانات تجريبية — أكّد الحساب الرسمي هاتفياً قبل التحويل.</span>
                                     @endif
                                 </div>
                                 <div class="bg-white p-3 rounded-xl border border-orange-200 shadow-2xs">
                                     <span class="text-[10px] text-gray-500 block">رقم الهاتف للتواصل:</span>
                                     <span class="font-mono font-black text-emerald-700 text-xs sm:text-sm select-all block mt-0.5"
-                                          dir="ltr"
-                                          x-text="'01002527072'">
-                                    </span>
+                                          dir="ltr">{{ settings('store_phone') ?: settings('store_whatsapp', '') }}</span>
                                 </div>
                             </div>
                             <div class="text-[10px] text-amber-900 font-medium bg-white/80 p-2.5 rounded-xl border border-amber-200 leading-relaxed" x-show="paymentMethod === 'instapay'">
@@ -646,8 +661,8 @@
                         <div class="flex items-center justify-between text-charcoal-muted">
                             <span class="font-bold">رسوم التوصيل</span>
                             <span class="font-black tabular-nums"
-                                  :class="deliveryType === 'pickup' ? 'text-emerald-600' : 'text-charcoal'"
-                                  x-text="deliveryType === 'pickup' ? 'مجاناً (استلام من الفرع)' : '{{ $totals['formatted_delivery_fee'] }}'">
+                                  :class="(deliveryType === 'pickup' || currentDeliveryFee === 0) ? 'text-emerald-600' : 'text-charcoal'"
+                                  x-text="deliveryType === 'pickup' ? 'مجاناً (استلام من الفرع)' : (currentDeliveryFee === 0 ? 'مجاناً' : currentDeliveryFee.toFixed(2) + ' ج.م')">
                             </span>
                         </div>
 
@@ -657,9 +672,6 @@
                                   x-text="grandTotal.toFixed(2) + ' ج.م'">
                             </span>
                         </div>
-                        @if((float) settings('delivery_fee', 0) <= 0)
-                            <p class="text-[10px] text-charcoal-muted leading-relaxed">تكلفة التوصيل غير مضافة للإجمالي، ويؤكدها الفرع معك قبل التحصيل.</p>
-                        @endif
                     </div>
 
                     <!-- Place Order Button in Brand Gold -->

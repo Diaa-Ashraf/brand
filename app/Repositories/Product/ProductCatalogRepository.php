@@ -27,7 +27,7 @@ class ProductCatalogRepository implements ProductCatalogRepositoryInterface
     private const OPTIONS_CACHE_TTL = 1800;
 
     /** @var list<string> */
-    private const ALLOWED_SORTS = ['latest', 'price_low', 'price_high', 'name', 'featured'];
+    private const ALLOWED_SORTS = ['latest', 'price_low', 'price_high', 'price_asc', 'price_desc', 'name', 'featured'];
 
     /**
      * {@inheritDoc}
@@ -500,12 +500,14 @@ class ProductCatalogRepository implements ProductCatalogRepositoryInterface
             $query->where('featured', true);
         }
 
+        $effectivePriceSql = 'COALESCE(NULLIF(discount_price, 0), price)';
+
         if ($filters['min_price'] !== null) {
-            $query->where('price', '>', 0)->where('price', '>=', $filters['min_price']);
+            $query->whereRaw("{$effectivePriceSql} > 0")->whereRaw("{$effectivePriceSql} >= ?", [$filters['min_price']]);
         }
 
         if ($filters['max_price'] !== null) {
-            $query->where('price', '>', 0)->where('price', '<=', $filters['max_price']);
+            $query->whereRaw("{$effectivePriceSql} > 0")->whereRaw("{$effectivePriceSql} <= ?", [$filters['max_price']]);
         }
 
         if ($filters['search'] !== null) {
@@ -515,9 +517,11 @@ class ProductCatalogRepository implements ProductCatalogRepositoryInterface
 
     private function applySorting(Builder $query, string $sort): void
     {
+        $effectivePriceSql = 'COALESCE(NULLIF(discount_price, 0), price)';
+
         match ($sort) {
-            'price_low' => $query->orderBy('price', 'asc'),
-            'price_high' => $query->orderBy('price', 'desc'),
+            'price_low', 'price_asc' => $query->orderByRaw("{$effectivePriceSql} ASC")->latest('id'),
+            'price_high', 'price_desc' => $query->orderByRaw("{$effectivePriceSql} DESC")->latest('id'),
             'name' => $query->orderBy('name', 'asc'),
             'featured' => $query->orderByDesc('featured')->latest('id'),
             default => $query->latest('id'),

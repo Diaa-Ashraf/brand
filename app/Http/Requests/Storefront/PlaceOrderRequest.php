@@ -18,17 +18,17 @@ class PlaceOrderRequest extends FormRequest
     protected function prepareForValidation(): void
     {
         if ($this->has('phone')) {
-            $phone = (string)$this->input('phone');
-            
+            $phone = (string) $this->input('phone');
+
             // Convert Arabic/Eastern numbers to standard ASCII digits
             $arabicNumbers = ['٠', '١', '٢', '٣', '٤', '٥', '٦', '٧', '٨', '٩'];
             $englishNumbers = ['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'];
             $phone = str_replace($arabicNumbers, $englishNumbers, $phone);
-            
+
             // Keep leading '+' if international, strip other symbols/spaces/brackets
             $hasPlus = str_starts_with(trim($phone), '+');
             $digitsOnly = preg_replace('/[^0-9]/', '', $phone);
-            $normalizedPhone = ($hasPlus ? '+' : '') . $digitsOnly;
+            $normalizedPhone = ($hasPlus ? '+' : '').$digitsOnly;
 
             $this->merge(['phone' => $normalizedPhone]);
         }
@@ -51,13 +51,14 @@ class PlaceOrderRequest extends FormRequest
             'name' => 'required|string|min:3|max:150',
             'phone' => ['required', 'string', 'min:7', 'max:25', 'regex:/^\+?[0-9]{7,20}$/'],
             'email' => 'nullable|email|max:150',
-            'delivery_type' => 'required|in:' . Order::DELIVERY_TYPE_DELIVERY . ',' . Order::DELIVERY_TYPE_PICKUP,
+            'delivery_type' => 'required|in:'.Order::DELIVERY_TYPE_DELIVERY.','.Order::DELIVERY_TYPE_PICKUP,
             'branch_id' => 'required|exists:branches,id',
-            'address' => 'required_if:delivery_type,' . Order::DELIVERY_TYPE_DELIVERY . '|nullable|string|min:5|max:300',
+            'governorate' => 'required_if:delivery_type,'.Order::DELIVERY_TYPE_DELIVERY.'|nullable|string|max:100',
+            'address' => 'required_if:delivery_type,'.Order::DELIVERY_TYPE_DELIVERY.'|nullable|string|min:5|max:300',
             'payment_method' => [
                 'required',
                 'string',
-                'in:' . implode(',', [
+                'in:'.implode(',', [
                     Order::PAYMENT_METHOD_CASH,
                     Order::PAYMENT_METHOD_INSTAPAY,
                     Order::PAYMENT_METHOD_VODAFONE_CASH,

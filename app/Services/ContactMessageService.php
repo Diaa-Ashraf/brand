@@ -48,7 +48,7 @@ class ContactMessageService
             'created_at',
         ])->findOrFail($id);
 
-        if (!$message->is_read) {
+        if (! $message->is_read) {
             $message->update(['is_read' => true]);
         }
 
@@ -56,10 +56,14 @@ class ContactMessageService
     }
 
     /**
-     * Delete contact message.
+     * Delete contact message and clean up related admin notifications.
      */
     public function delete(ContactMessage $message): bool
     {
+        \App\Models\AdminNotification::where('type', 'message')
+            ->where('link', 'like', '%/contact-messages/'.$message->id)
+            ->delete();
+
         return (bool) $message->delete();
     }
 
@@ -79,7 +83,7 @@ class ContactMessageService
         $message = ContactMessage::create([
             'name' => trim($data['name']),
             'phone' => trim($data['phone']),
-            'email' => !empty($data['email']) ? strtolower(trim($data['email'])) : null,
+            'email' => ! empty($data['email']) ? strtolower(trim($data['email'])) : null,
             'subject' => trim($data['subject']),
             'message' => trim($data['message']),
             'is_read' => false,

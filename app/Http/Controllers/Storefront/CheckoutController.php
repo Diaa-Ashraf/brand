@@ -39,7 +39,9 @@ class CheckoutController extends Controller
         }
 
         $deliveryType = $this->scalarQuery($request, 'delivery_type', 'delivery');
-        $totals = $this->cartService->getTotals($deliveryType);
+        $governorateRates = $this->cartService->getGovernorateRates();
+        $defaultGovernorate = array_key_first($governorateRates) ?? 'القاهرة';
+        $totals = $this->cartService->getTotals($deliveryType, $defaultGovernorate);
         $branches = \App\Support\CacheVersion::remember('branches', 'checkout_detail_list', [], 1800, static function () {
             return Branch::select(['id', 'name', 'address', 'phone', 'working_hours', 'image'])->active()->ordered()->get();
         });
@@ -61,7 +63,7 @@ class CheckoutController extends Controller
 
         $availableCoupons = app(\App\Services\CouponService::class)->getAvailableCoupons($totals['subtotal']);
 
-        return view('storefront.checkout', compact('items', 'totals', 'branches', 'user', 'deliveryType', 'paymentMethods', 'paymentDetails', 'availableCoupons'));
+        return view('storefront.checkout', compact('items', 'totals', 'branches', 'user', 'deliveryType', 'governorateRates', 'defaultGovernorate', 'paymentMethods', 'paymentDetails', 'availableCoupons'));
     }
 
     /**
@@ -94,7 +96,11 @@ class CheckoutController extends Controller
             return back()->withInput()->withErrors(['payment_method' => 'طريقة الدفع دي مش متاحة حالياً، اختار وسيلة دفع متاحة.']);
         }
         $deliveryType = $customerData['delivery_type'] ?? 'delivery';
-        $totals = $this->cartService->getTotals($deliveryType);
+        $governorate = $customerData['governorate'] ?? null;
+        if ($deliveryType === 'delivery' && ! empty($governorate) && ! empty($customerData['address'])) {
+            $customerData['address'] = "المحافظة: {$governorate} — ".$customerData['address'];
+        }
+        $totals = $this->cartService->getTotals($deliveryType, $governorate);
 
         // Handle InstaPay receipt image upload
         if ($request->hasFile('payment_proof_image')) {
@@ -202,7 +208,8 @@ class CheckoutController extends Controller
         $customerData = $request->validated();
         $customerData['payment_method'] = Order::PAYMENT_METHOD_WHATSAPP;
         $deliveryType = $customerData['delivery_type'] ?? 'delivery';
-        $totals = $this->cartService->getTotals($deliveryType);
+        $governorate = $customerData['governorate'] ?? null;
+        $totals = $this->cartService->getTotals($deliveryType, $governorate);
         $user = auth()->user();
 
         try {

@@ -55,6 +55,18 @@
             </svg>
         </button>
 
+        {{-- Wishlist Toggle Trigger --}}
+        <button type="button"
+                data-depth-z="22"
+                onclick="if (window.toggleWishlist) { window.toggleWishlist(event, {{ $product->id }}, this); }"
+                class="absolute top-16 end-3 z-10 w-11 h-11 rounded-full bg-white/95 hover:bg-primary-600 text-charcoal-heading hover:text-white border border-surface-border flex items-center justify-center shadow-sm transition-colors cursor-pointer"
+                title="إضافة للمفضلة"
+                aria-label="إضافة {{ $product->name }} للمفضلة">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+            </svg>
+        </button>
+
         {{-- Floating 3D Studio Direct Link --}}
         <a href="{{ $detailUrl }}#stage-3d"
            data-depth-z="26"

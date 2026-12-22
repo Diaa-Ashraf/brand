@@ -1,7 +1,7 @@
 {{-- resources/views/site/wishlist.blade.php --}}
 @extends('layouts.storefront')
 
-@section('title', 'قائمة المنتجات المفضلة | ' . settings('site_name', 'حورس للأزياء'))
+@section('title', 'قائمة المنتجات المفضلة | ' . settings('site_name', 'سَديم للأزياء'))
 
 @section('content')
 <div class="py-6 sm:py-10 bg-canvas-base min-h-[80vh]">
@@ -18,10 +18,14 @@
         <div class="bg-white rounded-2xl sm:rounded-3xl p-4 sm:p-6 border border-cream shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
                 <div class="flex items-center gap-2">
-                    <span class="w-8 h-8 rounded-xl bg-red-50 text-red-600 flex items-center justify-center text-base">❤️</span>
+                    <span class="w-9 h-9 rounded-xl bg-primary-50 text-primary-700 flex items-center justify-center">
+                        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                        </svg>
+                    </span>
                     <h1 class="text-xl sm:text-2xl font-black text-charcoal-heading">قائمة المنتجات المفضلة</h1>
                 </div>
-                <p class="text-xs sm:text-sm text-charcoal-muted mt-1">المنتجات التي قمت بحفظها للرجوع إليها لاحقاً من مؤسسة حورس.</p>
+                <p class="text-xs sm:text-sm text-charcoal-muted mt-1">القطع التي قمت بحفظها للرجوع إليها لاحقاً من {{ settings('site_name', 'سَديم للأزياء') }}.</p>
             </div>
 
             @if(isset($wishlistItems) && $wishlistItems->count() > 0)
@@ -116,25 +120,27 @@
         @else
         <!-- Empty State -->
         <div class="bg-white rounded-3xl p-8 sm:p-14 border border-cream text-center space-y-4 shadow-xs max-w-xl mx-auto">
-            <div class="w-20 h-20 mx-auto rounded-3xl bg-orange-50 text-red-600 border border-orange-200 flex items-center justify-center text-4xl shadow-inner">
-                🤍
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-primary-50 text-primary-600 border border-primary-200 flex items-center justify-center shadow-inner">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/>
+                </svg>
             </div>
             <h3 class="text-base sm:text-lg font-black text-charcoal-heading">قائمة المفضلة فارغة حالياً</h3>
             <p class="text-xs sm:text-sm text-charcoal-muted max-w-md mx-auto leading-relaxed">
                 @if(!auth()->check())
-                    قم بتسجيل الدخول لحفظ منتجات التشطيب والديكور المفضلة والرجوع إليها في أي وقت.
+                    قم بتسجيل الدخول لحفظ قطع الأزياء المفضلة والرجوع إليها في أي وقت.
                 @else
-                    لم تقم بإضافة أي منتجات إلى قائمة المفضلة بعد. تصفح تشكيلتنا الطازجة وأضف ما ترغب لشرائه لاحقاً!
+                    لم تقم بإضافة أي قطع إلى قائمة المفضلة بعد. تصفح تشكيلتنا الجديدة وأضف ما ترغب بشرائه لاحقاً!
                 @endif
             </p>
             <div class="pt-2 flex items-center justify-center gap-3 flex-wrap">
                 @if(!auth()->check())
-                <a href="{{ route('login') }}" class="px-6 py-2.5 rounded-xl bg-red-600 hover:bg-red-700 text-white text-xs font-black transition-all shadow-md">
+                <a href="{{ route('login') }}" class="px-6 py-2.5 rounded-xl bg-charcoal-heading hover:bg-primary-700 text-white text-xs font-black transition-all shadow-md">
                     تسجيل الدخول
                 </a>
                 @endif
-                <a href="{{ route('site.products') }}" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-orange-500 to-red-600 hover:from-orange-600 hover:to-red-700 text-white text-xs font-black transition-all shadow-md">
-                    تصفح جميع المنتجات ←
+                <a href="{{ route('shop') }}" class="px-6 py-2.5 rounded-xl bg-primary-600 hover:bg-primary-700 text-white text-xs font-black transition-all shadow-md">
+                    تصفح جميع المنتجات
                 </a>
             </div>
         </div>

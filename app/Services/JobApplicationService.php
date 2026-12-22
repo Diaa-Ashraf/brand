@@ -116,6 +116,10 @@ class JobApplicationService
                 Storage::disk('public')->delete($application->cv_file);
             }
 
+            \App\Models\AdminNotification::where('type', 'job')
+                ->where('link', 'like', '%/job-applications/'.$application->id)
+                ->delete();
+
             return (bool) $application->delete();
         });
     }

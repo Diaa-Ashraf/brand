@@ -116,7 +116,7 @@ class PageController extends Controller
         }
 
         // Active Categories
-        $categories = \App\Models\Category::select(['id', 'updated_at'])->get();
+        $categories = \App\Models\Category::active()->select(['id', 'updated_at'])->get();
         foreach ($categories as $cat) {
             $urls[] = [
                 'loc' => route('category.product', $cat->id),
@@ -144,5 +144,32 @@ class PageController extends Controller
 
         return response()->view('storefront.pages.sitemap', compact('urls'))
             ->header('Content-Type', 'text/xml');
+    }
+
+    /**
+     * Serve dynamic robots.txt with rendered sitemap URL.
+     */
+    public function robots(): \Illuminate\Http\Response
+    {
+        $content = implode("\n", [
+            'User-agent: *',
+            'Disallow: /admin/',
+            'Disallow: /account/',
+            'Disallow: /checkout/',
+            'Allow: /',
+            '',
+            'Sitemap: '.url('/sitemap.xml'),
+            '',
+        ]);
+
+        return response($content, 200)->header('Content-Type', 'text/plain; charset=UTF-8');
+    }
+
+    /**
+     * Display the FAQ page.
+     */
+    public function faq(): \Illuminate\Contracts\View\View
+    {
+        return view('storefront.pages.faq');
     }
 }

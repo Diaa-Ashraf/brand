@@ -529,6 +529,28 @@
                 </div>
             </div>
 
+            <!-- Per-Governorate Shipping Rates -->
+            @php
+                $govRates = app(\App\Services\CartService::class)->getGovernorateRates();
+            @endphp
+            <div class="p-5 rounded-2xl border border-gray-200 bg-gray-50/50 space-y-3">
+                <div>
+                    <h3 class="text-xs font-bold text-gray-900">أسعار الشحن حسب المحافظة (ج.م)</h3>
+                    <p class="text-[11px] text-gray-500 mt-0.5">يُحسب سعر الشحن تلقائياً في صفحة إتمام الطلب حسب المحافظة المختارة (أو مجاناً عند تجاوز حد الشحن المجاني).</p>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-3">
+                    @foreach($govRates as $govName => $govFee)
+                        <div class="bg-white p-2.5 rounded-xl border border-gray-200">
+                            <label class="block text-[11px] font-bold text-gray-700 mb-1 truncate" title="{{ $govName }}">{{ $govName }}</label>
+                            <input type="number" step="1" min="0"
+                                   name="settings[governorate_shipping_rates][{{ $govName }}]"
+                                   value="{{ $govFee }}"
+                                   class="w-full px-2.5 py-1.5 text-xs rounded-lg bg-gray-50 border border-gray-200 font-mono font-bold text-gray-900 focus:ring-2 focus:ring-primary-700 focus:bg-white">
+                        </div>
+                    @endforeach
+                </div>
+            </div>
+
             <div class="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
                 <!-- Estimated Delivery Time -->
                 <div>

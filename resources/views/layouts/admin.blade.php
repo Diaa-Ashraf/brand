@@ -441,16 +441,21 @@
                         </svg>
                     </button>
 
-                    <div class="relative w-full max-w-md hidden sm:block">
-                        <input type="text" 
-                               placeholder="ابحث عن منتجات، مقاسات، طلبات، فروع، عملاء..." 
+                    <form action="{{ route('admin.search') }}" method="GET" class="relative w-full max-w-md hidden sm:block">
+                        <input type="text"
+                               name="q"
+                               value="{{ request('q') }}"
+                               placeholder="ابحث عن منتجات، مقاسات، طلبات، فروع، عملاء..."
+                               aria-label="بحث في لوحة التحكم"
                                class="w-full ps-10 pe-4 py-2.5 text-xs bg-canvas-base border border-surface-border rounded-xl text-charcoal placeholder-charcoal-light focus:outline-none focus:border-primary-600 focus:bg-white transition-all">
-                        <span class="absolute inset-y-0 start-0 flex items-center ps-3 text-charcoal-light pointer-events-none">
+                        <button type="submit"
+                                aria-label="تنفيذ البحث"
+                                class="absolute inset-y-0 start-0 flex items-center ps-3 text-charcoal-light hover:text-primary-600 cursor-pointer">
                             <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
                             </svg>
-                        </span>
-                    </div>
+                        </button>
+                    </form>
                 </div>
 
                 <!-- Right: Quick actions & Real-time Notifications -->
