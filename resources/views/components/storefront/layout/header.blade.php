@@ -211,20 +211,20 @@
                 <span class="text-xs text-white font-bold whitespace-nowrap">الطلبات والشحنات</span>
             </a>
 
-            <!-- 7. Amazon Cart Icon with Basket Counter -->
+            <!-- 7. Cart Button with High-Contrast Counter Pill -->
             <button type="button"
                     @click.prevent="$dispatch('open-cart-drawer')"
-                    class="flex items-center gap-1.5 p-1.5 px-2 border border-transparent hover:border-white rounded-sm transition-colors cursor-pointer shrink-0 group">
+                    class="flex items-center gap-2 p-1.5 px-2.5 border border-white/15 hover:border-[#D9B98C] rounded-xl bg-white/5 hover:bg-white/10 transition-colors cursor-pointer shrink-0 group">
                 <div class="relative flex items-center">
-                    <svg class="w-8 h-8 text-white group-hover:text-accent-300 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <svg class="w-7 h-7 text-white group-hover:text-accent-300 transition-colors" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
                     </svg>
-                    <span id="cart-badge-count" 
-                          class="absolute -top-1 start-2.5 text-xs font-black text-accent-300 tabular-nums">
+                    <span id="cart-badge-count"
+                          class="absolute -top-2 -end-2 min-w-[22px] h-[22px] px-1 rounded-full bg-primary-600 text-white border-2 border-[#1A1614] text-[11px] font-black leading-none flex items-center justify-center shadow-md tabular-nums transition-transform duration-200">
                         {{ $cartCount }}
                     </span>
                 </div>
-                <span class="hidden sm:inline text-xs text-white font-black mt-2">العربة</span>
+                <span class="hidden sm:inline text-xs text-white font-black">العربة</span>
             </button>
 
         </div>

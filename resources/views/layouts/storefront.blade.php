@@ -265,10 +265,15 @@
 
         // Custom Event listener for cart count updates
         window.addEventListener('cart-updated', function(event) {
-            const count = event.detail?.count ?? event.detail;
+            const detail = event.detail;
+            const rawCount = typeof detail === 'object' && detail !== null
+                ? (detail.count ?? detail.cart_count)
+                : detail;
             const badge = document.getElementById('cart-badge-count');
-            if (badge && count !== undefined) {
-                badge.textContent = count;
+            if (badge && rawCount !== undefined && rawCount !== null) {
+                badge.textContent = rawCount;
+                badge.classList.add('scale-125');
+                setTimeout(() => badge.classList.remove('scale-125'), 220);
             }
         });
 
