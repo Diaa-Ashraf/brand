@@ -49,55 +49,49 @@
                 <span class="text-[11px] font-bold text-primary-700 tabular-nums">{{ $products->total() }} قطعة متاحة</span>
             </div>
 
-            {{-- Studio Rail & Hanging Garments Viewport --}}
-            <div class="shop-rack-viewport relative w-full pt-8 pb-6 sm:pb-8 overflow-hidden select-none">
+            {{-- Studio Rail & Hanging Garments Viewport (LTR anchor ensures seamless -50% infinite loop with zero empty gap) --}}
+            <div class="shop-rack-viewport relative w-full pt-7 pb-6 sm:pb-8 overflow-hidden select-none" dir="ltr">
                 {{-- Metallic Horizontal Clothing Rod --}}
-                <div class="shop-rack-rail absolute top-[46px] inset-x-0 h-[5px] z-10 pointer-events-none"></div>
+                <div class="shop-rack-rail absolute top-[34px] inset-x-0 h-[5px] z-10 pointer-events-none"></div>
 
-                {{-- Auto-Gliding Track of Hanging Garments --}}
-                <div class="shop-rack-track flex items-start justify-center gap-1 sm:gap-3 lg:gap-4 w-max mx-auto px-6" dir="ltr">
+                {{-- Seamless Continuous Infinite Track (2 identical sets, zero gap) --}}
+                <div class="shop-rack-track flex items-start w-max">
                     @foreach([0, 1] as $copyIdx)
-                        @foreach($rackGarments as $gIdx => $rackItem)
-                            @php
-                                $linkedProduct = $showcaseList->isNotEmpty() ? $showcaseList->get($gIdx % $showcaseList->count()) : null;
-                                $displayPrice = $linkedProduct
-                                    ? number_format((float) ($linkedProduct->final_price ?? $linkedProduct->discount_price ?? $linkedProduct->price), 0) . ' ج.م'
-                                    : $rackItem['price'];
-                                $displayName = $linkedProduct?->name ?? $rackItem['name'];
-                            @endphp
-                            <button type="button"
-                                    data-rack-item
-                                    @if($linkedProduct)
-                                        @click="$dispatch('open-quick-view', { id: {{ $linkedProduct->id }} })"
-                                    @else
-                                        onclick="window.location.href='{{ route('shop') }}'"
-                                    @endif
-                                    aria-label="{{ $displayName }} - {{ $displayPrice }}"
-                                    class="shop-rack-hanger group relative flex flex-col items-center shrink-0 w-[138px] sm:w-[162px] lg:w-[180px] cursor-pointer focus:outline-none">
-                                {{-- Top Price Tag Badge Over the Rod --}}
-                                <span class="shop-rack-tag relative z-30 mb-1 px-2.5 py-0.5 rounded-md bg-[#262220] text-white text-[10px] font-black shadow-md tabular-nums whitespace-nowrap" dir="rtl">
-                                    {{ $displayPrice }}
-                                </span>
+                        <div class="flex items-start gap-2 sm:gap-3 lg:gap-4 pe-2 sm:pe-3 lg:pe-4 shrink-0">
+                            @foreach($rackGarments as $gIdx => $rackItem)
+                                @php
+                                    $linkedProduct = $showcaseList->isNotEmpty() ? $showcaseList->get($gIdx % $showcaseList->count()) : null;
+                                    $displayName = $linkedProduct?->name ?? $rackItem['name'];
+                                @endphp
+                                <button type="button"
+                                        data-rack-item
+                                        @if($linkedProduct)
+                                            @click="$dispatch('open-quick-view', { id: {{ $linkedProduct->id }} })"
+                                        @else
+                                            onclick="window.location.href='{{ route('shop') }}'"
+                                        @endif
+                                        aria-label="{{ $displayName }}"
+                                        class="shop-rack-hanger group relative flex flex-col items-center shrink-0 w-[138px] sm:w-[162px] lg:w-[180px] cursor-pointer focus:outline-none">
+                                    {{-- Wire Hanger Hook + Bar --}}
+                                    <svg class="shop-rack-hook relative z-20 w-14 h-7 text-[#7A7168] -mb-2 pointer-events-none" viewBox="0 0 64 32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
+                                        <path d="M32 2c0 3-4 4-4 7a4 4 0 008 0M32 13L8 28h48L32 13z"/>
+                                    </svg>
 
-                                {{-- Wire Hanger Hook + Bar --}}
-                                <svg class="shop-rack-hook relative z-20 w-14 h-7 text-[#7A7168] -mb-2 pointer-events-none" viewBox="0 0 64 32" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round">
-                                    <path d="M32 2c0 3-4 4-4 7a4 4 0 008 0M32 13L8 28h48L32 13z"/>
-                                </svg>
+                                    {{-- Garment Image Rotated in 3D on the Rail (Spins Front on Hover) --}}
+                                    <div class="shop-rack-garment-wrap relative z-10 w-full h-[210px] sm:h-[245px] lg:h-[275px] flex items-start justify-center">
+                                        <img src="{{ asset($rackItem['img']) }}"
+                                             alt="{{ $displayName }}"
+                                             loading="eager"
+                                             class="h-full w-auto object-contain drop-shadow-[0_14px_22px_rgba(38,34,32,0.18)]">
+                                    </div>
 
-                                {{-- Garment Image Rotated in 3D on the Rail (Spins Front on Hover) --}}
-                                <div class="shop-rack-garment-wrap relative z-10 w-full h-[210px] sm:h-[245px] lg:h-[275px] flex items-start justify-center">
-                                    <img src="{{ asset($rackItem['img']) }}"
-                                         alt="{{ $displayName }}"
-                                         loading="eager"
-                                         class="h-full w-auto object-contain drop-shadow-[0_14px_22px_rgba(38,34,32,0.18)]">
-                                </div>
-
-                                {{-- Hover Product Name Pill --}}
-                                <span class="shop-rack-name mt-2 px-3 py-1 rounded-full bg-white/95 border border-surface-border text-[11px] font-bold text-charcoal-heading shadow-md truncate max-w-[160px] opacity-0 translate-y-1 transition-all duration-200 pointer-events-none" dir="rtl">
-                                    {{ $displayName }}
-                                </span>
-                            </button>
-                        @endforeach
+                                    {{-- Hover Product Name Pill --}}
+                                    <span class="shop-rack-name mt-2 px-3 py-1 rounded-full bg-white/95 border border-surface-border text-[11px] font-bold text-charcoal-heading shadow-md truncate max-w-[160px] opacity-0 translate-y-1 transition-all duration-200 pointer-events-none" dir="rtl">
+                                        {{ $displayName }}
+                                    </span>
+                                </button>
+                            @endforeach
+                        </div>
                     @endforeach
                 </div>
             </div>
