@@ -285,7 +285,7 @@ class FashionDiscoveryService
     public function getRenderedShopHtml(array $filters, string $sort, int $page, string $path, array $queryParams): string
     {
         $render = function () use ($filters, $sort, $page, $path, $queryParams): string {
-            $cachedProducts = $this->catalogRepository->filterCatalog($filters, 12, $page);
+            $cachedProducts = $this->catalogRepository->filterCatalog($filters, 16, $page);
             $products = (clone $cachedProducts)->withPath($path)->appends($queryParams);
             $filterOptions = $this->catalogRepository->getFilterOptions();
             $categories = $filterOptions['categories'];
