@@ -216,41 +216,6 @@
                     </button>
                 @endforeach
             </div>
-
-            {{-- Active Piece Bottom Pill Bar (Thumb + Name + Size Selector + Link, No Price) --}}
-            <div class="max-w-full flex flex-wrap sm:flex-nowrap items-center justify-center gap-3 sm:gap-5 px-4 py-2.5 rounded-full bg-white/88 backdrop-blur-md border border-[#262220]/10 shadow-xl">
-                <div class="flex items-center gap-3 min-w-0">
-                    <div class="w-10 h-10 rounded-full bg-[#F7F3ED] border border-surface-border overflow-hidden shrink-0 p-0.5">
-                        <img data-outfit-active-thumb
-                             src="{{ $initialModel['garmentImage'] }}"
-                             alt="{{ $initialModel['title'] }}"
-                             class="w-full h-full object-contain rounded-full">
-                    </div>
-                    <div data-outfit-active-title class="text-xs font-black text-[#262220] truncate max-w-[150px] sm:max-w-[210px]">
-                        {{ $initialModel['title'] }}
-                    </div>
-                </div>
-
-                <div class="hidden sm:block w-px h-7 bg-[#262220]/10"></div>
-
-                <div class="flex items-center gap-1" role="group" aria-label="اختر المقاس">
-                    @foreach(['S', 'M', 'L', 'XL'] as $sz)
-                        <button type="button"
-                                data-outfit-size="{{ $sz }}"
-                                data-active="{{ $sz === 'M' ? '1' : '0' }}"
-                                aria-pressed="{{ $sz === 'M' ? 'true' : 'false' }}"
-                                class="outfit-size-btn w-8 h-8 rounded-full text-[11px] font-bold flex items-center justify-center cursor-pointer">
-                            {{ $sz }}
-                        </button>
-                    @endforeach
-                </div>
-
-                <a href="{{ $initialModel['url'] }}"
-                   data-outfit-active-link
-                   class="px-4 py-2 min-h-[36px] rounded-full bg-[#262220] hover:bg-primary-600 text-white text-xs font-bold inline-flex items-center justify-center shrink-0 transition-colors">
-                    تسوق الآن
-                </a>
-            </div>
         </div>
     </section>
 
@@ -808,31 +773,6 @@
                     </div>
                 </div>
             @endif
-
-            <div data-reveal-3d class="bg-canvas-base border border-surface-border rounded-3xl overflow-hidden shadow-xs">
-                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 sm:divide-x sm:divide-x-reverse divide-surface-border">
-                    <div class="p-6 sm:p-7 space-y-1.5">
-                        <span class="text-xs font-black text-primary-600 tabular-nums">01</span>
-                        <h3 class="text-sm font-bold text-charcoal-heading">خامات طبيعية منتقاة</h3>
-                        <p class="text-xs text-charcoal-muted leading-relaxed">قطن مصري وكتان عالي الجودة لراحة تدوم طوال اليوم.</p>
-                    </div>
-                    <div class="p-6 sm:p-7 space-y-1.5">
-                        <span class="text-xs font-black text-primary-600 tabular-nums">02</span>
-                        <h3 class="text-sm font-bold text-charcoal-heading">دليل مقاسات دقيق</h3>
-                        <p class="text-xs text-charcoal-muted leading-relaxed">جداول قياس واضحة بالسنتيمتر وتقييمات حقيقية للمقاس.</p>
-                    </div>
-                    <div class="p-6 sm:p-7 space-y-1.5">
-                        <span class="text-xs font-black text-primary-600 tabular-nums">03</span>
-                        <h3 class="text-sm font-bold text-charcoal-heading">استبدال واسترجاع مرن</h3>
-                        <p class="text-xs text-charcoal-muted leading-relaxed">تبديل المقاس أو اللون بسهولة خلال 14 يوماً من الاستلام.</p>
-                    </div>
-                    <div class="p-6 sm:p-7 space-y-1.5">
-                        <span class="text-xs font-black text-primary-600 tabular-nums">04</span>
-                        <h3 class="text-sm font-bold text-charcoal-heading">توصيل سريع وآمن</h3>
-                        <p class="text-xs text-charcoal-muted leading-relaxed">شحن لجميع المحافظات مع متابعة فورية لحالة الطلب.</p>
-                    </div>
-                </div>
-            </div>
 
             @if($branches->isNotEmpty())
                 <div data-reveal-3d class="space-y-4">
