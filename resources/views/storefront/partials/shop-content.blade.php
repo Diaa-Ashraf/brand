@@ -100,16 +100,16 @@
             <div class="px-5 sm:px-8 py-3.5 bg-white/80 backdrop-blur-sm border-t border-surface-border flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-2 overflow-x-auto no-scrollbar max-w-full">
                     <a href="{{ route('shop', request()->except(['section_id', 'section', 'page'])) }}"
-                       class="px-3.5 py-1.5 min-h-[34px] inline-flex items-center rounded-full text-xs font-bold shrink-0 border transition-colors {{ ! request('section_id') && ! request('section') ? 'bg-primary-600 text-white border-primary-600' : 'bg-white text-charcoal-heading border-surface-border hover:border-primary-500' }}">
+                       class="px-3.5 py-2 min-h-[44px] inline-flex items-center rounded-full text-xs font-bold shrink-0 border transition-colors {{ ! request('section_id') && ! request('section') ? 'bg-primary-600 text-white border-primary-600' : 'bg-white text-charcoal-heading border-surface-border hover:border-primary-500' }}">
                         الكل
                     </a>
                     <a href="{{ route('shop', array_merge(request()->query(), ['deals_only' => request()->boolean('deals_only') ? null : 1, 'page' => null])) }}"
-                       class="px-3.5 py-1.5 min-h-[34px] inline-flex items-center rounded-full text-xs font-bold shrink-0 border transition-colors {{ request()->boolean('deals_only') ? 'bg-primary-600 text-white border-primary-600' : 'bg-white text-primary-700 border-primary-300 hover:bg-primary-50' }}">
+                       class="px-3.5 py-2 min-h-[44px] inline-flex items-center rounded-full text-xs font-bold shrink-0 border transition-colors {{ request()->boolean('deals_only') ? 'bg-primary-600 text-white border-primary-600' : 'bg-white text-primary-700 border-primary-300 hover:bg-primary-50' }}">
                         عروض الموسم
                     </a>
                     @foreach($sections as $section)
                         <a href="{{ route('shop', array_merge(request()->except(['section_id', 'section', 'page']), ['section_id' => $section->id])) }}"
-                           class="px-3.5 py-1.5 min-h-[34px] inline-flex items-center gap-1.5 rounded-full text-xs font-bold shrink-0 border transition-colors {{ is_numeric(request('section_id')) && (int) request('section_id') === $section->id ? 'bg-primary-600 text-white border-primary-600' : 'bg-white text-charcoal-heading border-surface-border hover:border-primary-500' }}">
+                           class="px-3.5 py-2 min-h-[44px] inline-flex items-center gap-1.5 rounded-full text-xs font-bold shrink-0 border transition-colors {{ is_numeric(request('section_id')) && (int) request('section_id') === $section->id ? 'bg-primary-600 text-white border-primary-600' : 'bg-white text-charcoal-heading border-surface-border hover:border-primary-500' }}">
                             <span>{{ $section->name }}</span>
                             <span class="text-[10px] opacity-75 tabular-nums">({{ $section->products_count }})</span>
                         </a>

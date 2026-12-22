@@ -167,6 +167,8 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     // Products & Featured toggle
     Route::post('/products/{id}/toggle-featured', [ProductController::class, 'toggleFeatured'])->name('products.toggle-featured');
     Route::post('/products/{id}/admin-toggle-featured', [ProductController::class, 'toggleFeatured'])->name('admin.products.toggle-featured');
+    Route::post('/products/{id}/restore', [\App\Http\Controllers\Admin\ArchivedProductController::class, 'restore'])->name('admin.products.restore');
+    Route::delete('/products/{id}/force-delete', [\App\Http\Controllers\Admin\ArchivedProductController::class, 'forceDestroy'])->name('admin.products.force-delete');
     Route::resource('/products', ProductController::class)
         ->except(['show'])
         ->names([
@@ -383,6 +385,8 @@ Route::prefix('admin')->middleware(['auth', 'admin'])->group(function () {
     // Comprehensive Reports & Performance
     Route::get('/reports', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('reports.index');
     Route::get('/reports/export', [\App\Http\Controllers\Admin\ReportController::class, 'exportCsv'])->name('reports.export');
+    Route::get('/reviews', [\App\Http\Controllers\Admin\ReviewController::class, 'index'])->name('reviews.index');
+    Route::delete('/reviews/{review}', [\App\Http\Controllers\Admin\ReviewController::class, 'destroy'])->name('reviews.destroy');
     Route::get('/reports-admin', [\App\Http\Controllers\Admin\ReportController::class, 'index'])->name('admin.reports.index');
 
     // Abandoned Carts Follow-up
